@@ -1,0 +1,308 @@
+/* Fichas do método: A4, fundo claro, para imprimir ou copiar para um caderno. */
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+:root {
+  --ink: #10231a;
+  --soft: #5a6b63;
+  --green: #0b7a47;
+  --rule: #cfd8d3;
+  --tint: #f4f5f7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  font-size: 11pt;
+  line-height: 1.45;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  break-after: page;
+  padding: 14mm 16mm 20mm;
+  display: flex;
+  flex-direction: column;
+}
+
+.page:last-child {
+  break-after: auto;
+}
+
+.page__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.page__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 8pt;
+  font-weight: 500;
+  color: var(--soft);
+  padding-bottom: 3mm;
+  border-bottom: 0.6pt solid var(--rule);
+  margin-bottom: 7mm;
+}
+
+.page__head strong {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.page__foot {
+  position: absolute;
+  left: 16mm;
+  right: 16mm;
+  bottom: 9mm;
+  display: flex;
+  justify-content: space-between;
+  font-size: 8pt;
+  color: var(--soft);
+}
+
+.sheet__num {
+  display: inline-block;
+  font-size: 9pt;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--green);
+  border-radius: 99px;
+  padding: 1mm 3.2mm;
+  margin-bottom: 3mm;
+}
+
+.sheet__title {
+  font-size: 22pt;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 2.5mm;
+}
+
+.sheet__intro {
+  margin: 0 0 6mm;
+  color: var(--soft);
+}
+
+p {
+  margin: 0 0 3.6mm;
+}
+
+strong {
+  font-weight: 600;
+}
+
+h1 strong,
+p > strong:first-child {
+  color: var(--ink);
+}
+
+ul,
+ol {
+  margin: 0 0 4mm;
+  padding-left: 5mm;
+}
+
+li {
+  margin-bottom: 1.4mm;
+}
+
+ul:has(> li.task) {
+  list-style: none;
+  padding-left: 0;
+}
+
+li.task {
+  position: relative;
+  padding-left: 7mm;
+  margin-bottom: 1.6mm;
+}
+
+.box {
+  display: inline-block;
+  width: 3.8mm;
+  height: 3.8mm;
+  border: 0.9pt solid var(--green);
+  border-radius: 0.8mm;
+  vertical-align: -0.7mm;
+  margin-right: 1.6mm;
+}
+
+li.task > .box {
+  position: absolute;
+  left: 0;
+  top: 0.55mm;
+  margin: 0;
+}
+
+.blank {
+  display: inline-block;
+  width: calc(var(--n, 3) * 0.62em);
+  max-width: 100%;
+  height: 1.1em;
+  border-bottom: 0.8pt solid #8fa39a;
+  vertical-align: -0.25em;
+}
+
+.line {
+  height: 10mm;
+  border-bottom: 0.8pt solid #8fa39a;
+  margin-bottom: 1mm;
+}
+
+.line + p,
+.line + h2 {
+  margin-top: 5mm;
+}
+
+.nw {
+  white-space: nowrap;
+}
+
+.sheet__body > p {
+  margin-bottom: 4.6mm;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 6mm;
+  font-size: 10pt;
+}
+
+th,
+td {
+  border: 0.6pt solid var(--rule);
+  padding: 0 2.6mm;
+  height: 10mm;
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  background: var(--tint);
+  font-weight: 600;
+  font-size: 8.5pt;
+  color: var(--ink);
+  height: 7.5mm;
+}
+
+/* Tabelas de cabeçalho vazio (|  |  |): só servem para alinhar campos. */
+thead:not(:has(th:not(:empty))) {
+  display: none;
+}
+
+td .blank {
+  width: calc(var(--n, 3) * 0.75em);
+}
+
+/* Ficha 2: registo, linhas mais altas para escrever à mão. */
+.sheet--2 td {
+  height: 11.4mm;
+}
+
+.sheet--2 td:first-child,
+.sheet--2 th:first-child {
+  width: 11mm;
+  text-align: center;
+  color: var(--soft);
+}
+
+.sheet--2 th:nth-child(2) {
+  width: 44%;
+}
+
+.sheet--2 th:nth-child(3) {
+  width: 15%;
+}
+
+.sheet--2 th:nth-child(5) {
+  width: 12%;
+}
+
+/* Ficha 4: as quatro fugas em duas colunas. */
+.sheet--4 .groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm 8mm;
+  margin-bottom: 4mm;
+}
+
+.sheet--4 .groups p {
+  margin-bottom: 2mm;
+  color: var(--green);
+}
+
+.sheet--4 .groups ul {
+  margin-bottom: 3mm;
+}
+
+.sheet--4 table td {
+  height: 11mm;
+  text-align: center;
+}
+
+.sheet--4 table th {
+  text-align: center;
+}
+
+/* Fichas 6 e 8: colunas das caixas estreitas. */
+.sheet--6 table:first-of-type td:first-child,
+.sheet--6 table:first-of-type th:first-child {
+  width: 9mm;
+  text-align: center;
+}
+
+.sheet--6 table:first-of-type td:last-child,
+.sheet--6 table:first-of-type th:last-child {
+  width: 18mm;
+  text-align: center;
+}
+
+.sheet--8 table {
+  font-size: 8.6pt;
+}
+
+.sheet--8 th,
+.sheet--8 td {
+  height: 8.2mm;
+  padding: 0 1.8mm;
+}
+
+.sheet--8 td:nth-child(odd) {
+  width: 13mm;
+  white-space: nowrap;
+  color: var(--soft);
+}
+
+.sheet--8 th {
+  font-size: 8pt;
+  line-height: 1.25;
+  padding-block: 1.5mm;
+  color: var(--green);
+}
+
+.sheet--7 table:first-of-type td:first-child {
+  width: 42%;
+}
