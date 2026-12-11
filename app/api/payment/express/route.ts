@@ -5,7 +5,7 @@ import { normalizePhone } from "@/lib/phone";
 import { getSettings, insertCheckout } from "@/lib/storage";
 import { env, isProd } from "@/lib/env";
 import { computeCharge } from "@/lib/payment/pricing";
-import { CURRENT_CATALOG } from "@/lib/catalog";
+import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
 import { z } from "zod";
 
 export const preferredRegion = "cpt1";
@@ -103,7 +103,8 @@ export async function POST(req: NextRequest) {
     const charge = await createExpressCharge({
       phone: mcxPhone,
       reference,
-      amount
+      amount,
+      description: productNames(CURRENT_CATALOG).main
     });
     timings.kbApi = Date.now() - chargeStart;
 

@@ -1,5 +1,6 @@
 import { env, isProd } from "@/lib/env";
 import { logError } from "@/lib/logger";
+import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
 
 // ── KB Agency · API Ultra (Unified Checkout) ─────────────────────────────────
 // Doc: https://pay.kbagency.me/docs — endpoint unificado para Express + Referência.
@@ -123,6 +124,8 @@ export type ExpressChargeInput = {
   phone: string;
   amount: number;
   reference: string;
+  /** Descrição da cobrança no KB; por omissão o nome do produto principal do catálogo atual. */
+  description?: string;
 };
 
 export type ExpressChargeOutput = {
@@ -153,7 +156,7 @@ export async function createExpressCharge(input: ExpressChargeInput): Promise<Ex
     amount: input.amount,
     reference: input.reference,
     redirect_url: `${appUrl()}/checkout/pagamento?success=true&ref=${input.reference}`,
-    description: "Guia 1M em Uma Semana",
+    description: input.description ?? productNames(CURRENT_CATALOG).main,
     webhook_url: webhookUrl()
   });
 

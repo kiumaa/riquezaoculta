@@ -55,7 +55,7 @@ export default async function CheckoutPagamentoPage({
         support_label:         c.support_label         ?? "Precisas de ajuda para pagar? Tem alguma dúvida?",
         support_cta:           c.support_cta           ?? "Falar com a equipa no WhatsApp",
         support_context:       c.support_context       ?? "Atendimento humano imediato",
-        benefit_2:             c.benefit_2             ?? "Acesso ao Grupo VIP no WhatsApp",
+        benefit_2:             c.benefit_2             ?? "Pagamento seguro por Multicaixa (Express ou Referência)",
         benefit_3:             c.benefit_3             ?? "Garantia de 7 dias sem risco",
         quick_replies: [
           c.quick_reply_1 ?? "É seguro pagar aqui?",
@@ -67,7 +67,7 @@ export default async function CheckoutPagamentoPage({
         vip_context_payment:   c.vip_context_payment   ?? "Ainda estás a confirmar o pagamento. O grupo fica disponível após confirmação.",
         vip_context_confirmed: c.vip_context_confirmed ?? "Pagamento confirmado! Entra na comunidade",
         testimonial_1_name:  c.testimonial_1_name  ?? "Maria Santos",
-        testimonial_1_text:  c.testimonial_1_text  ?? "Fiz o simulador por curiosidade e em 3 semanas mudei 2 hábitos que estavam a sabotar as minhas finanças.",
+        testimonial_1_text:  c.testimonial_1_text  ?? "Fiz o diagnóstico por curiosidade e em 3 semanas mudei 2 hábitos que estavam a sabotar as minhas finanças.",
         testimonial_1_stars: c.testimonial_1_stars ?? "5",
         testimonial_2_name:  c.testimonial_2_name  ?? "Carlos Mendes",
         testimonial_2_text:  c.testimonial_2_text  ?? "O guia mostrou-me que o problema era a minha forma de pensar. Recomendo a toda a gente.",

@@ -13,7 +13,7 @@ export const AB_COPY = {
   },
   // Nome do produto, bump e 1.º benefício vêm de `produto` (lib/catalog checkoutCopy), nunca daqui.
   checkout: {
-    benefit_2: "Entrada no Grupo VIP no WhatsApp com os outros alunos",
+    benefit_2: "Pagamento seguro por Multicaixa (Express ou Referência)",
     benefit_3: "7 dias de garantia — ou devolvemos tudo",
     countdown_text: "O preço promocional segura por:",
     order_bump_label: "Só aqui, só agora"

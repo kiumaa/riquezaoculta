@@ -23,6 +23,7 @@ function kz(n: number): string {
 /** Substitui os valores legados hardcoded nas respostas de fallback pelos preços atuais das settings. */
 function syncPriceTokens(text: string, p: ChatPrices): string {
   return text
+    .replaceAll("{porDia}", kz(Math.ceil(p.pricePromo / 30)))
     .replaceAll("2.499 Kz", `${kz(p.pricePromo)} Kz`)
     .replaceAll("4.500 Kz", `${kz(p.priceOriginal)} Kz`)
     .replaceAll("999 Kz", `${kz(p.priceOrderBump)} Kz`);
@@ -88,7 +89,7 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   "complemento": "O complemento é o 1M em Uma Semana, por + 999 Kz, e só aparece no checkout. É opcional: podes levar só o Riqueza Oculta: o método por 2.499 Kz. Queres ver o checkout?",
 
   // Preço / valor / objeções de preço
-  "caro": "2.499 Kz é menos de 10 Kz por dia durante um mês. Mais caro é continuares a perder o dinheiro que já ganhas. E se não gostares, devolvemos o teu dinheiro em 7 dias. Sem risco!",
+  "caro": "2.499 Kz é menos de {porDia} Kz por dia durante um mês. Mais caro é continuares a perder o dinheiro que já ganhas. E se não gostares, devolvemos o teu dinheiro em 7 dias. Sem risco!",
   "preço": "2.499 Kz é o preço promocional (era 4.500 Kz) do Riqueza Oculta: o método, com acesso imediato e garantia de 7 dias. Queres avançar para o pagamento?",
   "2499": "Exacto, 2.499 Kz! Preço promocional por tempo limitado, com acesso imediato e garantia de 7 dias. Queres que te explique como funciona o pagamento?",
   "valor": "O Riqueza Oculta: o método definitivo para parar de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje. Acesso imediato depois do pagamento. Queres garantir o teu?",
@@ -170,7 +171,7 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   "resultados": "Os resultados dependem de aplicares o método, e não posso prometer valores. A promessa é parares de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje. Queres começar?",
   "tempo resultados": "O método foi pensado para 30 dias, com o salário que tens hoje, e depende de o aplicares. Queres começar já?",
   "dinheiro de volta quanto tempo": "Se pedires a devolução dentro dos 7 dias, tratamos do teu pedido. Garantia de 7 dias: se não gostares, devolvemos o teu dinheiro. Queres avançar?",
-  "contactar": "Estou aqui para ajudar por chat! Se precisares de falar com a equipa depois da compra, usa o contacto que recebes com o acesso. Posso ajudar-te com mais alguma coisa?",
+  "contactar": "Estou aqui para ajudar por chat! Se tiveres alguma dúvida, pergunta-me aqui no chat. Posso ajudar-te com mais alguma coisa?",
   "quem é sofia": "Sou a Sofia, assistente do Riqueza Oculta: o método! Estou aqui para tirar as tuas dúvidas e ajudar-te com o pagamento. Em que posso ajudar? 😊",
   "quem criou": "O Riqueza Oculta: o método é o produto que vendemos aqui. Se tens dúvidas sobre o que recebes, o preço ou o pagamento, pergunta-me. Em que posso ajudar?",
   "empresa": "Somos a equipa do Riqueza Oculta, e eu sou a Sofia, a assistente que te ajuda com as dúvidas e com o pagamento. Em que posso ajudar-te?",
