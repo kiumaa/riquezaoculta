@@ -7,7 +7,7 @@
  * Ou adicionar ao crontab: a cada 5 minutos
  */
 
-const SITE_URL = process.env.SITE_URL || "https://www.riquezaoculta.click";
+const SITE_URL = process.env.SITE_URL || "https://riquezaoculta.vercel.app";
 
 async function recoverPendingPayments() {
   const timestamp = new Date().toISOString();

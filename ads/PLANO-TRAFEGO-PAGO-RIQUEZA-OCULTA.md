@@ -90,7 +90,7 @@ Conjuntos:
 
 URL:
 
-`https://www.riquezaoculta.click/?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_sales_quiz_pago&utm_content={{ad.name}}&utm_term={{adset.name}}`
+`https://riquezaoculta.vercel.app/?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_sales_quiz_pago&utm_content={{ad.name}}&utm_term={{adset.name}}`
 
 KPIs:
 
@@ -131,11 +131,11 @@ Orcamento:
 
 URL:
 
-`https://www.riquezaoculta.click/simulador/resultado?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_retargeting_quiz&utm_content={{ad.name}}&utm_term={{adset.name}}`
+`https://riquezaoculta.vercel.app/simulador/resultado?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_retargeting_quiz&utm_content={{ad.name}}&utm_term={{adset.name}}`
 
 Se a pagina de resultado exigir estado local do quiz, usar como fallback:
 
-`https://www.riquezaoculta.click/?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_retargeting_quiz&utm_content={{ad.name}}&utm_term={{adset.name}}`
+`https://riquezaoculta.vercel.app/?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_retargeting_quiz&utm_content={{ad.name}}&utm_term={{adset.name}}`
 
 ### Campanha 3 - Upsell Ebook para Compradores do Quiz
 
@@ -162,7 +162,7 @@ Orcamento:
 
 URL:
 
-`https://www.riquezaoculta.click/oferta?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_upsell_ebook_quiz_buyers&utm_content={{ad.name}}&utm_term={{adset.name}}`
+`https://riquezaoculta.vercel.app/oferta?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_upsell_ebook_quiz_buyers&utm_content={{ad.name}}&utm_term={{adset.name}}`
 
 KPIs:
 

@@ -7,7 +7,7 @@ WhatsApp, alerta o operador e reenvia confirmações em falta. Corre **de 5 em 5
 
 A Vercel no plano Hobby só permite cron **diário**. O scheduler real é o **cron-job.org**:
 
-- **URL:** `https://www.riquezaoculta.click/api/cron/recover-pending`
+- **URL:** `https://riquezaoculta.vercel.app/api/cron/recover-pending`
 - **Frequência:** de 5 em 5 minutos (`*/5 * * * *`)
 - **HTTP Method:** `POST` (o `GET` também funciona)
 - **Header obrigatório:** `Authorization: Bearer <CRON_SECRET>`
@@ -51,7 +51,7 @@ cron-job.org — serve só para apanhar pendentes uma vez por dia caso o schedul
 ## Verificação
 
 ```bash
-curl -X POST https://www.riquezaoculta.click/api/cron/recover-pending \
+curl -X POST https://riquezaoculta.vercel.app/api/cron/recover-pending \
   -H "Authorization: Bearer <CRON_SECRET>"
 ```
 

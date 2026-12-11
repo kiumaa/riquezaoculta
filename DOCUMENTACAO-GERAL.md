@@ -734,7 +734,7 @@ npm run db:migrate
 
 ## 📞 Suporte e Contatos
 
-- **Domínio**: https://www.riquezaoculta.click
+- **Domínio**: https://riquezaoculta.vercel.app
 - **Hospedagem**: Vercel
 - **Pagamentos**: KB Agency
 - **Suporte**: Grupo VIP WhatsApp

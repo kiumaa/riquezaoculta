@@ -24,7 +24,7 @@ Ambos usam `Bearer Token` no header `Authorization`.
 KB_API_EXPRESS_KEY=      # chave da APIExpress (pagamento por referência)
 KB_AGENCY_API_KEY=       # chave da APIx (Multicaixa Express)
 KB_AGENCY_WEBHOOK_SECRET= # opcional — para validar webhooks
-NEXT_PUBLIC_APP_URL=     # URL pública da app (ex: https://riquezaoculta.click)
+NEXT_PUBLIC_APP_URL=     # URL pública da app (ex: https://riquezaoculta.vercel.app)
 ```
 
 **Fallback de chave para o método referência:** se `KB_API_EXPRESS_KEY` não existir, usa `KB_AGENCY_API_KEY`.
@@ -108,7 +108,7 @@ Content-Type: application/json
   "phone": "923456789",
   "amount": 4500,
   "reference": "ROV2-LKJH4F2A-X7GQP",
-  "redirect_url": "https://riquezaoculta.click/checkout/pagamento?success=true&ref=ROV2-...",
+  "redirect_url": "https://riquezaoculta.vercel.app/checkout/pagamento?success=true&ref=ROV2-...",
   "description": "Ebook Riqueza Oculta V2"
 }
 ```

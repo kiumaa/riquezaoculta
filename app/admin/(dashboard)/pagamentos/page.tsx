@@ -88,7 +88,7 @@ function waMeUrl(c: CheckoutRecord): string {
   const first = (c.name || "").trim().split(" ")[0] || "olá";
   let msg: string;
   if (c.status === "paid") {
-    msg = `Olá ${first}! O teu pagamento do Guia 1M em Uma Semana foi confirmado ✅. Acede e descarrega aqui: https://www.riquezaoculta.click/acesso?ref=${c.reference}`;
+    msg = `Olá ${first}! O teu pagamento do Guia 1M em Uma Semana foi confirmado ✅. Acede e descarrega aqui: https://riquezaoculta.vercel.app/acesso?ref=${c.reference}`;
   } else if (c.entity !== "express") {
     msg = `Olá ${first}! A tua referência do Guia 1M em Uma Semana — Entidade ${c.entity} | Referência ${c.paymentReference} | Valor ${c.amount} Kz. Paga no Multicaixa/ATM ou Express e o acesso liberta automaticamente. Precisas de ajuda?`;
   } else {

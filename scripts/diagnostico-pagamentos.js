@@ -4,7 +4,7 @@
  * Executar: node scripts/diagnostico-pagamentos.js
  */
 
-const SITE_URL = process.env.SITE_URL || "https://www.riquezaoculta.click";
+const SITE_URL = process.env.SITE_URL || "https://riquezaoculta.vercel.app";
 
 async function testarEndpoint(url, method = "GET", body = null) {
   const start = Date.now();

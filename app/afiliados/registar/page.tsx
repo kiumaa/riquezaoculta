@@ -33,7 +33,7 @@ export default function AfiliadosRegistarPage() {
     }
   }
 
-  const shareLink = result ? `https://www.riquezaoculta.click/simulador/inicio?ref=${result.token}` : "";
+  const shareLink = result ? `https://riquezaoculta.vercel.app/simulador/inicio?ref=${result.token}` : "";
 
   if (result) {
     return (

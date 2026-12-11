@@ -14,7 +14,7 @@ function ultraKey() {
 }
 
 function appUrl() {
-  return (env.NEXT_PUBLIC_APP_URL || "https://www.riquezaoculta.click").replace(/\/+$/, "");
+  return (env.NEXT_PUBLIC_APP_URL || "https://riquezaoculta.vercel.app").replace(/\/+$/, "");
 }
 
 function webhookUrl() {

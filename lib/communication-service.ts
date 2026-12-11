@@ -115,7 +115,7 @@ export async function sendOrderConfirmation(
     return false;
   }
 
-  const base = process.env.NEXT_PUBLIC_APP_URL || "https://www.riquezaoculta.click";
+  const base = process.env.NEXT_PUBLIC_APP_URL || "https://riquezaoculta.vercel.app";
   const accessUrl = ctx.reference
     ? `${base}/acesso?ref=${encodeURIComponent(ctx.reference)}`
     : `${base}/acesso`;

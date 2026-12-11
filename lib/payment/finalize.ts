@@ -12,7 +12,7 @@ export { isModalFlow };
 
 export type FinalizeResult = "paid" | "already" | "amount_mismatch";
 
-const DEFAULT_SOURCE_URL = "https://www.riquezaoculta.click/checkout/pagamento";
+const DEFAULT_SOURCE_URL = "https://riquezaoculta.vercel.app/checkout/pagamento";
 
 /** `received` nulo/indefinido = sem informação → aceita. Não numérico → não bate. */
 export function amountsMatch(expected: number, received: unknown): boolean {

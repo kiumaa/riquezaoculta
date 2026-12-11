@@ -32,7 +32,7 @@ Vai a `vercel.com` → Project → Settings → Environment Variables
 No dashboard da KB Agency (pay.kbagency.me):
 
 ```
-URL do Webhook: https://www.riquezaoculta.click/api/webhooks/kbagency
+URL do Webhook: https://riquezaoculta.vercel.app/api/webhooks/kbagency
 Método: POST
 Eventos: payment.success, payment.failed
 Secret: (mesmo que KB_AGENCY_WEBHOOK_SECRET)
@@ -41,7 +41,7 @@ Secret: (mesmo que KB_AGENCY_WEBHOOK_SECRET)
 **Teste:** Faz um pagamento de teste e verifica se o webhook foi chamado:
 ```bash
 # Ver logs na Vercel
-curl -s https://www.riquezaoculta.click/api/admin/checkouts
+curl -s https://riquezaoculta.vercel.app/api/admin/checkouts
 ```
 
 ---
@@ -52,15 +52,15 @@ Testa cada endpoint:
 
 ```bash
 # Health check
-curl https://www.riquezaoculta.click/api/health
+curl https://riquezaoculta.vercel.app/api/health
 
 # Criar sessão (deve retornar referência)
-curl -X POST https://www.riquezaoculta.click/api/payment/session \
+curl -X POST https://riquezaoculta.vercel.app/api/payment/session \
   -H "Content-Type: application/json" \
   -d '{"name":"Teste","phone":"244923456789","method":"reference"}'
 
 # Verificar status
-curl https://www.riquezaoculta.click/api/payment/status/REFERENCIA_AQUI
+curl https://riquezaoculta.vercel.app/api/payment/status/REFERENCIA_AQUI
 ```
 
 ---
@@ -69,7 +69,7 @@ curl https://www.riquezaoculta.click/api/payment/status/REFERENCIA_AQUI
 
 ```bash
 # Lista os últimos 20 checkouts
-curl https://www.riquezaoculta.click/api/admin/checkouts \
+curl https://riquezaoculta.vercel.app/api/admin/checkouts \
   -H "Authorization: Bearer TOKEN_ADMIN"
 
 # Ou executa o script de diagnóstico:
@@ -93,7 +93,7 @@ BAILEYS_API_URL / BAILEYS_API_KEY   (recuperação; ver docs/baileys-contract.md
 
 ### Webhook
 
-- URL a registar no painel PayKB: `https://www.riquezaoculta.click/api/webhooks/kbagency`
+- URL a registar no painel PayKB: `https://riquezaoculta.vercel.app/api/webhooks/kbagency`
   (a mesma rota serve o fluxo legado e o modal; a cobrança modal já envia este `webhook_url`).
 - Cabeçalhos de assinatura aceites (o primeiro presente ganha): `x-paykb-signature`,
   `x-kb-signature`, `x-kbagency-signature`, `x-signature`. A assinatura é verificada com
@@ -205,7 +205,7 @@ Só se corre depois de o **Kiúma confirmar explicitamente** no chat, porque apo
 **Diagnóstico:**
 ```bash
 # Verifica se o checkout existe:
-curl https://www.riquezaoculta.click/api/payment/status/ROV2-XXXXXXX
+curl https://riquezaoculta.vercel.app/api/payment/status/ROV2-XXXXXXX
 
 # Deve retornar status (pending/paid/failed)
 ```
@@ -252,7 +252,7 @@ npx vercel logs --json
 
 ### Teste 1: Criar Referência
 ```bash
-curl -X POST https://www.riquezaoculta.click/api/payment/session \
+curl -X POST https://riquezaoculta.vercel.app/api/payment/session \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Teste Diagnóstico",
@@ -281,7 +281,7 @@ Se `mode` for `simulated` → **PROBLEMA: API key não configurada**
 
 ### Teste 2: Verificar Status
 ```bash
-curl https://www.riquezaoculta.click/api/payment/status/ROV2-XXXXXXXX
+curl https://riquezaoculta.vercel.app/api/payment/status/ROV2-XXXXXXXX
 ```
 
 **Esperado:**
@@ -296,7 +296,7 @@ curl https://www.riquezaoculta.click/api/payment/status/ROV2-XXXXXXXX
 
 ### Teste 3: Simular Webhook
 ```bash
-curl -X POST https://www.riquezaoculta.click/api/webhooks/kbagency \
+curl -X POST https://riquezaoculta.vercel.app/api/webhooks/kbagency \
   -H "Content-Type: application/json" \
   -H "x-kbagency-signature: teste" \
   -d '{

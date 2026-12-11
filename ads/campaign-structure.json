@@ -8,13 +8,13 @@
       "id": "quiz_report",
       "name": "Analise Completa do Quiz",
       "price": 1000,
-      "checkout_url": "https://www.riquezaoculta.click/checkout/pagamento?product=quiz"
+      "checkout_url": "https://riquezaoculta.vercel.app/checkout/pagamento?product=quiz"
     },
     {
       "id": "ebook_riqueza_oculta",
       "name": "Riqueza Oculta: Guia Definitivo",
       "price": 2499,
-      "offer_url": "https://www.riquezaoculta.click/oferta"
+      "offer_url": "https://riquezaoculta.vercel.app/oferta"
     }
   ],
   "campaigns": [
@@ -25,7 +25,7 @@
       "daily_budget_kz": 20000,
       "optimization_event_initial": "InitiateCheckout",
       "optimization_event_scale": "Purchase",
-      "destination_url": "https://www.riquezaoculta.click/?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_sales_quiz_pago&utm_content={{ad.name}}&utm_term={{adset.name}}",
+      "destination_url": "https://riquezaoculta.vercel.app/?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_sales_quiz_pago&utm_content={{ad.name}}&utm_term={{adset.name}}",
       "adsets": [
         {
           "name": "AO_BROAD_18-45_ADV",
@@ -94,7 +94,7 @@
       "daily_budget_kz": 6000,
       "optimization_event_initial": "InitiateCheckout",
       "optimization_event_scale": "Purchase",
-      "destination_url": "https://www.riquezaoculta.click/?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_retargeting_quiz&utm_content={{ad.name}}&utm_term={{adset.name}}",
+      "destination_url": "https://riquezaoculta.vercel.app/?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_retargeting_quiz&utm_content={{ad.name}}&utm_term={{adset.name}}",
       "audiences": [
         "site_visitors_30d_no_quiz_purchase",
         "leads_30d_no_quiz_purchase",
@@ -121,7 +121,7 @@
       "daily_budget_kz": 5000,
       "optimization_event_initial": "InitiateCheckout",
       "optimization_event_scale": "Purchase",
-      "destination_url": "https://www.riquezaoculta.click/oferta?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_upsell_ebook_quiz_buyers&utm_content={{ad.name}}&utm_term={{adset.name}}",
+      "destination_url": "https://riquezaoculta.vercel.app/oferta?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_upsell_ebook_quiz_buyers&utm_content={{ad.name}}&utm_term={{adset.name}}",
       "audiences": ["quiz_buyers_30d", "quiz_buyers_180d_if_low_volume"],
       "exclusions": ["ebook_buyers"],
       "ads": [
@@ -142,7 +142,7 @@
       "daily_budget_kz": 3000,
       "optimization_event_initial": "InitiateCheckout",
       "optimization_event_scale": "Purchase",
-      "destination_url": "https://www.riquezaoculta.click/oferta?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_direct_ebook_test&utm_content={{ad.name}}&utm_term={{adset.name}}",
+      "destination_url": "https://riquezaoculta.vercel.app/oferta?utm_source=meta&utm_medium=paid_social&utm_campaign=ro_v2_direct_ebook_test&utm_content={{ad.name}}&utm_term={{adset.name}}",
       "adsets": [
         {
           "name": "AO_BROAD_18-45_ADV",

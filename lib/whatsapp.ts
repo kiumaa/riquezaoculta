@@ -203,7 +203,7 @@ Não te preocupes, guardámos a tua reserva.
 Queres tentar de novo ou tiveste alguma dificuldade com a aprovação no telemóvel?
 
 Podes terminar a tua inscrição de forma segura aqui:
-👉 https://www.riquezaoculta.click/checkout/pagamento
+👉 https://riquezaoculta.vercel.app/checkout/pagamento
 
 Responde a esta mensagem se precisares de ajuda ou de um método alternativo (como Referência ou Transferência).`;
 

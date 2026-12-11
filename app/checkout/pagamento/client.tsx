@@ -1144,7 +1144,7 @@ function CheckoutPagamentoInner({
               {/* Botão Guardar no WhatsApp - só para Referência */}
               {paymentData.method !== "express" && paymentData.payment.entity && (
                 <a
-                  href={`https://wa.me/?text=*Referência 1M Em Uma Semana*%0A%0AEntidade: ${paymentData.payment.entity}%0AReferência: ${paymentData.payment.reference}%0AValor: ${paymentData.payment.amount} Kz%0A%0APaga no ATM ou Internet Banking.%0A%0ASite: ${typeof window !== 'undefined' ? window.location.origin : 'https://www.riquezaoculta.click'}`}
+                  href={`https://wa.me/?text=*Referência 1M Em Uma Semana*%0A%0AEntidade: ${paymentData.payment.entity}%0AReferência: ${paymentData.payment.reference}%0AValor: ${paymentData.payment.amount} Kz%0A%0APaga no ATM ou Internet Banking.%0A%0ASite: ${typeof window !== 'undefined' ? window.location.origin : 'https://riquezaoculta.vercel.app'}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 w-full rounded-xl bg-[#25D366]/10 border border-[#25D366]/30 px-4 py-3 text-sm text-[#25D366] hover:bg-[#25D366]/20 transition"

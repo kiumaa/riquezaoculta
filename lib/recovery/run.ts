@@ -53,7 +53,7 @@ function variantFor(reference: string): number {
 }
 
 function appUrl(): string {
-  return (env.NEXT_PUBLIC_APP_URL || "https://www.riquezaoculta.click").replace(/\/+$/, "");
+  return (env.NEXT_PUBLIC_APP_URL || "https://riquezaoculta.vercel.app").replace(/\/+$/, "");
 }
 
 /** O mais recente por telefone normalizado; ignora `paid`. */

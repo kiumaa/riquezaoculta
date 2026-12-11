@@ -72,7 +72,7 @@ export async function sendFBConversionLead(
       event_time: Math.floor(Date.now() / 1000),
       // event_id partilhado com o pixel client-side para o Meta deduplicar o Lead.
       event_id: eventId ?? `lead_${cleanPhone}_${Math.floor(Date.now() / 1000)}`,
-      event_source_url: eventSourceUrl ?? "https://www.riquezaoculta.click/simulador/quiz",
+      event_source_url: eventSourceUrl ?? "https://riquezaoculta.vercel.app/simulador/quiz",
       action_source: "website",
       user_data: {
         ph: [sha256(cleanPhone)],
@@ -127,7 +127,7 @@ export async function sendFBConversionPurchase(
       event_name: "Purchase",
       event_time: Math.floor(Date.now() / 1000),
       event_id: `purchase_${reference}`,
-      event_source_url: eventSourceUrl ?? "https://www.riquezaoculta.click/checkout/pagamento",
+      event_source_url: eventSourceUrl ?? "https://riquezaoculta.vercel.app/checkout/pagamento",
       action_source: "website",
       user_data: buildUserData(cleanPhone, cleanName, match),
       custom_data: {

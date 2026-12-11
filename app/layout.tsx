@@ -9,13 +9,13 @@ import { JourneyTracker } from "@/components/JourneyTracker";
 import { AffiliateTracker } from "@/components/affiliate/AffiliateTracker";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.riquezaoculta.click"),
+  metadataBase: new URL("https://riquezaoculta.vercel.app"),
   title: "Simulador de Riqueza",
   description: "Descobre os 5 pilares que determinam o teu potencial de riqueza. Faz o quiz gratuito e recebe o teu perfil financeiro personalizado.",
   openGraph: {
     title: "Simulador de Riqueza",
     description: "Descobre os 5 pilares que determinam o teu potencial de riqueza.",
-    url: "https://www.riquezaoculta.click",
+    url: "https://riquezaoculta.vercel.app",
     siteName: "1M em Uma Semana",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Simulador de Riqueza" }],
     locale: "pt_PT",

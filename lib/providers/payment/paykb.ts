@@ -10,7 +10,7 @@ const PAYKB_BASE = "https://pay.kbagency.me/api/v1";
 export type PaykbStatus = "paid" | "failed" | "pending";
 
 function appUrl() {
-  return (env.NEXT_PUBLIC_APP_URL || "https://www.riquezaoculta.click").replace(/\/+$/, "");
+  return (env.NEXT_PUBLIC_APP_URL || "https://riquezaoculta.vercel.app").replace(/\/+$/, "");
 }
 
 const PAID = new Set(["paid", "success", "succeeded", "completed", "confirmed"]);
