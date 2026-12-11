@@ -14,6 +14,13 @@ vi.mock("@/lib/payment/charge-service", async () => {
 });
 vi.mock("@/lib/payment/checkout-ownership", () => ownership);
 vi.mock("@/lib/rate-limit", () => ({ consumeRateLimit: () => ({ allowed: true, remaining: 9 }) }));
+const storage = vi.hoisted(() => ({ getPaymentFlowSettings: vi.fn() }));
+vi.mock("@/lib/storage", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/storage")>("@/lib/storage");
+  return { ...actual, getPaymentFlowSettings: storage.getPaymentFlowSettings };
+});
+const adminAuth = vi.hoisted(() => ({ isAdmin: vi.fn() }));
+vi.mock("@/lib/admin-auth", () => adminAuth);
 
 import { POST } from "@/app/api/payment/charge/route";
 
@@ -34,6 +41,8 @@ beforeEach(() => {
   ownership.readOwnedRefs.mockResolvedValue(["ROV2-PAID"]);
   ownership.signOwnedRefs.mockResolvedValue("signed");
   service.createOrReuseModalCharge.mockResolvedValue({ reference: "ROV2-NEW", modalUrl: "https://pay.kbagency.me/m/x", reused: false });
+  storage.getPaymentFlowSettings.mockResolvedValue({ paymentFlow: "modal", humanCloseEnabled: false });
+  adminAuth.isAdmin.mockResolvedValue(false);
 });
 
 describe("POST /api/payment/charge", () => {
@@ -55,5 +64,38 @@ describe("POST /api/payment/charge", () => {
   it("erro do serviço → 502", async () => {
     service.createOrReuseModalCharge.mockRejectedValue(new Error("boom"));
     expect((await POST(req())).status).toBe(502);
+  });
+
+  describe("interruptor paymentFlow (M2)", () => {
+    it("setting legacy, sem cookie → 403 e nenhuma cobrança", async () => {
+      storage.getPaymentFlowSettings.mockResolvedValue({ paymentFlow: "legacy", humanCloseEnabled: false });
+      const res = await POST(req());
+      expect(res.status).toBe(403);
+      expect(service.createOrReuseModalCharge).not.toHaveBeenCalled();
+    });
+
+    it("setting legacy + cookie ro_pay_flow=modal SEM sessão admin → 403", async () => {
+      storage.getPaymentFlowSettings.mockResolvedValue({ paymentFlow: "legacy", humanCloseEnabled: false });
+      const res = await POST(req("ro_pay_flow=modal"));
+      expect(res.status).toBe(403);
+      expect(adminAuth.isAdmin).toHaveBeenCalled();
+      expect(service.createOrReuseModalCharge).not.toHaveBeenCalled();
+    });
+
+    it("setting legacy + cookie modal + admin → cobra", async () => {
+      storage.getPaymentFlowSettings.mockResolvedValue({ paymentFlow: "legacy", humanCloseEnabled: false });
+      adminAuth.isAdmin.mockResolvedValue(true);
+      expect((await POST(req("ro_pay_flow=modal"))).status).toBe(200);
+      expect(service.createOrReuseModalCharge).toHaveBeenCalledTimes(1);
+    });
+
+    it("setting modal + cookie legacy → 403 (este browser está no fluxo legado)", async () => {
+      expect((await POST(req("ro_pay_flow=legacy"))).status).toBe(403);
+    });
+
+    it("setting modal sem cookie → cobra sem consultar o admin", async () => {
+      expect((await POST(req())).status).toBe(200);
+      expect(adminAuth.isAdmin).not.toHaveBeenCalled();
+    });
   });
 });

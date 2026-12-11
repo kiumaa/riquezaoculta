@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { resolvePaymentFlow } from "@/lib/payment/flow";
+import { describe, expect, it, vi } from "vitest";
+import { resolvePaymentFlow, resolveRequestPaymentFlow } from "@/lib/payment/flow";
 
 describe("resolvePaymentFlow", () => {
   it("cookie modal ganha sobre setting legacy", () => {
@@ -16,5 +16,31 @@ describe("resolvePaymentFlow", () => {
   });
   it("cookie inválido é ignorado", () => {
     expect(resolvePaymentFlow("legacy", "hack")).toBe("legacy");
+  });
+});
+
+describe("resolveRequestPaymentFlow (interruptor: legacy só se contorna com admin)", () => {
+  const yes = async () => true;
+  const no = async () => false;
+
+  it("setting legacy + cookie modal + admin → modal", async () => {
+    expect(await resolveRequestPaymentFlow("legacy", "modal", yes)).toBe("modal");
+  });
+  it("setting legacy + cookie modal sem admin → legacy", async () => {
+    expect(await resolveRequestPaymentFlow("legacy", "modal", no)).toBe("legacy");
+  });
+  it("verificação de admin a falhar → legacy", async () => {
+    expect(await resolveRequestPaymentFlow("legacy", "modal", async () => { throw new Error("x"); })).toBe("legacy");
+  });
+  it("setting modal: o cookie legacy continua a valer sem admin; sem cookie é modal", async () => {
+    const check = vi.fn(no);
+    expect(await resolveRequestPaymentFlow("modal", "legacy", check)).toBe("legacy");
+    expect(await resolveRequestPaymentFlow("modal", undefined, check)).toBe("modal");
+    expect(check).not.toHaveBeenCalled();
+  });
+  it("setting legacy sem cookie não consulta o admin", async () => {
+    const check = vi.fn(yes);
+    expect(await resolveRequestPaymentFlow("legacy", undefined, check)).toBe("legacy");
+    expect(check).not.toHaveBeenCalled();
   });
 });

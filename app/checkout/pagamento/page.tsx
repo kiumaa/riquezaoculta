@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { findCheckout, getFunnelContentMap, getPaymentFlowSettings, getSettings, getWhatsAppGroupLink } from "@/lib/storage";
-import { PAY_FLOW_COOKIE, resolvePaymentFlow } from "@/lib/payment/flow";
+import { PAY_FLOW_COOKIE, resolveRequestPaymentFlow } from "@/lib/payment/flow";
+import { isAdmin } from "@/lib/admin-auth";
 import { verifyResumeToken } from "@/lib/recovery/resume-token";
 import CheckoutPagamentoClient, { type CheckoutPrefill } from "./client";
 
@@ -36,7 +37,8 @@ export default async function CheckoutPagamentoPage({
     searchParams,
   ]);
 
-  const flow = resolvePaymentFlow(flowSettings.paymentFlow, cookieStore.get(PAY_FLOW_COOKIE)?.value);
+  // Com o setting em "legacy", o cookie de teste só abre o modal a um admin com sessão válida.
+  const flow = await resolveRequestPaymentFlow(flowSettings.paymentFlow, cookieStore.get(PAY_FLOW_COOKIE)?.value, isAdmin);
   const token = typeof query.r === "string" ? query.r : undefined;
   const prefill = flow === "modal" && token ? await loadPrefill(token) : null;
 

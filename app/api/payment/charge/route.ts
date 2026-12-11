@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { chargeBodySchema, createOrReuseModalCharge } from "@/lib/payment/charge-service";
 import { CHECKOUT_COOKIE, readOwnedRefs, signOwnedRefs } from "@/lib/payment/checkout-ownership";
+import { PAY_FLOW_COOKIE, resolveRequestPaymentFlow } from "@/lib/payment/flow";
+import { isAdmin } from "@/lib/admin-auth";
+import { getPaymentFlowSettings } from "@/lib/storage";
 import { isProd } from "@/lib/env";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { logError, logInfo } from "@/lib/logger";
@@ -15,6 +18,13 @@ export async function POST(req: NextRequest) {
   const rate = consumeRateLimit(`payment-charge:${ip ?? "local"}`, 10, 60_000);
   if (!rate.allowed) {
     return NextResponse.json({ error: "Demasiadas tentativas. Espera um minuto." }, { status: 429 });
+  }
+
+  // Interruptor de recuo: no fluxo legado esta rota não cobra (o cookie de teste só vale para admin).
+  const { paymentFlow } = await getPaymentFlowSettings();
+  const flow = await resolveRequestPaymentFlow(paymentFlow, req.cookies.get(PAY_FLOW_COOKIE)?.value, isAdmin);
+  if (flow !== "modal") {
+    return NextResponse.json({ error: "Pagamento indisponível. Recarrega a página." }, { status: 403 });
   }
 
   let json: unknown;

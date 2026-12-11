@@ -9,6 +9,26 @@ export function resolvePaymentFlow(setting: PaymentFlow, overrideCookie: string 
   return overrideCookie === "modal" || overrideCookie === "legacy" ? overrideCookie : setting;
 }
 
+/**
+ * Fluxo para ESTE pedido. Com o setting em "legacy" (interruptor de recuo) o cookie "modal" só vale
+ * com sessão de admin válida — o cookie sozinho nunca reabre o fluxo novo. Erro na verificação → legacy.
+ */
+export async function resolveRequestPaymentFlow(
+  setting: PaymentFlow,
+  overrideCookie: string | undefined,
+  isAdmin: () => Promise<boolean>
+): Promise<PaymentFlow> {
+  const resolved = resolvePaymentFlow(setting, overrideCookie);
+  if (setting === "legacy" && resolved === "modal") {
+    try {
+      return (await isAdmin()) ? "modal" : "legacy";
+    } catch {
+      return "legacy";
+    }
+  }
+  return resolved;
+}
+
 /** Checkout criado pelo fluxo modal PayKB (`providerPayload.flow === "modal"`). */
 export function isModalFlow(checkout: { providerPayload?: unknown }): boolean {
   const p = checkout.providerPayload;
