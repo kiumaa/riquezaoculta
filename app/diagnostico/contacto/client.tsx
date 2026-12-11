@@ -2,7 +2,6 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Route } from "next";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { PrimaryButton } from "@/components/funnel/primary-button";
 import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
@@ -111,7 +110,7 @@ export default function ContactoClient({ content }: { content: ContactoContent }
       })
     ]);
 
-    router.push("/resultado" as Route);
+    router.push("/resultado");
   }
 
   return (

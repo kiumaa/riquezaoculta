@@ -32,7 +32,7 @@ const GANCHO_FIELDS = [
 const MENSAGEM_FIELDS = [
   { key: "headline",   label: "Título",                                  rows: 2 },
   { key: "cta_text",   label: "Texto do Botão CTA",                      rows: 1 },
-  { key: "cta_second", label: "Segundo em que o botão aparece",          rows: 1 },
+  { key: "cta_second", label: "Segundo em que o botão aparece (número, em segundos)",        rows: 1 },
   { key: "video_720",  label: "Vídeo 720p (caminho)",                    rows: 1 },
   { key: "video_480",  label: "Vídeo 480p (caminho)",                    rows: 1 },
   { key: "poster",     label: "Imagem de capa (caminho)",                rows: 1 },

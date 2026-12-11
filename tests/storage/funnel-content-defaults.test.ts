@@ -25,7 +25,8 @@ describe("textos do funil novo (defaults)", () => {
     expect(r.bullet_1).toContain("Parte 1 — Descobrir para onde o dinheiro foge");
     expect(r.bullet_2).toContain("Parte 2 — Prender o dinheiro");
     expect(r.bullet_3).toContain("Parte 3 — Multiplicá-lo");
-    expect(r.guarantee_text).toContain("7 dias");
+    expect(r.guarantee_text).toBe("Se não gostares, devolvemos o valor pago, sem perguntas.");
+    expect(r.bullet_6).toBe("Garantia de 7 dias: se não gostares, devolvemos o teu dinheiro");
     for (const k of ["offer_subheading", "closing_text"]) expect(r[k]).toBeTruthy();
   });
 
@@ -57,7 +58,7 @@ describe("textos do funil novo (defaults)", () => {
 
   it("'1M em Uma Semana' não aparece como produto principal", async () => {
     const { getFunnelContentMap } = await import("@/lib/storage");
-    for (const page of ["gancho", "resultado_v2", "produto"]) {
+    for (const page of ["gancho", "mensagem", "contacto", "resultado_v2", "produto"]) {
       const map = await getFunnelContentMap(page);
       for (const [key, value] of Object.entries(map)) {
         if (page === "produto" && (key === "bump_title" || key === "bump_subtitle")) continue;
