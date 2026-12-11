@@ -49,7 +49,7 @@ export function ProvasLeitores() {
     <section className="space-y-4" aria-labelledby="provas-titulo" aria-roledescription="carrossel">
       <div className="space-y-1.5 text-center">
         <h2 id="provas-titulo" className="text-balance text-lg font-semibold leading-snug text-ink">
-          Conversas reais de quem já leu o 1M em Uma Semana
+          Algumas conversas com quem já aplicou o nosso Método
         </h2>
         <p className="text-xs text-soft">Partilhadas com autorização.</p>
       </div>

@@ -1,7 +1,8 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import { CTA_PULSE_DARK } from "@/lib/cta-pulse";
 
-type PrimaryButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+// React 19: `ref` chega como prop normal e segue para o <button> com o resto.
+type PrimaryButtonProps = ComponentPropsWithRef<"button"> & {
   loading?: boolean;
   loadingText?: ReactNode;
   /** Pulso de atenção (por defeito ligado). Desliga-se sozinho a carregar. */
