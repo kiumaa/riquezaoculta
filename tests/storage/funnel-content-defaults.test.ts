@@ -9,7 +9,7 @@ describe("textos do funil novo (defaults)", () => {
   it("gancho tem o CTA e o headline aprovados", async () => {
     const { getFunnelContentMap } = await import("@/lib/storage");
     const g = await getFunnelContentMap("gancho");
-    expect(g.cta_text).toBe("▶ Ouvir a mensagem");
+    expect(g.cta_text).toBe("Ouvir a mensagem");
     expect(g.cta_hint).toBe("3 min · com som");
     expect(g.headline).toBe("Ganhas dinheiro todos os meses… e no fim não sobra nada?");
     for (const k of ["badge_text", "subtitle", "trust_badge_1", "trust_badge_2"]) expect(g[k]).toBeTruthy();
@@ -44,7 +44,7 @@ describe("textos do funil novo (defaults)", () => {
   it("contacto e produto têm os valores definidos", async () => {
     const { getFunnelContentMap } = await import("@/lib/storage");
     const c = await getFunnelContentMap("contacto");
-    expect(c.step_label).toBe("Diagnóstico pronto ✓");
+    expect(c.step_label).toBe("Diagnóstico pronto");
     expect(c.headline).toBe("Para onde enviamos o teu resultado?");
     expect(c.cta_text).toBe("Ver o meu resultado");
     expect(c.privacy_text).toBe("Sem spam. Só o teu diagnóstico.");

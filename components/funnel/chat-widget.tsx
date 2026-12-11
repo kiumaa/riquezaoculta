@@ -1,5 +1,6 @@
 "use client";
 
+import { stripEmoji } from "@/lib/no-emoji";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useFunnelStore } from "@/lib/store/funnel-store";
@@ -260,7 +261,8 @@ export function ChatWidget({
                   </div>
                 )}
                 <div className={`max-w-[75%] rounded-2xl px-4 py-3 ${msg.role === "user" ? "rounded-br-sm bg-brand/[0.15]" : "rounded-bl-sm bg-white/[0.07]"}`}>
-                  <p className="text-[13px] text-soft leading-relaxed">{msg.content}</p>
+                  {/* As respostas da IA podem trazer emojis: a UI mostra-as sem eles. */}
+                  <p className="text-[13px] text-soft leading-relaxed">{msg.role === "assistant" ? stripEmoji(msg.content) : msg.content}</p>
                 </div>
               </div>
             ))}

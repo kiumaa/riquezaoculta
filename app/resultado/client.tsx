@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type SVGProps, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -8,6 +8,8 @@ import type { LottieRefCurrentProps } from "lottie-react";
 import animationData from "@/assets/Future tech Ui.json";
 import riquezaCover from "@/assets/ebook_cover_3d.webp";
 import { ChatWidget } from "@/components/funnel/chat-widget";
+import { FugaIcon } from "@/components/funnel/fuga-icon";
+import { CheckIcon } from "@/components/ui/icons";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { GlassCard } from "@/components/funnel/glass-card";
 import { PrimaryButton } from "@/components/funnel/primary-button";
@@ -57,15 +59,6 @@ function rankColor(rank: number) {
     glow: "",
     card: "border-white/[0.07] bg-white/[0.02]"
   };
-}
-
-function CheckIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" {...props}>
-      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-      <path d="M22 4L12 14.01l-3-3" />
-    </svg>
-  );
 }
 
 /** Partículas extra só no topo, por cima do fundo do FunnelShell. Some em movimento reduzido. */
@@ -234,8 +227,8 @@ export default function ResultadoClient({
                     className={`relative overflow-hidden rounded-xl border p-3.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.02)] ${color.card}`}
                   >
                     <div className="mb-2 flex items-start justify-between gap-2">
-                      <span aria-hidden="true" className="text-xl leading-none">
-                        {fuga.icone}
+                      <span className={`flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.05] ${color.text}`}>
+                        <FugaIcon icon={fuga.icone} className="h-[18px] w-[18px]" />
                       </span>
                       <span className={`text-xl font-bold tabular-nums leading-none ${color.text}`}>{pct}%</span>
                     </div>
@@ -304,8 +297,8 @@ export default function ResultadoClient({
                         return (
                           <li key={fuga.id}>
                             <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
-                              <span className={isMain ? "font-semibold text-ink" : "text-soft"}>
-                                <span aria-hidden="true">{fuga.icone} </span>
+                              <span className={`inline-flex items-center gap-2 ${isMain ? "font-semibold text-ink" : "text-soft"}`}>
+                                <FugaIcon icon={fuga.icone} className="h-4 w-4 shrink-0 text-brandBright" />
                                 {fuga.nome}
                               </span>
                               <span className={`tabular-nums ${isMain ? "font-semibold text-brandBright" : "text-soft"}`}>{pct}%</span>
@@ -323,8 +316,8 @@ export default function ResultadoClient({
                   </div>
 
                   <div className="space-y-3 rounded-xl border border-white/[0.07] bg-black/30 p-4">
-                    <h2 className="text-base font-semibold text-ink">
-                      <span aria-hidden="true">{principal.icone} </span>
+                    <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+                      <FugaIcon icon={principal.icone} className="h-[18px] w-[18px] shrink-0 text-brandBright" />
                       {principal.nome}
                     </h2>
                     <p className="text-sm leading-relaxed text-ink/90">{principal.descricao}</p>
@@ -336,8 +329,7 @@ export default function ResultadoClient({
                   {segunda ? (
                     <p className="text-sm leading-relaxed text-soft">
                       <span className="font-semibold text-ink">
-                        A tua 2.ª fuga: <span aria-hidden="true">{segunda.fuga.icone} </span>
-                        {segunda.fuga.nome} ({segunda.pct}%).
+                        A tua 2.ª fuga: {segunda.fuga.nome} ({segunda.pct}%).
                       </span>{" "}
                       {segunda.fuga.resumo} Trabalhada na {segunda.fuga.parteMetodoTexto}.
                     </p>
@@ -391,7 +383,7 @@ export default function ResultadoClient({
             <ul className="space-y-2.5">
               {content.bullets.map((b, i) => (
                 <li key={i} className="flex items-start gap-3 text-sm leading-snug text-ink/90">
-                  <CheckIcon aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                  <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                   <span>{b}</span>
                 </li>
               ))}

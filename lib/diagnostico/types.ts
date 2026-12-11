@@ -1,5 +1,8 @@
 export type FugaId = string;
 
+/** Chave do ícone SVG da fuga (ver components/funnel/fuga-icon.tsx). Sem emojis na UI. */
+export type FugaIconKey = "handshake" | "zap" | "hourglass" | "search";
+
 export type Fuga = {
   id: FugaId;
   nome: string;
@@ -7,7 +10,7 @@ export type Fuga = {
   descricao: string;
   parteMetodo: 1 | 2 | 3;
   parteMetodoTexto: string;
-  icone: string;
+  icone: FugaIconKey;
 };
 
 export type DiagOption = {

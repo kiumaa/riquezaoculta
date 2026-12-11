@@ -6,6 +6,8 @@ import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { trackFunnel } from "@/lib/funnel-tracking";
 import { CTA_PULSE_DARK } from "@/lib/cta-pulse";
 import { splitHeadline } from "@/lib/headline";
+import { stripEmoji } from "@/lib/no-emoji";
+import { CheckIcon, PlayIcon } from "@/components/ui/icons";
 
 type GanchoContent = {
   badge_text: string;
@@ -35,7 +37,7 @@ export default function LandingClient({ content }: { content: GanchoContent }) {
         <div className="animate-fade-up relative mx-auto inline-flex items-center gap-2.5 rounded-full border border-brand/25 bg-brand/[0.08] px-4 py-2">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand animate-glow-pulse motion-reduce:animate-none" />
           <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brandBright">
-            {content.badge_text}
+            {stripEmoji(content.badge_text)}
           </span>
         </div>
 
@@ -68,15 +70,22 @@ export default function LandingClient({ content }: { content: GanchoContent }) {
             className={`group relative inline-flex min-h-[56px] w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-6 py-4 text-base font-semibold text-[#04140c] shadow-hero transition-all duration-300 hover:scale-[1.02] hover:shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg motion-reduce:transition-none motion-reduce:hover:scale-100 sm:text-lg ${CTA_PULSE_DARK}`}
           >
             <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-[650ms] ease-in-out group-hover:translate-x-full motion-reduce:hidden" />
-            <span className="relative">{content.cta_text}</span>
+            <span className="relative inline-flex items-center gap-2.5">
+              <PlayIcon className="h-4 w-4" />
+              {stripEmoji(content.cta_text)}
+            </span>
           </Link>
           <p className="text-sm text-soft">{content.cta_hint}</p>
         </div>
 
         {/* Selos de confiança */}
         <div className="animate-fade-up relative mx-auto flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-soft [animation-delay:0.4s]">
-          <span>{content.trust_badge_1}</span>
-          <span>{content.trust_badge_2}</span>
+          {[content.trust_badge_1, content.trust_badge_2].map((t, i) => (
+            <span key={i} className="inline-flex items-center gap-1.5">
+              <CheckIcon className="h-3.5 w-3.5 text-brand" />
+              {stripEmoji(t)}
+            </span>
+          ))}
         </div>
       </section>
     </FunnelShell>

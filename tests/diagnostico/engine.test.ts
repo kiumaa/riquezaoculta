@@ -45,7 +45,7 @@ describe("dados do diagnóstico", () => {
     for (const f of FUGAS) {
       expect(f.resumo.length).toBeGreaterThan(0);
       expect(f.descricao.length).toBeGreaterThan(0);
-      expect(f.icone.length).toBeGreaterThan(0);
+      expect(["handshake", "zap", "hourglass", "search"]).toContain(f.icone);
       expect([1, 2, 3]).toContain(f.parteMetodo);
       expect(f.parteMetodoTexto).toMatch(/^Parte [123] — /);
     }

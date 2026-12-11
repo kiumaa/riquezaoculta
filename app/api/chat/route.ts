@@ -178,21 +178,21 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   "tempo resultados": "O método foi pensado para 30 dias, com o salário que tens hoje, e depende de o aplicares. Queres começar já?",
   "dinheiro de volta quanto tempo": "Se pedires a devolução dentro dos 7 dias, tratamos do teu pedido. Garantia de 7 dias: se não gostares, devolvemos o teu dinheiro. Queres avançar?",
   "contactar": "Estou aqui para ajudar por chat! Se tiveres alguma dúvida, pergunta-me aqui no chat. Posso ajudar-te com mais alguma coisa?",
-  "quem é sofia": "Sou a Sofia, assistente do Riqueza Oculta: O Método! Estou aqui para tirar as tuas dúvidas e ajudar-te com o pagamento. Em que posso ajudar? 😊",
+  "quem é sofia": "Sou a Sofia, assistente do Riqueza Oculta: O Método! Estou aqui para tirar as tuas dúvidas e ajudar-te com o pagamento. Em que posso ajudar?",
   "quem criou": "O Riqueza Oculta: O Método é o produto que vendemos aqui. Se tens dúvidas sobre o que recebes, o preço ou o pagamento, pergunta-me. Em que posso ajudar?",
   "empresa": "Somos a equipa do Riqueza Oculta, e eu sou a Sofia, a assistente que te ajuda com as dúvidas e com o pagamento. Em que posso ajudar-te?",
 
   // Genérico / saudações / despedidas
-  "olá": "Olá! Sou a Sofia, assistente do Riqueza Oculta: O Método. Tudo bem contigo? Estou aqui para tirar as tuas dúvidas e ajudar com o pagamento! 😊",
+  "olá": "Olá! Sou a Sofia, assistente do Riqueza Oculta: O Método. Tudo bem contigo? Estou aqui para tirar as tuas dúvidas e ajudar com o pagamento!",
   "oi": "Oi! Tudo bem? Sou a Sofia, estou aqui para ajudar com qualquer dúvida sobre o Riqueza Oculta: O Método. Do que precisas?",
-  "bom dia": "Bom dia! ☀️ Sou a Sofia, assistente do Riqueza Oculta: O Método. Em que posso ajudar-te hoje?",
-  "boa tarde": "Boa tarde! 🌤️ Sou a Sofia, estou aqui para esclarecer as tuas dúvidas sobre o Riqueza Oculta: O Método!",
-  "boa noite": "Boa noite! 🌙 Sou a Sofia, posso ajudar com qualquer dúvida sobre o Riqueza Oculta: O Método!",
-  "obrigad": "De nada! Fico feliz em ajudar. Se surgir mais alguma dúvida, estou por aqui. E lembra-te, o preço promocional é por tempo limitado! 😊",
-  "obrigada": "De nada! Fico feliz em ajudar. Se surgir mais alguma dúvida, estou por aqui. E lembra-te, o preço promocional é por tempo limitado! 😊",
-  "valeu": "Valeu! Fico contente em ajudar. Qualquer coisa é só chamar. Boa sorte! 💪",
+  "bom dia": "Bom dia! Sou a Sofia, assistente do Riqueza Oculta: O Método. Em que posso ajudar-te hoje?",
+  "boa tarde": "Boa tarde! Sou a Sofia, estou aqui para esclarecer as tuas dúvidas sobre o Riqueza Oculta: O Método!",
+  "boa noite": "Boa noite! Sou a Sofia, posso ajudar com qualquer dúvida sobre o Riqueza Oculta: O Método!",
+  "obrigad": "De nada! Fico feliz em ajudar. Se surgir mais alguma dúvida, estou por aqui. E lembra-te, o preço promocional é por tempo limitado!",
+  "obrigada": "De nada! Fico feliz em ajudar. Se surgir mais alguma dúvida, estou por aqui. E lembra-te, o preço promocional é por tempo limitado!",
+  "valeu": "Valeu! Fico contente em ajudar. Qualquer coisa é só chamar. Boa sorte!",
   "adeus": "Adeus! Fico por aqui se precisares de mais alguma coisa. Lembra-te: tens 7 dias de garantia. Até já!",
-  "tchau": "Tchau! Estou aqui se precisares. Não deixes escapar o preço promocional! 👋",
+  "tchau": "Tchau! Estou aqui se precisares. Não deixes escapar o preço promocional!",
   "ajuda": "Posso ajudar-te com: preço ({promo} Kz promoção), métodos de pagamento (Express ou ATM), o que recebes, o complemento opcional 1M em Uma Semana (+ {bump} Kz) ou a garantia de 7 dias. O que te interessa mais?",
   "?": "Tens dúvidas? Posso ajudar-te com o preço, formas de pagamento, o que recebes, o complemento 1M em Uma Semana ou a garantia. Sobre o que queres saber?",
   "não sei": "Sem problema! Pergunta-me o que quiseres — preço, como pagar, o que vais receber ou a garantia. Estou aqui para esclarecer tudo!",
@@ -232,7 +232,7 @@ export async function POST(req: NextRequest) {
   const { allowed } = consumeRateLimit(`chat:${ip}`, 15, 60_000);
   if (!allowed) {
     return NextResponse.json(
-      { reply: "Estás a enviar muitas mensagens. Espera um minutinho e tenta de novo 😊" },
+      { reply: "Estás a enviar muitas mensagens. Espera um minutinho e tenta de novo" },
       { status: 429 }
     );
   }

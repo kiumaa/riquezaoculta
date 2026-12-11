@@ -1,5 +1,6 @@
 "use client";
 
+import { ChartIcon, TargetIcon, UserIcon } from "@/components/ui/icons";
 import { useState } from "react";
 // import Image from "next/image";
 import { formatPriceKz } from "@/lib/format";
@@ -80,7 +81,7 @@ export function UpsellModal({
           {/* Celebration headline */}
           <div className="space-y-2">
             <h2 className="text-2xl sm:text-3xl font-bold text-white">
-              🎉 Parabéns{firstName ? `, ${firstName}` : ""}!
+              Parabéns{firstName ? `, ${firstName}` : ""}!
             </h2>
             <p className="text-sm text-soft">
               Fizeste uma excelente decisão ao investir no teu futuro financeiro.
@@ -113,12 +114,12 @@ export function UpsellModal({
             {/* Value proposition cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
               {[
-                { icon: "👤", title: "30 Minutos", desc: "Sessão 1-a-1 exclusiva" },
-                { icon: "📊", title: "Análise", desc: "Da tua situação actual" },
-                { icon: "🎯", title: "Plano", desc: "De acção personalizado" }
+                { Icon: UserIcon, title: "30 Minutos", desc: "Sessão 1-a-1 exclusiva" },
+                { Icon: ChartIcon, title: "Análise", desc: "Da tua situação actual" },
+                { Icon: TargetIcon, title: "Plano", desc: "De acção personalizado" }
               ].map((item) => (
                 <div key={item.title} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 space-y-1">
-                  <span className="text-xl">{item.icon}</span>
+                  <item.Icon className="h-5 w-5 text-brand" />
                   <p className="text-sm font-semibold text-ink">{item.title}</p>
                   <p className="text-[11px] text-muted">{item.desc}</p>
                 </div>
@@ -138,7 +139,7 @@ export function UpsellModal({
 
               <div className="inline-flex items-center gap-2 rounded-full bg-red-500/10 px-3 py-1">
                 <span className="text-xs font-semibold text-red-400">
-                  🔥 Poupa {formatPriceKz(UPSELL_CONFIG.discount)} (50% OFF)
+                  Poupa {formatPriceKz(UPSELL_CONFIG.discount)} (50% OFF)
                 </span>
               </div>
 

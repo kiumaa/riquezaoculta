@@ -1,6 +1,8 @@
 "use client";
 
+import { stripEmoji } from "@/lib/no-emoji";
 import { CTA_PULSE_LIGHT } from "@/lib/cta-pulse";
+import { CheckIcon } from "@/components/ui/icons";
 import { type ButtonHTMLAttributes, type PropsWithChildren, type ReactNode, type SVGProps, useEffect, useState, Suspense } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -708,7 +710,7 @@ function CheckoutPagamentoInner({
                 >
                   {content.vip_cta}
                 </a>
-                <p className="text-center text-[12px] text-[#64748B]">{content.vip_context_confirmed}</p>
+                <p className="text-center text-[12px] text-[#64748B]">{stripEmoji(content.vip_context_confirmed)}</p>
               </div>
             </div>
           </div>
@@ -866,8 +868,9 @@ function CheckoutPagamentoInner({
             <h2 className="text-[16px] font-semibold text-[#0F172A]">Preenche os teus dados para continuar</h2>
             {hasStoredData && (
               <div className="rounded-lg border border-[#BBE5CD] bg-[#F0FBF5] px-3 py-2">
-                <p className="text-[12px] text-[#0B7A47]">
-                  ✓ Recuperámos os teus dados do quiz. Verifica se estão correctos e continua.
+                <p className="flex items-start gap-1.5 text-[12px] text-[#0B7A47]">
+                  <CheckIcon className="mt-px h-3.5 w-3.5 shrink-0" />
+                  Recuperámos os teus dados do quiz. Verifica se estão correctos e continua.
                 </p>
               </div>
             )}
@@ -912,7 +915,7 @@ function CheckoutPagamentoInner({
               </span>
               <span aria-hidden="true">·</span>
               <span className="flex items-center gap-1">
-                <span aria-hidden="true">🔒</span>
+                <LockIcon aria-hidden="true" className="h-3.5 w-3.5" />
                 Pagamento seguro
               </span>
             </p>

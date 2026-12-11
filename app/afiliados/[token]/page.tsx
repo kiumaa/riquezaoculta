@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchIcon } from "@/components/ui/icons";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -99,7 +100,7 @@ export default function AfiliiadoDashboardPage() {
       <FunnelShell>
         <GlassCard>
           <div className="space-y-4 text-center py-8">
-            <p className="text-2xl">🔍</p>
+            <SearchIcon className="mx-auto h-8 w-8 text-soft" />
             <h1 className="text-lg font-bold text-ink">Afiliado não encontrado</h1>
             <p className="text-sm text-muted">O link que usaste pode estar incorreto ou a conta foi suspensa.</p>
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}

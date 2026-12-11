@@ -1,5 +1,6 @@
 "use client";
 
+import { stripEmoji } from "@/lib/no-emoji";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
@@ -106,7 +107,7 @@ export default function ContactoClient({ content }: { content: ContactoContent }
     <FunnelShell>
       <section className="mx-auto w-full max-w-md space-y-6">
         <div className="space-y-2 text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-brandBright">{content.step_label}</p>
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-brandBright">{stripEmoji(content.step_label)}</p>
           <h1 className="text-balance text-2xl font-semibold leading-tight sm:text-3xl">{content.headline}</h1>
           <p className="text-sm leading-relaxed text-soft">{content.subtitle}</p>
         </div>
@@ -140,7 +141,7 @@ export default function ContactoClient({ content }: { content: ContactoContent }
               >
                 {COUNTRIES.map(c => (
                   <option key={c.code} value={c.code}>
-                    {c.flag} {c.code}
+                    {c.code}
                   </option>
                 ))}
               </select>
