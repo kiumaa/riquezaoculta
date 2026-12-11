@@ -9,7 +9,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useFunnelStore } from "@/lib/store/funnel-store";
 import mcLogo from "@/assets/mc.png";
 import mcxLogo from "@/assets/mcx.png";
-import ebookCover from "@/public/capa_1m_v1.jpg";
+import ebookCover from "@/public/images/capa-1m-plana.webp";
 // Capa plana do Método (gerada por scripts/capa/render.mjs).
 import riquezaCover from "@/public/images/capa-metodo-plana.webp";
 

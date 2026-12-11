@@ -52,6 +52,17 @@ describe("renderBlocks", () => {
     expect(html).toContain("<svg");
   });
 
+  it("transforma :::mensagem num cartão com o rótulo e o balão", () => {
+    const html = renderBlocks(':::mensagem\n**Para quem já te conhece**\n\n"Olá, Ana!"\n:::');
+    expect(html).toContain('class="card card--mensagem"');
+    expect(html).toContain('<div class="card__label">Para quem já te conhece</div>');
+    expect(html).toContain("Olá, Ana!");
+  });
+
+  it("recusa uma :::mensagem sem rótulo", () => {
+    expect(() => renderBlocks(":::mensagem\nSó texto\n:::")).toThrow(/Situação/);
+  });
+
   it("transforma :::nota num cartão de nota", () => {
     expect(renderBlocks(":::nota\nAtenção\n:::")).toContain('class="card card--nota"');
   });
@@ -72,6 +83,29 @@ describe("renderBlocks", () => {
     const html = renderBlocks("- [ ] Uma frase");
     expect(html).toContain('class="box"');
     expect(html).not.toContain("<input");
+  });
+});
+
+describe("livros", () => {
+  it("cada livro tem os ficheiros, uma capa e não deixa marcas [CONFIRMAR] no texto", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const { LIVROS } = await import("../../scripts/metodo/livros.mjs");
+    for (const livro of Object.values(LIVROS)) {
+      const texts = await Promise.all(livro.ficheiros.map((f) => readFile(`${livro.pasta}/${f}`, "utf8")));
+      const pages = texts.flatMap((t) => splitPages(stripConfirmMarkers(t)));
+      expect(pageType(pages[0], 0)).toBe("capa");
+      expect(pages.join("\n")).not.toContain("CONFIRMAR");
+    }
+  });
+
+  it("o 1M segue o plano de 7 dias, por ordem", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const { LIVROS } = await import("../../scripts/metodo/livros.mjs");
+    const livro = LIVROS["1m"];
+    expect(livro.saida).toBe("data/guia-1m-em-uma-semana.pdf");
+    const md = (await Promise.all(livro.ficheiros.map((f) => readFile(`${livro.pasta}/${f}`, "utf8")))).join("\n");
+    const dias = [...md.matchAll(/^## Dia (\d+):/gm)].map((m) => Number(m[1]));
+    expect(dias).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 });
 

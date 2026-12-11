@@ -10,7 +10,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "metodo:build": "node scripts/metodo/build.mjs"
+    "metodo:build": "node scripts/metodo/build.mjs",
+    "1m:build": "node scripts/metodo/build.mjs --book 1m"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",

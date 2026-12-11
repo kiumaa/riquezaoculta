@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ILUSTRACOES, ilustracao } from "../../scripts/metodo/ilustracoes.mjs";
+import { LIVROS } from "../../scripts/metodo/livros.mjs";
 import { renderBlocks, renderPage } from "../../scripts/metodo/markdown.mjs";
-
-const BOOK = ["00-abertura.md", "01-ver.md", "02-prender.md", "03-multiplicar.md", "04-fecho.md"];
 
 describe("ilustracao", () => {
   it("devolve um SVG dentro de uma figura, para cada cena", () => {
@@ -34,11 +33,13 @@ describe(":::ilustracao no Markdown", () => {
     expect(fig).toBeLessThan(html.indexOf('class="steps"'));
   });
 
-  it("todas as cenas usadas no livro existem", () => {
-    const used = BOOK.flatMap((f) =>
-      [...readFileSync(`content/metodo/${f}`, "utf8").matchAll(/^:::ilustracao\s+(\S+)/gm)].map((m) => m[1]),
-    );
-    expect(used.length).toBeGreaterThan(0);
-    for (const id of used) expect(ILUSTRACOES).toContain(id);
-  });
+  for (const livro of Object.values(LIVROS)) {
+    it(`todas as cenas usadas no livro ${livro.id} existem`, () => {
+      const used = livro.ficheiros.flatMap((f) =>
+        [...readFileSync(`${livro.pasta}/${f}`, "utf8").matchAll(/^:::ilustracao\s+(\S+)/gm)].map((m) => m[1]),
+      );
+      expect(used.length).toBeGreaterThan(0);
+      for (const id of used) expect(ILUSTRACOES).toContain(id);
+    });
+  }
 });

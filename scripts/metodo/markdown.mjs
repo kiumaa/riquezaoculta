@@ -1,6 +1,7 @@
 // Markdown do método -> HTML das páginas do livro e das fichas.
 // Convenções: content/metodo/*.md e o relatório da Task 4 (=== quebra de página,
 // # capa/parte, ## Dia N, ### página normal, :::exemplo / :::fuga <id> / :::nota / :::ilustracao <id>, → Ficha N).
+// O livro 1M (content/1m) usa também :::mensagem (rótulo "**Situação**" e o texto num balão).
 import { Marked } from "marked";
 import { ilustracao } from "./ilustracoes.mjs";
 
@@ -116,6 +117,16 @@ function card(kind, arg, inner) {
   if (kind === "ilustracao") {
     if (inner.trim()) throw new Error(`:::ilustracao ${arg} não leva conteúdo`);
     return ilustracao(arg);
+  }
+  if (kind === "mensagem") {
+    // Mensagem pronta a copiar: "**Situação**" na primeira linha vira o rótulo; o resto fica num balão.
+    const lines = inner.trim().split("\n");
+    const head = lines[0]?.match(/^\*\*(.+)\*\*$/);
+    if (!head) throw new Error(`:::mensagem começa com "**Situação**":\n${inner}`);
+    return (
+      `<div class="card card--mensagem"><div class="card__label">${inline(head[1])}</div>` +
+      `<div class="card__body">${renderBlocks(lines.slice(1).join("\n"))}</div></div>`
+    );
   }
   if (kind === "nota") {
     return `<div class="card card--nota"><div class="card__body">${renderBlocks(inner)}</div></div>`;

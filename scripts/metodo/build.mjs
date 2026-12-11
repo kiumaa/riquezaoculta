@@ -1,11 +1,12 @@
-// Gera os PDFs do método a partir de content/metodo/*.md:
-//   data/riqueza-oculta-o-metodo.pdf  (livro, páginas 1080×1920, fundo escuro)
-//   data/riqueza-oculta-fichas.pdf    (fichas, A4, fundo claro)
+// Gera os PDFs dos livros a partir de content/<livro>/*.md (ver scripts/metodo/livros.mjs):
+//   Método: data/riqueza-oculta-o-metodo.pdf (livro, 1080×1920) e data/riqueza-oculta-fichas.pdf (A4)
+//   1M:     data/guia-1m-em-uma-semana.pdf (livro, 1080×1920)
 // Usa o Google Chrome do sistema via playwright-core (channel "chrome"); não descarrega browsers.
 // Falha se alguma página transbordar.
 //
-//   npm run metodo:build            -> gera os dois PDFs
-//   npm run metodo:build -- --qa    -> também gera PNGs de controlo em .superpowers/metodo-qa/
+//   npm run metodo:build            -> Método (livro e fichas)
+//   npm run 1m:build                -> 1M em Uma Semana
+//   ... -- --qa                     -> também gera PNGs de controlo em .superpowers/<livro>-qa/
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -13,16 +14,27 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { chromium } from "playwright-core";
 import { escapeHtml, renderFicha, renderPage, splitPages, stripConfirmMarkers } from "./markdown.mjs";
+import { LIVROS } from "./livros.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
-const CONTENT = join(ROOT, "content/metodo");
-const BOOK_FILES = ["00-abertura.md", "01-ver.md", "02-prender.md", "03-multiplicar.md", "04-fecho.md"];
-const PRODUCT = "Riqueza Oculta: O Método";
-const OUT_BOOK = join(ROOT, "data/riqueza-oculta-o-metodo.pdf");
-const OUT_FICHAS = join(ROOT, "data/riqueza-oculta-fichas.pdf");
-const QA_DIR = join(ROOT, ".superpowers/metodo-qa");
-const BUDGET = { book: 8 * 1024 * 1024, fichas: 2 * 1024 * 1024 };
+
+function bookArg() {
+  const i = process.argv.indexOf("--book");
+  const id = i === -1 ? "metodo" : process.argv[i + 1];
+  const livro = LIVROS[id];
+  if (!livro) throw new Error(`Livro desconhecido: ${id} (há: ${Object.keys(LIVROS).join(", ")})`);
+  return livro;
+}
+
+const LIVRO = bookArg();
+const CONTENT = join(ROOT, LIVRO.pasta);
+const BOOK_FILES = LIVRO.ficheiros;
+const PRODUCT = LIVRO.produto;
+const OUT_BOOK = join(ROOT, LIVRO.saida);
+const OUT_FICHAS = LIVRO.fichas ? join(ROOT, LIVRO.fichas.saida) : null;
+const QA_DIR = join(ROOT, LIVRO.qa);
+const BUDGET = { book: LIVRO.orcamento, fichas: 2 * 1024 * 1024 };
 
 const require = createRequire(import.meta.url);
 
@@ -66,8 +78,8 @@ function bookPages() {
   return pages.map(({ file, md }, i) => {
     const { type, html } = renderPage(md, i);
     if (type === "parte") section = md.match(/^# (Parte \d+): (.+)$/m).slice(1).join(" · ");
-    else if (file === "00-abertura.md") section = "Começar";
-    else if (file === "04-fecho.md") section = "Fecho";
+    else if (file === BOOK_FILES[0]) section = "Começar";
+    else if (file === BOOK_FILES[BOOK_FILES.length - 1]) section = "Fecho";
     const title = (md.match(/^#{1,3}\s+(.+)$/m) || [])[1] || "";
     return { type, html, section, title };
   });
@@ -89,7 +101,8 @@ function bookHtml(pages) {
 }
 
 function fichasPages() {
-  return splitPages(stripConfirmMarkers(read("fichas.md"))).map(renderFicha);
+  if (!LIVRO.fichas) return [];
+  return splitPages(stripConfirmMarkers(read(LIVRO.fichas.ficheiro))).map(renderFicha);
 }
 
 function fichasHtml(fichas) {
@@ -146,28 +159,15 @@ function sizeOf(file) {
   return statSync(file).size;
 }
 
-async function qaPngs(pages) {
+async function qaPngs(pages, fichas) {
   rmSync(QA_DIR, { recursive: true, force: true });
   mkdirSync(QA_DIR, { recursive: true });
   const pick = (pred) => pages.findIndex(pred) + 1;
-  const wanted = {
-    "01-capa": 1,
-    "02-parte": pick((p) => p.type === "parte"),
-    "03-dia": pick((p) => p.title.startsWith("Dia 2:")),
-    "04-dia-longo": pick((p) => p.title.startsWith("Dia 30")),
-    "05-fuga": pick((p) => p.type === "fuga"),
-    "06-exemplo": pick((p) => p.title.startsWith("O custo escondido do Adiador")),
-    "07-tabela": pick((p) => p.title === "O mapa da Joana"),
-    "08-checklist": pick((p) => p.title.startsWith("Teste: Generoso")),
-    "09-plano": pick((p) => p.title === "O plano de 15 minutos"),
-    "10-dia-nota": pick((p) => p.title.startsWith("Dia 13")),
-    "11-texto": pick((p) => p.title === "Como funciona o depósito a prazo"),
-    "12-fecho": pages.length,
-  };
+  const wanted = LIVRO.paginasQa(pages, pick);
   for (const [name, n] of Object.entries(wanted)) {
     execFileSync("pdftoppm", ["-png", "-r", "48", "-f", String(n), "-l", String(n), "-singlefile", OUT_BOOK, join(QA_DIR, `livro-${name}`)]);
   }
-  for (let n = 1; n <= 8; n++) {
+  for (let n = 1; n <= fichas; n++) {
     execFileSync("pdftoppm", ["-png", "-r", "60", "-f", String(n), "-l", String(n), "-singlefile", OUT_FICHAS, join(QA_DIR, `ficha-${n}`)]);
   }
   // Folha de contactos com todas as páginas do livro, para ver o ritmo de uma vez.
@@ -199,19 +199,19 @@ async function main() {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     await printPdf(browser, bookHtml(pages), OUT_BOOK, { width: "1080px", height: "1920px" }, "livro");
-    await printPdf(browser, fichasHtml(fichas), OUT_FICHAS, { format: "A4" }, "fichas");
+    if (OUT_FICHAS) await printPdf(browser, fichasHtml(fichas), OUT_FICHAS, { format: "A4" }, "fichas");
   } finally {
     await browser.close();
   }
-  const sizes = { book: sizeOf(OUT_BOOK), fichas: sizeOf(OUT_FICHAS) };
-  for (const key of Object.keys(BUDGET)) {
+  const sizes = { book: sizeOf(OUT_BOOK), ...(OUT_FICHAS && { fichas: sizeOf(OUT_FICHAS) }) };
+  for (const key of Object.keys(sizes)) {
     if (sizes[key] > BUDGET[key]) throw new Error(`${key}: ${sizes[key]} bytes passa o orçamento de ${BUDGET[key]}`);
   }
   const mb = (b) => (b / 1024 / 1024).toFixed(2);
   console.log(`Livro:  ${OUT_BOOK} (${pages.length} páginas, ${mb(sizes.book)} MB)`);
-  console.log(`Fichas: ${OUT_FICHAS} (${fichas.length} páginas, ${mb(sizes.fichas)} MB)`);
+  if (OUT_FICHAS) console.log(`Fichas: ${OUT_FICHAS} (${fichas.length} páginas, ${mb(sizes.fichas)} MB)`);
   if (qa) {
-    await qaPngs(pages);
+    await qaPngs(pages, fichas.length);
     console.log(`QA: ${QA_DIR}`);
   }
 }

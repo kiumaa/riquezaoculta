@@ -5,7 +5,7 @@
 //   :::
 //
 // Cada cena ocupa a largura do texto (864 px) e 320 px de altura. Sem números inventados: as cenas
-// mostram ideias (fluxos, proporções, hábitos), nunca valores.
+// mostram ideias (fluxos, proporções, hábitos), nunca valores. Servem os dois livros (Método e 1M).
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -453,6 +453,213 @@ const SCENES = {
     donut(640, 150, 96, [0.16, 0.34, 0.2, 0.14, 0.1, 0.06], { hi: 0, width: 40 }) +
     ic("piggy-bank", 640, 150, 46, C.bright, 3.2) +
     label(640, 300, "Dia 30", { weight: 600, color: C.bright }),
+  // ---------- Livro 1M em Uma Semana ----------
+
+  semana: () => {
+    const gap = W / 7;
+    const xs = Array.from({ length: 7 }, (_, i) => gap * (i + 0.5));
+    const groups = [
+      { from: 0, to: 1, name: "Montar" },
+      { from: 2, to: 4, name: "Preparar" },
+      { from: 5, to: 6, name: "Vender", hi: true },
+    ];
+    let out = `<line x1="${xs[0]}" y1="118" x2="${xs[6]}" y2="118" stroke="${C.muted}" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+    groups.forEach((g) => {
+      for (let i = g.from; i <= g.to; i++) {
+        out += `<circle cx="${xs[i]}" cy="118" r="42" fill="${g.hi ? "url(#il-hero)" : C.card}" stroke="${g.hi ? C.brand : "rgba(32,230,126,0.45)"}" stroke-width="${g.hi ? 3 : 2}"/>`;
+        out += label(xs[i], 129, String(i + 1), { size: 32, weight: 600, color: g.hi ? C.bright : C.ink });
+      }
+      const x1 = xs[g.from] - 40;
+      const x2 = xs[g.to] + 40;
+      out += `<path d="M${x1},190 V202 H${x2} V190" fill="none" stroke="${g.hi ? C.brand : C.muted}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+      out += label((x1 + x2) / 2, 252, g.name, { weight: 600, color: g.hi ? C.bright : C.ink });
+    });
+    return out;
+  },
+
+  "quatro-fatores": () =>
+    tiles([
+      { icon: "package", label: "A oferta" },
+      { icon: "tag", label: "O preço" },
+      { icon: "users", label: "Quem ouve" },
+      { icon: "rocket", label: "O que fazes", hi: true },
+    ]),
+
+  "cem-ou-dez": () => {
+    let out = "";
+    for (let i = 0; i < 100; i++) {
+      const x = 113 + (i % 10) * 20;
+      const y = 34 + Math.floor(i / 10) * 20;
+      out += `<circle cx="${x}" cy="${y}" r="6" fill="${C.dark}"/>`;
+    }
+    out += label(203, 268, "Preço baixo", { weight: 600 }) + sub(203, 300, "muitas vendas");
+    out += label(432, 136, "ou", { size: 34, color: C.soft, weight: 400 });
+    for (let i = 0; i < 10; i++) {
+      const x = 572 + (i % 5) * 46;
+      const y = 97 + Math.floor(i / 5) * 54;
+      out += `<circle cx="${x}" cy="${y}" r="18" fill="${C.brand}"/>`;
+    }
+    out += label(664, 268, "Preço alto", { weight: 600, color: C.bright }) + sub(664, 300, "poucas vendas");
+    return out;
+  },
+
+  "resultado-1m": () =>
+    tiles(
+      [
+        { icon: "package", label: "Uma oferta", sub: "pronta a vender" },
+        { icon: "contact", label: "Uma lista", sub: "de contactos" },
+        { icon: "message-circle", label: "Conversas", sub: "e primeiras vendas", hi: true },
+      ],
+      { mark: "check" },
+    ),
+
+  "publico-dor": () =>
+    steps([
+      { icon: "users", label: "Quem", sub: "o teu público" },
+      { icon: "circle-alert", label: "O problema", sub: "urgente" },
+      { icon: "lightbulb", label: "A solução", sub: "que sabes dar" },
+    ], { hi: 2 }),
+
+  caminhos: () => orbit("lightbulb", ["briefcase", "package", "layout-template", "presentation", "building-2"], { dist: 290, ry: 0.42 }),
+
+  "produto-minimo": () =>
+    tiles([
+      { icon: "file-text", label: "Um guia", sub: "curto" },
+      { icon: "layout-template", label: "Modelos", sub: "prontos a usar" },
+      { icon: "video", label: "Uma aula", sub: "gravada" },
+    ]),
+
+  pacote: () => {
+    const items = [
+      { icon: "package", name: "O produto" },
+      { icon: "gift", name: "Os bónus" },
+      { icon: "timer", name: "Um prazo" },
+    ];
+    let out = "";
+    items.forEach((it, i) => {
+      const x = 100 + i * 190;
+      out += badge(x, 130, 46, it.icon, "normal") + label(x, 234, it.name, { weight: 600, size: 26 });
+      if (i < items.length - 1) out += plus(x + 95, 130);
+    });
+    out += label(600, 142, "=", { size: 48, color: C.soft, weight: 400 });
+    out += badge(740, 130, 62, "gem", "hero") + label(740, 248, "A oferta", { weight: 600, color: C.bright });
+    return out;
+  },
+
+  niveis: () =>
+    bars(110, 262, [{ h: 0.3, label: "Entrada" }, { h: 0.55, label: "Completo" }, { h: 0.88, label: "Premium" }], { w: 110, gap: 50, maxH: 220, hi: 2 }) +
+    badge(720, 150, 70, "gem", "hero"),
+
+  "lista-contactos": () => {
+    const rows = [
+      { icon: "user", tone: C.brand },
+      { icon: "user", tone: C.brand },
+      { icon: "building-2", tone: C.dark },
+      { icon: "handshake", tone: C.muted },
+    ];
+    let out = card(120, 18, 520, 284);
+    rows.forEach((r, i) => {
+      const y = 76 + i * 64;
+      out += `<circle cx="178" cy="${y}" r="24" fill="${C.panel}" stroke="${C.line}" stroke-width="2"/>` + ic(r.icon, 178, y, 26, C.brand, 2.6);
+      out += skel(222, y - 8, 160 + ((i * 53) % 90), C.muted) + skel(222, y + 14, 90, "#1d3d31", 10);
+      out += `<circle cx="590" cy="${y}" r="13" fill="${r.tone}"/>`;
+    });
+    out += badge(700, 220, 62, "contact", "hero");
+    return out;
+  },
+
+  temperatura: () =>
+    tiles([
+      { icon: "flame", label: "Quente", sub: "já te conhece", hi: true },
+      { icon: "sun", label: "Morno", sub: "conhece de vista" },
+      { icon: "snowflake", label: "Frio", sub: "ainda não te conhece" },
+    ]),
+
+  criativos: () => {
+    const phones = [
+      { x: 200, icon: "image", name: "A capa" },
+      { x: 432, icon: "play", name: "Vídeo curto", hi: true },
+      { x: 664, icon: "message-circle", name: "Estado" },
+    ];
+    return phones
+      .map((p) => {
+        const x = p.x - 72;
+        return (
+          card(x, 14, 144, 232, { r: 24, stroke: p.hi ? C.brand : C.line }) +
+          `<rect x="${p.x - 22}" y="28" width="44" height="8" rx="4" fill="${C.muted}"/>` +
+          `<rect x="${x + 16}" y="52" width="112" height="100" rx="14" fill="${p.hi ? "url(#il-hero)" : C.panel}"/>` +
+          ic(p.icon, p.x, 102, 44, p.hi ? C.bright : C.brand, 3.2) +
+          skel(x + 16, 182, 96, C.muted, 11) +
+          skel(x + 16, 208, 64, "#1d3d31", 10) +
+          label(p.x, 296, p.name, { weight: 600, size: 26, color: p.hi ? C.bright : C.ink })
+        );
+      })
+      .join("");
+  },
+
+  pagamento: () =>
+    steps([
+      { icon: "message-circle", label: "A conversa" },
+      { icon: "credit-card", label: "O pagamento", sub: "em Kz" },
+      { icon: "package-check", label: "A entrega", sub: "no mesmo dia" },
+    ], { hi: 2 }),
+
+  entrega: () =>
+    steps([
+      { icon: "badge-check", label: "Confirmado" },
+      { icon: "message-square-text", label: "Boas-vindas" },
+      { icon: "send", label: "O acesso" },
+      { icon: "users", label: "O apoio" },
+    ], { hi: 2 }),
+
+  conversas: () => orbit("message-circle", ["user", "users", "building-2", "handshake", "user"], { leaks: true, dist: 290, ry: 0.42 }),
+
+  "follow-up": () => {
+    const names = ["Interesse", "Dúvida", "Prova", "Prazo", "Último aviso"];
+    const gap = W / names.length;
+    let out = "";
+    names.forEach((n, i) => {
+      const x = gap * (i + 0.5);
+      const y = 190 - i * 22;
+      if (i < names.length - 1) out += arrow(x + 48, y - 4, x + gap - 48, y - 18);
+      out += badge(x, y, 38, "message-circle", i === names.length - 1 ? "hero" : "normal");
+      out += sub(x, y + 78, n, { size: 24, color: i === names.length - 1 ? C.bright : C.soft });
+    });
+    return out;
+  },
+
+  prazo: () => {
+    let out = `<line x1="80" y1="170" x2="700" y2="170" stroke="${C.muted}" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+    for (let i = 0; i < 6; i++) {
+      const x = 80 + i * 104;
+      out += `<circle cx="${x}" cy="170" r="16" fill="${C.card}" stroke="rgba(32,230,126,0.45)" stroke-width="2"/>`;
+    }
+    out += sub(80, 230, "Dia 1") + sub(600, 230, "Dia 6");
+    out += badge(770, 150, 64, "alarm-clock", "hero");
+    out += label(770, 270, "Último dia", { weight: 600, color: C.bright });
+    return out;
+  },
+
+  funil: () => {
+    const rows = [
+      { w: 700, name: "Conversas", icon: "message-circle" },
+      { w: 520, name: "Links enviados", icon: "send" },
+      { w: 340, name: "Vendas", icon: "circle-dollar-sign", hi: true },
+    ];
+    return rows
+      .map((r, i) => {
+        const y = 30 + i * 94;
+        const x = (W - r.w) / 2;
+        return (
+          `<rect x="${x}" y="${y}" width="${r.w}" height="72" rx="36" fill="${r.hi ? C.brand : C.card}" stroke="${r.hi ? C.brand : C.line}" stroke-width="2"/>` +
+          ic(r.icon, x + 48, y + 36, 30, r.hi ? C.bg : C.brand, 3) +
+          label(W / 2 + 12, y + 46, r.name, { size: 27, weight: 600, color: r.hi ? C.bg : C.ink })
+        );
+      })
+      .join("");
+  },
+
+  "nome-limpo": () => orbit("shield-check", ["receipt", "lock", "badge-check", "handshake", "file-text"], { dist: 290, ry: 0.42 }),
 };
 
 export const ILUSTRACOES = Object.keys(SCENES);

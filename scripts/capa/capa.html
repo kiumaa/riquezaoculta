@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8" />
-<title>Capa: Riqueza Oculta, O Método</title>
+<title>Capas: Riqueza Oculta, O Método · 1M em Uma Semana</title>
 <style>
   /* Inter vem do @fontsource já instalado (sem rede). */
   @font-face { font-family: "InterCapa"; font-weight: 400; src: url("../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2") format("woff2"); }
@@ -16,9 +16,34 @@
     --brand-dark: #15b663;
     --brand-bright: #9bffcb;
     --ink: #ebfff3;
+    /* As mesmas cores em RGB, para as transparências. */
+    --brand-rgb: 32, 230, 126;
+    --dark-rgb: 21, 182, 99;
+    --bright-rgb: 155, 255, 203;
+    --spine-a: #020504;
+    --spine-b: #0a1a12;
+    --spine-c: #04100a;
+    --paper-a: #e9efe9;
+    --paper-b: #cfd8d1;
     --w: 360px;
     --h: 540px;
     --depth: 40px;
+  }
+  /* 1M em Uma Semana: a mesma capa, em dourado sobre preto quente. */
+  :root[data-book="1m"] {
+    --bg: #0a0703;
+    --brand: #f2b53a;
+    --brand-dark: #c98a12;
+    --brand-bright: #ffdc8f;
+    --ink: #fff6e6;
+    --brand-rgb: 242, 181, 58;
+    --dark-rgb: 201, 138, 18;
+    --bright-rgb: 255, 220, 143;
+    --spine-a: #060402;
+    --spine-b: #1c1408;
+    --spine-c: #100b04;
+    --paper-a: #efebe3;
+    --paper-b: #d8d1c4;
   }
   html, body { margin: 0; padding: 0; background: transparent; }
   body { font-family: "InterCapa", sans-serif; -webkit-font-smoothing: antialiased; }
@@ -30,8 +55,8 @@
     height: var(--h);
     overflow: hidden;
     background:
-      radial-gradient(120% 70% at 50% 8%, rgba(32, 230, 126, 0.16), transparent 60%),
-      radial-gradient(90% 50% at 50% 100%, rgba(21, 182, 99, 0.12), transparent 70%),
+      radial-gradient(120% 70% at 50% 8%, rgba(var(--brand-rgb), 0.16), transparent 60%),
+      radial-gradient(90% 50% at 50% 100%, rgba(var(--dark-rgb), 0.12), transparent 70%),
       var(--bg);
     color: var(--ink);
   }
@@ -41,15 +66,15 @@
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(rgba(155, 255, 203, 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(155, 255, 203, 0.045) 1px, transparent 1px);
+      linear-gradient(rgba(var(--bright-rgb), 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(var(--bright-rgb), 0.045) 1px, transparent 1px);
     background-size: 24px 24px;
     mask-image: radial-gradient(80% 60% at 50% 55%, #000 30%, transparent 80%);
   }
   .frame {
     position: absolute;
     inset: 14px;
-    border: 1px solid rgba(32, 230, 126, 0.28);
+    border: 1px solid rgba(var(--brand-rgb), 0.28);
     border-radius: 4px;
   }
   .content {
@@ -82,14 +107,19 @@
     letter-spacing: -0.01em;
     color: var(--brand);
   }
+  .title--big {
+    font-size: 116px;
+    line-height: 0.96;
+    letter-spacing: -0.05em;
+  }
   .art {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .art svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 6px rgba(32, 230, 126, 0.45)); }
-  .rule { height: 1px; background: linear-gradient(90deg, rgba(32, 230, 126, 0.6), rgba(32, 230, 126, 0)); }
+  .art svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 6px rgba(var(--brand-rgb), 0.45)); }
+  .rule { height: 1px; background: linear-gradient(90deg, rgba(var(--brand-rgb), 0.6), rgba(var(--brand-rgb), 0)); }
   .tagline {
     margin-top: 14px;
     font-size: 13px;
@@ -140,7 +170,7 @@
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(90deg, rgba(0, 0, 0, 0.6) 0, rgba(155, 255, 203, 0.10) 7px, rgba(0, 0, 0, 0.35) 12px, rgba(155, 255, 203, 0.05) 16px, transparent 24px),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.6) 0, rgba(var(--bright-rgb), 0.10) 7px, rgba(0, 0, 0, 0.35) 12px, rgba(var(--bright-rgb), 0.05) 16px, transparent 24px),
       linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0%, transparent 35%, transparent 70%, rgba(255, 255, 255, 0.03) 100%);
     pointer-events: none;
   }
@@ -150,8 +180,8 @@
     transform: rotateY(-90deg) translateZ(calc(var(--depth) / 2));
     transform-origin: center;
     left: calc(var(--depth) / -2) !important;
-    background: linear-gradient(90deg, #020504, #0a1a12 45%, #04100a);
-    box-shadow: inset 0 0 0 1px rgba(32, 230, 126, 0.18);
+    background: linear-gradient(90deg, var(--spine-a), var(--spine-b) 45%, var(--spine-c));
+    box-shadow: inset 0 0 0 1px rgba(var(--brand-rgb), 0.18);
   }
   .pages {
     width: var(--depth);
@@ -159,14 +189,14 @@
     top: 4px !important;
     left: calc(var(--w) - var(--depth) / 2 - 3px) !important;
     transform: rotateY(90deg);
-    background: repeating-linear-gradient(90deg, #e9efe9 0 1px, #cfd8d1 1px 2px);
+    background: repeating-linear-gradient(90deg, var(--paper-a) 0 1px, var(--paper-b) 1px 2px);
     box-shadow: inset 6px 0 10px rgba(0, 0, 0, 0.25), inset -4px 0 6px rgba(0, 0, 0, 0.18);
   }
   .back {
     width: var(--w);
     height: var(--h);
     transform: translateZ(calc(var(--depth) / -2));
-    background: #020504;
+    background: var(--spine-a);
     border-radius: 2px 6px 6px 2px;
   }
   .top {
@@ -174,12 +204,12 @@
     height: var(--depth);
     top: calc(var(--depth) / -2) !important;
     transform: rotateX(90deg);
-    background: repeating-linear-gradient(0deg, #e9efe9 0 1px, #cfd8d1 1px 2px);
+    background: repeating-linear-gradient(0deg, var(--paper-a) 0 1px, var(--paper-b) 1px 2px);
   }
 </style>
 </head>
 <body>
-  <template id="cover-tpl">
+  <template id="cover-metodo">
     <div class="cover">
       <div class="frame"></div>
       <div class="content">
@@ -208,11 +238,49 @@
     </div>
   </template>
 
+  <template id="cover-1m">
+    <div class="cover">
+      <div class="frame"></div>
+      <div class="content">
+        <div class="eyebrow">Guia de 7 dias</div>
+        <h1 class="title title--big">1M</h1>
+        <p class="subtitle">em Uma Semana</p>
+        <div class="art">
+          <!-- Sete colunas (os sete dias) que sobem até à meta, sobre o mesmo arco de horizonte. -->
+          <svg viewBox="0 0 288 150" fill="none" stroke="#f2b53a" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 132 H280" stroke-width="1" opacity="0.45" />
+            <path d="M44 132 A100 100 0 0 1 244 132" stroke-width="1" opacity="0.35" />
+            <path d="M74 132 A70 70 0 0 1 214 132" stroke-width="1" opacity="0.25" />
+            <rect x="34" y="120" width="18" height="12" rx="2" stroke-width="1.5" opacity="0.45" />
+            <rect x="64" y="112" width="18" height="20" rx="2" stroke-width="1.5" opacity="0.5" />
+            <rect x="94" y="102" width="18" height="30" rx="2" stroke-width="1.5" opacity="0.6" />
+            <rect x="124" y="90" width="18" height="42" rx="2" stroke-width="1.5" opacity="0.7" />
+            <rect x="154" y="76" width="18" height="56" rx="2" stroke-width="1.5" opacity="0.8" />
+            <rect x="184" y="60" width="18" height="72" rx="2" stroke-width="1.5" opacity="0.9" />
+            <rect x="214" y="42" width="18" height="90" rx="2" stroke-width="1.5" />
+            <path d="M43 108 L73 100 L103 90 L133 78 L163 64 L193 48 L223 30" stroke="#ffdc8f" stroke-width="2" />
+            <circle cx="252" cy="20" r="11" stroke="#ffdc8f" stroke-width="1.5" />
+            <circle cx="252" cy="20" r="5" stroke="#ffdc8f" stroke-width="1.5" />
+            <path d="M223 30 L241 23" stroke="#ffdc8f" stroke-width="2" />
+            <circle cx="43" cy="108" r="3" fill="#0a0703" stroke="#ffdc8f" stroke-width="1.5" />
+            <circle cx="223" cy="30" r="3.5" fill="#0a0703" stroke="#ffdc8f" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div class="rule"></div>
+        <p class="tagline">7 dias · montar, preparar, vender</p>
+      </div>
+    </div>
+  </template>
+
   <div id="root"></div>
 
   <script>
-    const mode = new URLSearchParams(location.search).get("mode") || "mockup";
-    const tpl = document.getElementById("cover-tpl");
+    const params = new URLSearchParams(location.search);
+    const mode = params.get("mode") || "mockup";
+    const book = params.get("book") || "metodo";
+    const tpl = document.getElementById(`cover-${book}`);
+    if (!tpl) throw new Error(`Capa desconhecida: ${book}`);
+    document.documentElement.dataset.book = book;
     const root = document.getElementById("root");
     if (mode === "flat") {
       root.id = "shot";

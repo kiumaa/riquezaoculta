@@ -735,3 +735,39 @@ td strong {
 .page--apertada .card__label {
   margin-bottom: 24px;
 }
+
+/* ---------- Mensagens prontas (livro 1M) ---------- */
+
+.card--mensagem {
+  padding: 44px 48px 48px;
+}
+
+.card--mensagem .card__label {
+  margin-bottom: 28px;
+}
+
+.card--mensagem .card__body > p {
+  margin-bottom: 20px;
+  padding: 30px 36px;
+  border-radius: 32px 32px 32px 8px;
+  background: rgba(32, 230, 126, 0.09);
+  border: 1.5px solid rgba(32, 230, 126, 0.26);
+  font-size: 32px;
+  line-height: 1.45;
+}
+
+.card--mensagem .card__body > p:last-child {
+  margin-bottom: 0;
+}
+
+.page--apertada .card--mensagem {
+  padding-top: 36px;
+  padding-bottom: 40px;
+}
+
+/* Linha para escrever ("____" sozinho numa linha), no plano do livro 1M. */
+.line {
+  height: 56px;
+  border-bottom: 2px solid rgba(155, 255, 203, 0.4);
+  margin: -12px 0 40px;
+}
