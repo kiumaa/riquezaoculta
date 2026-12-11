@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { trackFunnel } from "@/lib/funnel-tracking";
-import { pickVideoSource, progressMilestones, shouldShowCta } from "@/lib/vsl";
+import { advanceWatched, effectiveCtaSecond, pickVideoSource, progressMilestones, shouldShowCta } from "@/lib/vsl";
 
 type MensagemContent = {
   headline: string;
@@ -25,7 +25,9 @@ export default function MensagemClient({ content, ctaSecond }: { content: Mensag
   const videoRef = useRef<HTMLVideoElement>(null);
   const sent = useRef(new Set<string>());
   const stallStart = useRef<number | null>(null);
-  const currentRef = useRef(0);
+  const watched = useRef(0);
+  const lastT = useRef(0);
+  const startedRef = useRef(false);
   const canPlay = useRef(false);
   const hdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -44,7 +46,8 @@ export default function MensagemClient({ content, ctaSecond }: { content: Mensag
   useEffect(() => {
     const id = setInterval(() => {
       const stalledMs = stallStart.current === null ? 0 : Date.now() - stallStart.current;
-      if (shouldShowCta(currentRef.current, ctaSecond, stalledMs)) {
+      const duration = videoRef.current?.duration ?? NaN;
+      if (shouldShowCta(watched.current, effectiveCtaSecond(ctaSecond, duration), stalledMs)) {
         setShowCta(true);
         clearInterval(id);
       }
@@ -57,7 +60,7 @@ export default function MensagemClient({ content, ctaSecond }: { content: Mensag
   }, []);
 
   const markStalled = useCallback(() => {
-    if (stallStart.current === null) stallStart.current = Date.now();
+    if (startedRef.current && stallStart.current === null) stallStart.current = Date.now();
   }, []);
   const clearStall = useCallback(() => {
     stallStart.current = null;
@@ -67,6 +70,7 @@ export default function MensagemClient({ content, ctaSecond }: { content: Mensag
     const video = videoRef.current;
     if (!video) return;
     setStarted(true);
+    startedRef.current = true;
     trackFunnel("vsl_play");
     markStalled(); // conta como bloqueado até o vídeo realmente arrancar
     if (src === sources.hd && sources.hd !== sources.sd) {
@@ -74,9 +78,11 @@ export default function MensagemClient({ content, ctaSecond }: { content: Mensag
         if (canPlay.current) return;
         const at = video.currentTime;
         setSrc(sources.sd);
+        stallStart.current = Date.now(); // a 480p ganha os seus 8 s completos
         video.addEventListener(
           "loadedmetadata",
           () => {
+            lastT.current = at;
             if (at > 0) video.currentTime = at;
             void video.play().catch(markStalled);
           },
@@ -91,12 +97,16 @@ export default function MensagemClient({ content, ctaSecond }: { content: Mensag
   const handleTimeUpdate = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
-    currentRef.current = video.currentTime;
-    for (const m of progressMilestones(video.currentTime, video.duration, sent.current)) {
+    const prev = lastT.current;
+    const step = advanceWatched(watched.current, prev, video.currentTime);
+    watched.current = step.watched;
+    lastT.current = step.lastT;
+    if (!video.paused && video.currentTime > prev) clearStall();
+    for (const m of progressMilestones(watched.current, video.duration, sent.current)) {
       sent.current.add(m);
       trackFunnel(m);
     }
-  }, []);
+  }, [clearStall]);
 
   const handleReady = useCallback(() => {
     canPlay.current = true;
@@ -125,10 +135,12 @@ export default function MensagemClient({ content, ctaSecond }: { content: Mensag
               handleReady();
               clearStall();
             }}
+            onPause={clearStall}
             onWaiting={markStalled}
             onStalled={markStalled}
             onError={markStalled}
             onEnded={() => {
+              setShowCta(true);
               for (const m of progressMilestones(1, 1, sent.current)) {
                 sent.current.add(m);
                 trackFunnel(m);
@@ -153,6 +165,7 @@ export default function MensagemClient({ content, ctaSecond }: { content: Mensag
         </div>
       </section>
 
+      <div role="status" aria-live="polite">
       {showCta && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-brand/20 bg-bg/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
           <div className="relative mx-auto max-w-sm">
@@ -170,6 +183,7 @@ export default function MensagemClient({ content, ctaSecond }: { content: Mensag
           </div>
         </div>
       )}
+      </div>
     </FunnelShell>
   );
 }

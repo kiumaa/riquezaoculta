@@ -32,3 +32,18 @@ export function progressMilestones(current: number, duration: number, alreadySen
 export function shouldShowCta(current: number, ctaSecond: number, stalledMs: number): boolean {
   return current >= ctaSecond || stalledMs >= STALL_LIMIT_MS;
 }
+
+/** Maior salto de `currentTime` entre dois `timeupdate` que ainda conta como visionamento contínuo. */
+export const MAX_WATCH_STEP_S = 1.5;
+
+/** Acumula tempo realmente visto: saltos (seek) e retrocessos não contam. */
+export function advanceWatched(watched: number, lastT: number, t: number): { watched: number; lastT: number } {
+  const d = t - lastT;
+  return { watched: d >= 0 && d <= MAX_WATCH_STEP_S ? watched + d : watched, lastT: t };
+}
+
+/** Segundo efetivo do botão: nunca depois do fim do vídeo (duração conhecida). */
+export function effectiveCtaSecond(ctaSecond: number, duration: number): number {
+  if (!Number.isFinite(duration) || duration <= 0) return ctaSecond;
+  return Math.min(ctaSecond, Math.max(duration - 1, 0));
+}

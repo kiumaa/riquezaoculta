@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickVideoSource, progressMilestones, shouldShowCta } from "@/lib/vsl";
+import { advanceWatched, effectiveCtaSecond, pickVideoSource, progressMilestones, shouldShowCta } from "@/lib/vsl";
 
 const s = { hd: "/vsl/vsl-720.mp4", sd: "/vsl/vsl-480.mp4" };
 
@@ -44,5 +44,26 @@ describe("shouldShowCta", () => {
   it("aparece após 8 s bloqueado", () => {
     expect(shouldShowCta(10, 120, 8000)).toBe(true);
     expect(shouldShowCta(10, 120, 7999)).toBe(false);
+  });
+});
+
+describe("advanceWatched", () => {
+  it("soma passos normais", () => {
+    expect(advanceWatched(10, 10, 10.25)).toEqual({ watched: 10.25, lastT: 10.25 });
+  });
+  it("ignora saltos para a frente e retrocessos, mas atualiza lastT", () => {
+    expect(advanceWatched(10, 10, 60)).toEqual({ watched: 10, lastT: 60 });
+    expect(advanceWatched(10, 60, 5)).toEqual({ watched: 10, lastT: 5 });
+  });
+});
+
+describe("effectiveCtaSecond", () => {
+  it("limita ao fim do vídeo", () => {
+    expect(effectiveCtaSecond(120, 30)).toBe(29);
+    expect(effectiveCtaSecond(10, 30)).toBe(10);
+  });
+  it("sem duração conhecida mantém o valor", () => {
+    expect(effectiveCtaSecond(120, NaN)).toBe(120);
+    expect(effectiveCtaSecond(120, 0)).toBe(120);
   });
 });

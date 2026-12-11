@@ -1,6 +1,9 @@
 import { getFunnelContentMap } from "@/lib/storage";
 import MensagemClient from "./client";
 
+// ISR: edições do admin (segundo do botão, vídeos, título) aplicam-se em até 5 min, sem novo deploy.
+export const revalidate = 300;
+
 const DEFAULT_CTA_SECOND = 120;
 
 function parseCtaSecond(raw: string | undefined): number | null {
