@@ -159,7 +159,19 @@ export default function AcessoPage() {
 
   // Enquanto monta/verifica, ou se ainda não há acesso válido, mostra loader
   // (o efeito de redirect trata dos casos sem acesso possível).
-  if (noAccess) return <RecoverAccess />;
+  if (noAccess) {
+    return (
+      <RecoverAccess
+        onFound={reference => {
+          // Mesmo caminho que o link pessoal (?ref=): verifica e mostra a entrega.
+          window.history.replaceState(null, "", `/acesso?ref=${encodeURIComponent(reference)}`);
+          setVerifyFailed(false);
+          setVerifiedRef(null);
+          setUrlRef(reference);
+        }}
+      />
+    );
+  }
 
   if (!mounted || verifying || !effectivePaid || !effectiveRef || !detailsLoaded || !whatsappLink) {
     return <AccessLoader />;

@@ -43,7 +43,7 @@ export default function LandingClient({ content }: { content: GanchoContent }) {
         {/* Selo com ponto a pulsar: sempre numa linha */}
         <div className="animate-fade-in relative mx-auto inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-brand/25 bg-brand/[0.08] px-3.5 py-1.5">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand animate-glow-pulse motion-reduce:animate-none" />
-          <span className="text-[12px] font-medium tracking-[-0.01em] text-brandBright">{stripEmoji(content.badge_text)}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-brandBright">{stripEmoji(content.badge_text)}</span>
         </div>
 
         {/* Título: o ponto focal. Destaque = texto entre *asteriscos* no admin, ou a última frase (lib/headline.ts).

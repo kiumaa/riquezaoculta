@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { recoverAccess } from "@/lib/access-recovery";
+import { findAccessByPhone } from "@/lib/access-recovery";
 import { logError } from "@/lib/logger";
 import { consumeRateLimit } from "@/lib/rate-limit";
 
@@ -8,13 +8,14 @@ export const dynamic = "force-dynamic";
 
 const schema = z.object({ phone: z.string().min(7).max(24) });
 
-/**
- * "Já compraste? Recupera o teu acesso": reenvia o link para o número da compra.
- * A resposta é sempre a mesma (haja ou não compra), para não revelar quem comprou.
- */
+/** IP do cliente pelo cabeçalho que a Vercel escreve (não pelo primeiro X-Forwarded-For, que o cliente controla). */
+function clientIp(req: NextRequest): string {
+  return req.headers.get("x-real-ip") || req.headers.get("x-vercel-forwarded-for") || "local";
+}
+
+/** "Já compraste? Recupera o teu acesso": número com compra paga → referência que abre a entrega. */
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (!consumeRateLimit(`acesso-recuperar:${ip}`, 5, 10 * 60_000).allowed) {
+  if (!consumeRateLimit(`acesso-recuperar:${clientIp(req)}`, 8, 10 * 60_000).allowed) {
     return NextResponse.json({ error: "Muitas tentativas. Espera uns minutos e tenta outra vez." }, { status: 429 });
   }
 
@@ -28,11 +29,12 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "Escreve um número válido." }, { status: 400 });
 
   try {
-    const outcome = await recoverAccess(parsed.data.phone);
-    if (outcome === "invalid_phone") return NextResponse.json({ error: "Escreve um número válido." }, { status: 400 });
-    console.info("[acesso/recuperar]", outcome);
+    const result = await findAccessByPhone(parsed.data.phone);
+    if (result.status === "invalid_phone") return NextResponse.json({ error: "Escreve um número válido." }, { status: 400 });
+    if (result.status === "found") return NextResponse.json({ found: true, reference: result.reference });
+    return NextResponse.json({ found: false });
   } catch (err) {
-    logError("AccessRecovery", "Falha ao recuperar acesso", err);
+    logError("AccessRecovery", "Falha ao procurar a compra pelo número", err);
+    return NextResponse.json({ error: "Não foi possível verificar agora. Tenta outra vez." }, { status: 500 });
   }
-  return NextResponse.json({ ok: true });
 }
