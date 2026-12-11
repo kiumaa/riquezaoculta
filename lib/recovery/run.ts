@@ -1,6 +1,7 @@
 import { env } from "@/lib/env";
 import { logError } from "@/lib/logger";
 import { isBaileysConfigured, sendMessage } from "@/lib/messaging/recovery-channel";
+import { isModalFlow } from "@/lib/payment/flow";
 import { normalizePhone } from "@/lib/phone";
 import { recoveryText } from "@/lib/recovery/messages";
 import { signResumeToken } from "@/lib/recovery/resume-token";
@@ -70,8 +71,11 @@ function newestPerPhone(list: CheckoutRecord[]): CheckoutRecord[] {
   return out;
 }
 
-/** Verificações por esta ordem: passo → opt-out → pago noutro checkout → limite semanal. Devolve o motivo de exclusão. */
+/** Verificações por esta ordem: fluxo → passo → opt-out → pago noutro checkout → limite semanal. Devolve o motivo de exclusão. */
 async function eligibility(c: CheckoutRecord, now: Date): Promise<{ step: RecoveryStep } | { skip: string }> {
+  // Só o fluxo modal. Uma referência/Express legada continua pagável no ATM/app: o link de retoma
+  // criaria uma segunda cobrança. Avaliado no checkout MAIS RECENTE do telefone (newestPerPhone).
+  if (!isModalFlow(c)) return { skip: "legacy_flow" };
   if (isAmountMismatch(c)) return { skip: "amount_mismatch" };
 
   const state = recoveryState(c);

@@ -119,6 +119,31 @@ describe("runRecovery", () => {
     expect(data.funnelEvents.map(e => e.event)).toEqual(["recovery_sent_m10"]);
   });
 
+  it("checkouts do fluxo legado (referência/Express) nunca recebem recuperação", async () => {
+    seed({
+      checkouts: [
+        mk({ reference: "LREF", phone: "244923000201", entity: "12345", providerPayload: { product: "ebook", orderBump: 0 } }),
+        mk({ reference: "LEXP", phone: "244923000202", entity: "express", status: "failed", providerPayload: { method: "express", product: "ebook" } })
+      ]
+    });
+    const res = await run.runRecovery(NOW);
+    expect(channel.sendMessage).not.toHaveBeenCalled();
+    expect(res.queued).toBe(0);
+    expect(res.skipped.legacy_flow).toBe(2);
+  });
+
+  it("telefone cuja tentativa mais recente é legada → sem recuperação, mesmo com um modal anterior devido", async () => {
+    seed({
+      checkouts: [
+        mk(),
+        mk({ reference: "LNEW", entity: "12345", providerPayload: { product: "ebook" }, createdAt: L("2026-12-11", "09:01").toISOString() })
+      ]
+    });
+    const res = await run.runRecovery(NOW);
+    expect(channel.sendMessage).not.toHaveBeenCalled();
+    expect(res.skipped.legacy_flow).toBe(1);
+  });
+
   it("telefone bloqueado em formato +244 … → 0 envios", async () => {
     seed({ checkouts: [mk({ phone: "+244 923 000 111" })] });
     await storage.addOptOut("923000111", "SAIR");
