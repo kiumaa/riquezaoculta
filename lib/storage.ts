@@ -537,11 +537,12 @@ export async function removeOptOut(phone: string): Promise<void> {
   try {
     const p = normalizePhone(phone);
     if (db) {
-      await db.delete(messagingOptouts).where(eq(messagingOptouts.phone, p));
+      await db.delete(messagingOptouts).where(inArray(messagingOptouts.phone, phoneVariants(p)));
       return;
     }
+    const variants = phoneVariants(p);
     const data = await readFallback();
-    data.optOuts = (data.optOuts ?? []).filter(o => o.phone !== p);
+    data.optOuts = (data.optOuts ?? []).filter(o => !variants.includes(o.phone));
     await writeFallback(data);
   } catch (err) {
     logError("OptOut", "Falha ao remover opt-out", err);
@@ -1453,4 +1454,75 @@ export async function getPayoutRequests(status?: PayoutStatus): Promise<PayoutRe
 export async function updatePayoutRequest(id: number, status: PayoutStatus, notes?: string) {
   if (!db) return;
   await db.update(payoutRequests).set({ status, notes: notes ?? null, updatedAt: new Date() }).where(eq(payoutRequests.id, id));
+}
+
+
+const LUANDA_OFFSET_MS = 3_600_000; // UTC+1, sem horário de verão
+const WEEK_MS = 7 * 86_400_000;
+
+/** Início (instante UTC) da semana de Luanda (segunda 00:00) que contém `t`. */
+function luandaWeekStartMs(t: number): number {
+  const local = new Date(t + LUANDA_OFFSET_MS);
+  const sinceMonday = (local.getUTCDay() + 6) % 7;
+  return Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - sinceMonday) - LUANDA_OFFSET_MS;
+}
+
+export type PaymentFunnelWeek = { weekStart: string; tried: number; paid: number; rate: number; recoveredPaid: number };
+
+/** Últimas `weeks` semanas (Luanda, segunda a domingo), da mais antiga à corrente (parcial). Semanas sem dados vêm a zero. */
+export async function getPaymentFunnelStats(weeks: number): Promise<PaymentFunnelWeek[]> {
+  const n = Math.max(1, Math.floor(weeks));
+  const currentStart = luandaWeekStartMs(Date.now());
+  const firstStart = currentStart - (n - 1) * WEEK_MS;
+  const since = new Date(firstStart);
+
+  let rows: { phone: string; status: string; createdAt: string }[];
+  let recoveredAt: string[];
+  if (db) {
+    const cs = await db
+      .select({ phone: checkouts.phone, status: checkouts.status, createdAt: checkouts.createdAt })
+      .from(checkouts)
+      .where(gte(checkouts.createdAt, since));
+    rows = cs.map(c => ({ phone: c.phone, status: c.status, createdAt: c.createdAt.toISOString() }));
+    const es = await db
+      .select({ createdAt: funnelEvents.createdAt })
+      .from(funnelEvents)
+      .where(and(eq(funnelEvents.event, "recovery_paid"), gte(funnelEvents.createdAt, since)));
+    recoveredAt = es.map(e => e.createdAt.toISOString());
+  } else {
+    const data = await readFallback();
+    rows = data.checkouts;
+    recoveredAt = (data.funnelEvents ?? []).filter(e => e.event === "recovery_paid").map(e => e.createdAt);
+  }
+
+  const buckets = Array.from({ length: n }, (_, i) => ({
+    start: firstStart + i * WEEK_MS,
+    tried: new Set<string>(),
+    paid: new Set<string>(),
+    recoveredPaid: 0
+  }));
+  const bucketOf = (iso: string) => {
+    const idx = Math.floor((new Date(iso).getTime() - firstStart) / WEEK_MS);
+    return idx >= 0 && idx < n ? buckets[idx] : null;
+  };
+
+  for (const c of rows) {
+    const b = bucketOf(c.createdAt);
+    if (!b) continue;
+    const phone = normalizePhone(c.phone);
+    b.tried.add(phone);
+    if (c.status === "paid") b.paid.add(phone);
+  }
+  for (const at of recoveredAt) {
+    const b = bucketOf(at);
+    if (b) b.recoveredPaid += 1;
+  }
+
+  return buckets.map(b => ({
+    weekStart: new Date(b.start + LUANDA_OFFSET_MS).toISOString().slice(0, 10),
+    tried: b.tried.size,
+    paid: b.paid.size,
+    rate: b.tried.size ? b.paid.size / b.tried.size : 0,
+    recoveredPaid: b.recoveredPaid
+  }));
 }

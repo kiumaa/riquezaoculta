@@ -107,6 +107,7 @@ export default function PagamentosPage() {
   const [wa, setWa] = useState<Record<string, "sending" | "sent" | "error">>({});
   const [waError, setWaError] = useState<Record<string, string>>({});
   const [waStatus, setWaStatus] = useState<{ connected: boolean; status: string } | null>(null);
+  const [funnel, setFunnel] = useState<{ weekStart: string; tried: number; paid: number; rate: number; recoveredPaid: number }[] | null>(null);
   const [abResults, setAbResults] = useState<Record<string, Record<string, number>> | null>(null);
 
   const fetchData = useCallback(async (p: number) => {
@@ -117,6 +118,7 @@ export default function PagamentosPage() {
   useEffect(() => { fetchData(1).finally(() => setLoading(false)); }, [fetchData]);
   useEffect(() => {
     fetch("/api/admin/whatsapp-status").then(r => r.ok ? r.json() : null).then(setWaStatus).catch(() => {});
+    fetch("/api/admin/payment-funnel").then(r => r.ok ? r.json() : null).then(d => setFunnel(d?.weeks ?? null)).catch(() => {});
     fetch("/api/admin/ab-results").then(r => r.ok ? r.json() : null).then(d => setAbResults(d?.tests ?? null)).catch(() => {});
   }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -250,6 +252,36 @@ export default function PagamentosPage() {
         <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.08] p-4 text-sm text-amber-300">
           ⚠️ <strong>{stats.paidWithoutConfirmation}</strong> pagamento(s) de ebook confirmado(s) sem confirmação entregue ao cliente.
           O cron reenvia automaticamente (WhatsApp → SMS); ou usa o botão <strong>WhatsApp</strong> de cada linha para forçar o envio manual.
+        </div>
+      )}
+
+      {funnel && (
+        <div className="bg-black/20 border border-white/5 rounded-2xl overflow-hidden">
+          <p className="px-4 pt-4 text-[10px] font-bold uppercase tracking-widest text-muted">Tentou → pagou — últimas 4 semanas</p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="text-[10px] uppercase font-bold text-muted">
+                <tr>
+                  <th className="px-4 py-3">Semana (segunda)</th>
+                  <th className="px-4 py-3">Tentaram</th>
+                  <th className="px-4 py-3">Pagaram</th>
+                  <th className="px-4 py-3">Taxa</th>
+                  <th className="px-4 py-3">Vendas vindas da recuperação</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {funnel.map(w => (
+                  <tr key={w.weekStart}>
+                    <td className="px-4 py-3 text-muted font-mono text-xs">{w.weekStart}</td>
+                    <td className="px-4 py-3">{w.tried}</td>
+                    <td className="px-4 py-3">{w.paid}</td>
+                    <td className="px-4 py-3 font-bold text-brand">{(w.rate * 100).toFixed(1)}%</td>
+                    <td className="px-4 py-3">{w.recoveredPaid}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

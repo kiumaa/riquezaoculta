@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { CommunicationLog, LeadRecord, LeadStatus, QuizSubmissionRecord } from "@/lib/types";
+import { normalizePhone } from "@/lib/phone";
 import { JourneyViewer } from "../../components/JourneyViewer";
 
 const PILLAR_LABELS: Record<string, string> = {
@@ -84,6 +85,8 @@ export default function LeadsPage() {
   const [filterStatus, setFilterStatus] = useState("");
   const [filterProfile, setFilterProfile] = useState("");
   const [search, setSearch] = useState("");
+  const [blocked, setBlocked] = useState<Set<string>>(new Set());
+  const [blockBusy, setBlockBusy] = useState<string | null>(null);
 
   const fetchLeads = useCallback(async (p: number) => {
     const res = await fetch(`/api/admin/leads?page=${p}&limit=50`);
@@ -91,6 +94,14 @@ export default function LeadsPage() {
   }, []);
 
   useEffect(() => { fetchLeads(1).finally(() => setLoading(false)); }, [fetchLeads]);
+
+  // Lista de bloqueados: uma vez por carregamento da página (não por linha).
+  useEffect(() => {
+    fetch("/api/admin/optouts")
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (d?.optouts) setBlocked(new Set((d.optouts as { phone: string }[]).map(o => o.phone))); })
+      .catch(() => {});
+  }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (!loading) fetchLeads(page); }, [page]);
 
@@ -118,6 +129,31 @@ export default function LeadsPage() {
       }
     } catch {
       setCommsError(true);
+    }
+  }
+
+  async function toggleBlock(lead: LeadRecord) {
+    const key = normalizePhone(lead.phone);
+    const isBlocked = blocked.has(key);
+    if (!isBlocked && !window.confirm("Bloquear este número? Deixa de receber mensagens automáticas (WhatsApp e SMS).")) return;
+    setBlockBusy(key);
+    try {
+      const res = await fetch("/api/admin/optouts", {
+        method: isBlocked ? "DELETE" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(isBlocked ? { phone: lead.phone } : { phone: lead.phone, reason: "admin" })
+      });
+      if (res.ok) {
+        setBlocked(prev => {
+          const next = new Set(prev);
+          if (isBlocked) next.delete(key); else next.add(key);
+          return next;
+        });
+      } else {
+        window.alert("Não foi possível actualizar o bloqueio.");
+      }
+    } finally {
+      setBlockBusy(null);
     }
   }
 
@@ -260,6 +296,10 @@ export default function LeadsPage() {
                     <button type="button" onClick={() => openLead(lead)}
                       className="text-xs text-brandBright hover:underline font-bold">
                       Ver →
+                    </button>
+                    <button type="button" onClick={() => toggleBlock(lead)} disabled={blockBusy === normalizePhone(lead.phone)}
+                      className="ml-3 text-xs font-bold text-red-400 hover:underline disabled:opacity-50">
+                      {blocked.has(normalizePhone(lead.phone)) ? "Desbloquear" : "Bloquear número"}
                     </button>
                   </td>
                 </tr>
