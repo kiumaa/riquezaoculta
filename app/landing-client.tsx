@@ -103,6 +103,17 @@ export default function LandingClient({ content }: { content: GanchoContent }) {
             </span>
           ))}
         </div>
+
+        {/* Para quem já pagou e perdeu o link (outro telemóvel, mensagem apagada) */}
+        <p
+          className="animate-fade-in relative pt-4 text-[13px] text-soft/80"
+          style={{ animationDelay: `${ctaDelay + 300}ms` }}
+        >
+          Já compraste?{" "}
+          <Link href="/acesso" className="font-medium text-brandBright underline-offset-4 hover:underline">
+            Recupera o teu acesso
+          </Link>
+        </p>
       </section>
     </FunnelShell>
   );

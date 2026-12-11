@@ -309,6 +309,48 @@ export async function getPaidCheckoutsNeedingConfirmation(sinceMs: number, limit
   }
 }
 
+/**
+ * Última compra paga deste número (recuperar acesso). Aceita o número com e sem o 244,
+ * porque checkouts antigos podem ter ficado gravados sem indicativo.
+ */
+export async function findLatestPaidCheckoutByPhone(phone: string): Promise<CheckoutRecord | null> {
+  const normalized = normalizePhone(phone);
+  const variants = Array.from(new Set([normalized, normalized.replace(/^244/, "")])).filter(Boolean);
+  if (!db) {
+    const data = await readFallback();
+    const found = data.checkouts
+      .filter(c => c.status === "paid" && variants.includes(normalizePhone(c.phone)))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return found[0] ?? null;
+  }
+  try {
+    const rows = await db
+      .select()
+      .from(checkouts)
+      .where(and(eq(checkouts.status, "paid"), inArray(checkouts.phone, variants)))
+      .orderBy(desc(checkouts.createdAt))
+      .limit(1);
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      reference: row.reference,
+      name: row.name,
+      phone: row.phone,
+      entity: row.entity,
+      paymentReference: row.paymentReference,
+      amount: row.amount,
+      status: row.status,
+      providerPayload: row.providerPayload,
+      affiliateToken: row.affiliateToken ?? null,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString()
+    };
+  } catch (error) {
+    logError("Storage", "Failed to find paid checkout by phone", error);
+    return null;
+  }
+}
+
 export type PaginatedResult<T> = {
   data: T[];
   total: number;

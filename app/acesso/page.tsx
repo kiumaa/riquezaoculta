@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { GlassCard } from "@/components/funnel/glass-card";
 import { UpsellModal } from "@/components/funnel/upsell-modal";
@@ -9,6 +8,7 @@ import { useFunnelStore } from "@/lib/store/funnel-store";
 import { trackEvent } from "@/lib/pixel";
 import { bumpDeliverableId, productNames, type Catalog } from "@/lib/catalog";
 import { AccessLoader } from "@/components/funnel/access-loader";
+import { RecoverAccess } from "@/components/funnel/recover-access";
 
 // Só se usa se /api/settings falhar; o link certo vem do admin (Definições do funil).
 const FALLBACK_WHATSAPP_GROUP_LINK = "https://chat.whatsapp.com/EY84u93L1uy3CSOFF6mBl7";
@@ -16,7 +16,6 @@ const FALLBACK_WHATSAPP_GROUP_LINK = "https://chat.whatsapp.com/EY84u93L1uy3CSOF
 const DETAILS_TIMEOUT_MS = 6000;
 
 export default function AcessoPage() {
-  const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [showUpsell, setShowUpsell] = useState(false);
   const [upsellAccepted, setUpsellAccepted] = useState(false);
@@ -128,14 +127,10 @@ export default function AcessoPage() {
     };
   }, []);
 
-  // Sem acesso válido (nem store nem ?ref pago) → volta ao funil.
-  useEffect(() => {
-    if (!mounted) return;
-    if (ebookPaid && paymentReference) return;
-    if (verifiedRef) return;
-    if (urlRef && !verifyFailed) return; // a verificar ou prestes a verificar
-    router.push("/resultado");
-  }, [mounted, ebookPaid, paymentReference, urlRef, verifiedRef, verifyFailed, router]);
+  // Sem acesso válido (nem store nem ?ref pago): mostra "Recupera o teu acesso" em vez de
+  // mandar para a oferta. Quem pagou noutro aparelho ou perdeu a mensagem recebe o link outra vez.
+  const noAccess =
+    mounted && !(ebookPaid && paymentReference) && !verifiedRef && (!urlRef || verifyFailed);
 
   const handleUpsellAccept = () => {
     setUpsellAccepted(true);
@@ -164,6 +159,8 @@ export default function AcessoPage() {
 
   // Enquanto monta/verifica, ou se ainda não há acesso válido, mostra loader
   // (o efeito de redirect trata dos casos sem acesso possível).
+  if (noAccess) return <RecoverAccess />;
+
   if (!mounted || verifying || !effectivePaid || !effectiveRef || !detailsLoaded || !whatsappLink) {
     return <AccessLoader />;
   }
