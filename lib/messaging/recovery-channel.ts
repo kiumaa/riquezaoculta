@@ -70,7 +70,10 @@ export async function sendMessage(m: { phone: string; text: string; dedupeKey: s
   }
 }
 
-/** `null` sem Baileys configurado; `false` se o serviço diz que está desligado ou não responde. */
+/**
+ * `null` só sem Baileys configurado. Com Baileys é fail-closed: `true` apenas se o serviço
+ * responde 2xx com `connected: true`; qualquer outra coisa (erro, corpo inválido) → `false`.
+ */
 export async function channelHealth(): Promise<{ connected: boolean | null }> {
   const base = baileysBase();
   if (!base) return { connected: null };
@@ -81,7 +84,7 @@ export async function channelHealth(): Promise<{ connected: boolean | null }> {
     const res = await fetch(`${base}/health`, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!res.ok) return { connected: false };
     const data = (await res.json().catch(() => null)) as { connected?: unknown } | null;
-    return { connected: typeof data?.connected === "boolean" ? data.connected : null };
+    return { connected: data?.connected === true };
   } catch {
     return { connected: false };
   }

@@ -1,3 +1,5 @@
+import type { CheckoutRecord } from "@/lib/types";
+
 export type RecoveryStep = "m10" | "h2";
 
 const MIN = 60_000;
@@ -40,4 +42,36 @@ export function pickRecoveryStep(c: { createdAt: Date; now: Date; sentM10At?: Da
     return "h2";
   }
   return null;
+}
+
+type RecoveryMarks = { m10?: unknown; h2?: unknown };
+
+/** Marcas `providerPayload.recovery` cruas do checkout. */
+export function recoveryMarks(c: CheckoutRecord): RecoveryMarks {
+  const p = c.providerPayload;
+  const r = p && typeof p === "object" ? (p as { recovery?: unknown }).recovery : undefined;
+  return r && typeof r === "object" ? (r as RecoveryMarks) : {};
+}
+
+/** undefined = não enviado; null = marca presente mas ilegível (estado duvidoso → não enviar). */
+function parseMark(v: unknown): Date | undefined | null {
+  if (v === undefined || v === null) return undefined;
+  const d = typeof v === "string" ? new Date(v) : null;
+  return d && !Number.isNaN(d.getTime()) ? d : null;
+}
+
+/** Datas de envio m10/h2 do checkout, ou null se alguma marca (ou a data de criação) for ilegível. */
+export function recoveryState(c: CheckoutRecord): { createdAt: Date; sentM10At?: Date; sentH2At?: Date } | null {
+  const marks = recoveryMarks(c);
+  const sentM10At = parseMark(marks.m10);
+  const sentH2At = parseMark(marks.h2);
+  const createdAt = new Date(c.createdAt);
+  if (sentM10At === null || sentH2At === null || Number.isNaN(createdAt.getTime())) return null;
+  return { createdAt, sentM10At, sentH2At };
+}
+
+/** Passo de recuperação devido agora para este checkout (null se nenhum ou estado ilegível). */
+export function dueRecoveryStep(c: CheckoutRecord, now: Date): RecoveryStep | null {
+  const state = recoveryState(c);
+  return state ? pickRecoveryStep({ ...state, now }) : null;
 }

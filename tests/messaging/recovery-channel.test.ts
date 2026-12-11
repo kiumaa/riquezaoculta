@@ -116,6 +116,14 @@ describe("channelHealth", () => {
     expect(await channelHealth()).toEqual({ connected: true });
   });
 
+  it("com Baileys, corpo 2xx sem boolean → connected: false (fail-closed)", async () => {
+    envMock.env = { BAILEYS_API_URL: "https://baileys.test", BAILEYS_API_KEY: "bk_test" };
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ status: "ok" }), { status: 200 }));
+    expect(await channelHealth()).toEqual({ connected: false });
+    fetchMock.mockResolvedValue(new Response("não é json", { status: 200 }));
+    expect(await channelHealth()).toEqual({ connected: false });
+  });
+
   it("serviço inacessível → connected: false", async () => {
     envMock.env = { BAILEYS_API_URL: "https://baileys.test", BAILEYS_API_KEY: "bk_test" };
     fetchMock.mockRejectedValue(new Error("ECONNREFUSED"));

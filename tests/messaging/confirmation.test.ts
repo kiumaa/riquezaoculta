@@ -6,7 +6,7 @@ const storage = vi.hoisted(() => ({
   getWhatsAppGroupLink: vi.fn(),
   markConfirmationSent: vi.fn()
 }));
-const channel = vi.hoisted(() => ({ sendMessage: vi.fn() }));
+const channel = vi.hoisted(() => ({ sendMessage: vi.fn(), channelHealth: vi.fn() }));
 const sms = vi.hoisted(() => ({
   sendOrderConfirmationSms: vi.fn(),
   sendRecoveryMessage: vi.fn()
@@ -26,6 +26,7 @@ beforeEach(() => {
   storage.getWhatsAppGroupLink.mockResolvedValue("https://chat.whatsapp.com/VIP");
   storage.markConfirmationSent.mockResolvedValue(undefined);
   channel.sendMessage.mockResolvedValue({ ok: true, channel: "baileys", queued: true });
+  channel.channelHealth.mockResolvedValue({ connected: true });
   sms.sendOrderConfirmationSms.mockResolvedValue({ success: true });
 });
 
@@ -81,6 +82,38 @@ describe("sendOrderConfirmation pelo canal", () => {
     expect(sms.sendOrderConfirmationSms).toHaveBeenCalledWith("923000111", "Ana", expect.stringContaining("/acesso?ref=R1"));
     expect(storage.insertCommunicationLog).toHaveBeenCalledWith(expect.objectContaining({ channel: "whatsapp", status: "failed" }));
     expect(storage.insertCommunicationLog).toHaveBeenCalledWith(expect.objectContaining({ channel: "sms", status: "sent" }));
+  });
+
+  it("SMS de fallback recebe só o primeiro nome filtrado (nome malicioso → vazio)", async () => {
+    channel.sendMessage.mockResolvedValue({ ok: false, channel: "baileys", queued: false, error: "HTTP 500" });
+    await sendOrderConfirmation("923000111", "evil.co/x promo", { reference: "R1" });
+    expect(sms.sendOrderConfirmationSms).toHaveBeenCalledWith("923000111", "", expect.any(String));
+    sms.sendOrderConfirmationSms.mockClear();
+    await sendOrderConfirmation("923000111", "João Silva", { reference: "R1" });
+    expect(sms.sendOrderConfirmationSms).toHaveBeenCalledWith("923000111", "João", expect.any(String));
+  });
+
+  it("Baileys aceitou (202) mas a sessão não está ligada → também envia SMS", async () => {
+    for (const health of [{ connected: false }, { connected: null }]) {
+      sms.sendOrderConfirmationSms.mockClear();
+      channel.channelHealth.mockResolvedValue(health);
+      expect(await sendOrderConfirmation("923000111", "Ana", { reference: "R1" })).toBe(true);
+      expect(sms.sendOrderConfirmationSms).toHaveBeenCalledTimes(1);
+    }
+    channel.channelHealth.mockRejectedValue(new Error("down"));
+    sms.sendOrderConfirmationSms.mockClear();
+    await sendOrderConfirmation("923000111", "Ana", { reference: "R1" });
+    expect(sms.sendOrderConfirmationSms).toHaveBeenCalledTimes(1);
+  });
+
+  it("Baileys ligado → sem SMS; OpenWA entregue → sem verificação de saúde", async () => {
+    await sendOrderConfirmation("923000111", "Ana", { reference: "R1" });
+    expect(sms.sendOrderConfirmationSms).not.toHaveBeenCalled();
+    channel.channelHealth.mockClear();
+    channel.sendMessage.mockResolvedValue({ ok: true, channel: "openwa", queued: false });
+    await sendOrderConfirmation("923000111", "Ana", { reference: "R1" });
+    expect(channel.channelHealth).not.toHaveBeenCalled();
+    expect(sms.sendOrderConfirmationSms).not.toHaveBeenCalled();
   });
 
   it("reenvio manual usa uma dedupeKey nova (não é descartado pelo Baileys)", async () => {

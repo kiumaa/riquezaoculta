@@ -3,7 +3,8 @@ import {
   sendReferenceReminderWhatsApp,
   sendAbandonedCartWhatsApp
 } from "@/lib/whatsapp";
-import { sendMessage } from "@/lib/messaging/recovery-channel";
+import { channelHealth, sendMessage } from "@/lib/messaging/recovery-channel";
+import { safeFirstName } from "@/lib/messaging/names";
 import { sendRecoveryMessage, sendOrderConfirmationSms } from "@/lib/providers/sms/bulkgate";
 import { insertCommunicationLog, getWhatsAppGroupLink, getOptOutStatus, markConfirmationSent } from "@/lib/storage";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -83,13 +84,22 @@ function smsReason(res: { success: boolean; reason?: string }): string | undefin
   return res.success ? undefined : (res.reason ?? "SMS falhou");
 }
 
+async function baileysSessionUp(): Promise<boolean> {
+  try {
+    return (await channelHealth()).connected === true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Confirmação de pagamento — entrega resiliente:
  * 0) nunca escreve para um número bloqueado (SAIR). Um erro a consultar o opt-out NÃO bloqueia:
  *    o cliente pagou e precisa do acesso;
  * 1) tenta WhatsApp pelo canal (Baileys se configurado, senão OpenWA), com o link de acesso;
- * 2) se o WhatsApp falha, faz fallback para SMS com o MESMO link de acesso (?ref=),
- *    para que o cliente que pagou consiga sempre chegar ao download;
+ * 2) se o WhatsApp falha — ou o Baileys só pôs na fila com a sessão em baixo/desconhecida —
+ *    envia SMS com o MESMO link de acesso (?ref=), para que o cliente que pagou consiga
+ *    sempre chegar ao download;
  * 3) se entregou (qualquer canal) e temos reference, marca `confirmationSent` no
  *    checkout — idempotência (não reenviar) + visibilidade no admin.
  *
@@ -120,11 +130,15 @@ export async function sendOrderConfirmation(
   const wa = await sendMessage({ phone, text: orderConfirmationText(name, accessUrl, vipLink || undefined), dedupeKey });
   await record(phone, "confirmation", wa.ok, ctx, "whatsapp", wa.error, wa.queued);
 
+  // "Aceite na fila" do Baileys não é entrega: com a sessão WhatsApp em baixo (ou estado
+  // desconhecido) a mensagem pode ficar presa. Envia também por SMS. (O OpenWA nunca, para não duplicar.)
+  const needsSms = !wa.ok || (wa.channel === "baileys" && !(await baileysSessionUp()));
+
   let delivered = wa.ok;
-  if (!wa.ok) {
-    const sms = await sendOrderConfirmationSms(phone, name, accessUrl);
+  if (needsSms) {
+    const sms = await sendOrderConfirmationSms(phone, safeFirstName(name), accessUrl);
     await record(phone, "confirmation", sms.success, ctx, "sms", smsReason(sms));
-    delivered = sms.success;
+    delivered = wa.ok || sms.success;
   }
 
   if (delivered && ctx.reference) {

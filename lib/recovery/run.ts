@@ -4,7 +4,7 @@ import { isBaileysConfigured, sendMessage } from "@/lib/messaging/recovery-chann
 import { normalizePhone } from "@/lib/phone";
 import { recoveryText } from "@/lib/recovery/messages";
 import { signResumeToken } from "@/lib/recovery/resume-token";
-import { pickRecoveryStep, type RecoveryStep } from "@/lib/recovery/schedule";
+import { pickRecoveryStep, recoveryMarks, recoveryState, type RecoveryStep } from "@/lib/recovery/schedule";
 import {
   countRecoveryMessagesSince,
   findCheckout,
@@ -37,21 +37,7 @@ const STEP_META: Record<RecoveryStep, {
   h2: { type: "recovery_2h", event: "recovery_sent_h2", label: "Recuperação — 2 h" }
 };
 
-type RecoveryMarks = { m10?: unknown; h2?: unknown };
 type Due = { checkout: CheckoutRecord; step: RecoveryStep };
-
-function recoveryMarks(c: CheckoutRecord): RecoveryMarks {
-  const p = c.providerPayload;
-  const r = p && typeof p === "object" ? (p as { recovery?: unknown }).recovery : undefined;
-  return r && typeof r === "object" ? (r as RecoveryMarks) : {};
-}
-
-/** undefined = não enviado; null = marca presente mas ilegível (estado duvidoso → não enviar). */
-function parseMark(v: unknown): Date | undefined | null {
-  if (v === undefined || v === null) return undefined;
-  const d = typeof v === "string" ? new Date(v) : null;
-  return d && !Number.isNaN(d.getTime()) ? d : null;
-}
 
 function isAmountMismatch(c: CheckoutRecord): boolean {
   const p = c.providerPayload;
@@ -88,18 +74,13 @@ function newestPerPhone(list: CheckoutRecord[]): CheckoutRecord[] {
 async function eligibility(c: CheckoutRecord, now: Date): Promise<{ step: RecoveryStep } | { skip: string }> {
   if (isAmountMismatch(c)) return { skip: "amount_mismatch" };
 
-  const marks = recoveryMarks(c);
-  const sentM10At = parseMark(marks.m10);
-  const sentH2At = parseMark(marks.h2);
-  if (sentM10At === null || sentH2At === null) return { skip: "invalid_marks" };
+  const state = recoveryState(c);
+  if (!state) return { skip: "invalid_marks" };
 
-  const createdAt = new Date(c.createdAt);
-  if (Number.isNaN(createdAt.getTime())) return { skip: "invalid_created_at" };
-
-  const step = pickRecoveryStep({ createdAt, now, sentM10At, sentH2At });
+  const step = pickRecoveryStep({ ...state, now });
   if (!step) return { skip: "not_due" };
   if (await isPhoneOptedOut(c.phone)) return { skip: "opted_out" };
-  if (await hasPaidCheckoutSince(c.phone, createdAt)) return { skip: "paid_other" };
+  if (await hasPaidCheckoutSince(c.phone, state.createdAt)) return { skip: "paid_other" };
   if ((await countRecoveryMessagesSince(c.phone, new Date(now.getTime() - WEEKLY_WINDOW_MS))) >= MAX_PER_PHONE_PER_WEEK) {
     return { skip: "weekly_cap" };
   }

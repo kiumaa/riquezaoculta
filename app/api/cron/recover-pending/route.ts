@@ -4,6 +4,7 @@ import { getChargeStatus } from "@/lib/providers/payment/kbagency";
 import { getPaykbStatus } from "@/lib/providers/payment/paykb";
 import { finalizePaidCheckout, isModalFlow } from "@/lib/payment/finalize";
 import { runRecovery } from "@/lib/recovery/run";
+import { dueRecoveryStep } from "@/lib/recovery/schedule";
 import { sendChannelDownAlert, sendHumanCloseAlert } from "@/lib/recovery/alerts";
 import { channelHealth } from "@/lib/messaging/recovery-channel";
 import { sendOrderConfirmation } from "@/lib/communication-service";
@@ -19,7 +20,8 @@ const MIN = 60_000;
 const HOUR = 60 * MIN;
 
 // Orçamento de tempo (maxDuration 30 s; cada chamada KB/PayKB pode levar até 12 s):
-// reconcilia em paralelo no máximo os 15 pendentes mais recentes das últimas 24 h.
+// reconcilia em paralelo no máximo 15 pendentes das últimas 24 h, com prioridade para os que
+// vão receber recuperação nesta execução (ver rankForReconcile).
 const RECONCILE_WINDOW_MS = 24 * HOUR;
 const RECONCILE_LIMIT = 15;
 // Referências do fluxo legado expiram às 24 h (tempo para ir ao ATM); expiram sem consultar a KB.
@@ -33,6 +35,9 @@ const HUMAN_ALERT_MIN_AGE_MS = 3 * MIN;
 const HUMAN_ALERT_MAX_AGE_MS = HOUR;
 // Reenvio de confirmações só enquanto houver tempo.
 const CONFIRMATION_BUDGET_MS = 25_000;
+// O finalize envia a confirmação sem esperar; um pagamento mais recente do que isto pode ter
+// o envio original ainda em curso — reenviar agora daria mensagem dupla (o OpenWA não deduplica).
+const CONFIRMATION_RESEND_MIN_AGE_MS = 5 * MIN;
 
 function ageMs(c: CheckoutRecord, now: number): number {
   return now - new Date(c.createdAt).getTime();
@@ -62,6 +67,24 @@ async function reconcileOne(c: CheckoutRecord, now: number): Promise<string> {
   return "pending";
 }
 
+function isLegacyReference(c: CheckoutRecord): boolean {
+  return !isModalFlow(c) && c.entity !== "express";
+}
+
+/**
+ * Ordem de reconciliação: 1) devidos para recuperação agora (antes de lhes escrever, confirmar que
+ * não pagaram — p.ex. no ATM), 2) referências legadas, 3) o resto, do mais recente para o mais antigo.
+ * O browser já faz polling dos mais recentes, por isso estes ficam por último.
+ */
+function rankForReconcile(list: CheckoutRecord[], now: number): CheckoutRecord[] {
+  const nowDate = new Date(now);
+  const rank = (c: CheckoutRecord) => (dueRecoveryStep(c, nowDate) ? 0 : isLegacyReference(c) ? 1 : 2);
+  return list
+    .map((c, i) => ({ c, i, r: rank(c) }))
+    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .map(x => x.c);
+}
+
 async function reconcilePending(now: number) {
   const pending = await listCheckoutsSince({
     since: new Date(now - EXPIRY_LOOKBACK_MS),
@@ -69,16 +92,17 @@ async function reconcilePending(now: number) {
     limit: PENDING_SCAN_LIMIT
   });
 
-  const expired = pending.filter(
-    c => !isModalFlow(c) && c.entity !== "express" && ageMs(c, now) > REFERENCE_EXPIRY_MS
-  );
+  const expired = pending.filter(c => isLegacyReference(c) && ageMs(c, now) > REFERENCE_EXPIRY_MS);
   await Promise.allSettled(
     expired.map(c =>
       updateCheckoutStatus(c.reference, "failed", { reason: "Reference expired", expiredAfter: ageMs(c, now) })
     )
   );
 
-  const recent = pending.filter(c => ageMs(c, now) <= RECONCILE_WINDOW_MS).slice(0, RECONCILE_LIMIT);
+  const recent = rankForReconcile(
+    pending.filter(c => ageMs(c, now) <= RECONCILE_WINDOW_MS),
+    now
+  ).slice(0, RECONCILE_LIMIT);
   const settled = await Promise.allSettled(recent.map(c => reconcileOne(c, now)));
 
   const outcomes: Record<string, number> = {};
@@ -121,6 +145,8 @@ async function resendConfirmations(startedAt: number): Promise<number> {
   const needConfirm = await getPaidCheckoutsNeedingConfirmation(48 * HOUR, 50);
   for (const c of needConfirm) {
     if (Date.now() - startedAt > CONFIRMATION_BUDGET_MS) break;
+    // Não há paidAt: updatedAt é a hora da transição para "paid" (markCheckoutPaid).
+    if (Date.now() - new Date(c.updatedAt).getTime() < CONFIRMATION_RESEND_MIN_AGE_MS) continue;
     if (await sendOrderConfirmation(c.phone, c.name, { reference: c.reference, trigger: "auto" })) resent++;
     await new Promise(resolve => setTimeout(resolve, 300));
   }
@@ -159,9 +185,11 @@ async function handler(req: NextRequest) {
   // alertas humanos e confirmações.
   const reconciliation = await step("reconciliação", () => reconcilePending(Date.now()));
   const channel = await step("saúde do canal", () => checkChannel());
-  // Canal desligado: não pôr mensagens na fila — sairiam tarde, talvez depois de o cliente pagar.
-  const channelDown = "connected" in channel && channel.connected === false;
-  if (channelDown) console.warn("[Cron Recover] Canal WhatsApp desligado — recuperação saltada nesta execução");
+  // Fail-closed: só recupera com o canal positivamente ligado (true) ou sem Baileys (null → o
+  // runRecovery não envia nada). Desligado ou erro na verificação → não pôr mensagens na fila:
+  // sairiam tarde, talvez depois de o cliente pagar.
+  const channelDown = !("connected" in channel) || channel.connected === false;
+  if (channelDown) console.warn("[Cron Recover] Canal WhatsApp desligado ou estado desconhecido — recuperação saltada nesta execução");
   const recovery = channelDown
     ? { skipped: "channel_down" }
     : await step("recuperação", () => runRecovery(new Date()));

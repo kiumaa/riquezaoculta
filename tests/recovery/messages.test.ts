@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { recoveryText, safeFirstName } from "@/lib/recovery/messages";
+import { safeFirstName } from "@/lib/messaging/names";
+import { recoveryText } from "@/lib/recovery/messages";
 
 const SAIR = "\n\nSe não quiseres mais mensagens, responde SAIR.";
 const LINK = "https://x.test/checkout/retomar/tok";

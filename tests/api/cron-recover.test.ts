@@ -116,6 +116,28 @@ describe("cron recover-pending", () => {
     expect(paykb.getPaykbStatus).toHaveBeenCalledTimes(15);
   });
 
+  it("reconcilia primeiro os checkouts devidos para recuperação, depois referências legadas, depois os mais recentes", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-11T10:00:00+01:00")); // fora das horas de silêncio
+    try {
+      const newest = Array.from({ length: 19 }, (_, i) => mk({ reference: `N${i}` }, 1));
+      const sentBoth = { recovery: { m10: new Date(Date.now() - 4 * 60 * MIN).toISOString(), h2: new Date(Date.now() - 60 * MIN).toISOString() } };
+      const legacyRef = mk({ reference: "LEG", entity: "12345", providerPayload: sentBoth }, 5 * 60);
+      const dueH2 = mk(
+        { reference: "DUE", providerPayload: { flow: "modal", recovery: { m10: new Date(Date.now() - 140 * MIN).toISOString() } } },
+        150
+      );
+      const list = [...newest, legacyRef, dueH2]; // mais recente primeiro: o devido é o mais antigo
+      storage.listCheckoutsSince.mockImplementation(async (q: { statuses: string[] }) => (q.statuses.length === 1 ? list : []));
+      await call("POST", "Bearer cron_test");
+      expect(paykb.getPaykbStatus.mock.calls.length + kb.getChargeStatus.mock.calls.length).toBe(15);
+      expect(paykb.getPaykbStatus).toHaveBeenCalledWith("DUE");
+      expect(kb.getChargeStatus).toHaveBeenCalledWith("LEG");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("alerta humano só para modal pending há ≥ 3 min, com o interruptor ligado", async () => {
     storage.getPaymentFlowSettings.mockResolvedValue({ paymentFlow: "modal", humanCloseEnabled: true });
     const due = mk({ reference: "H1" }, 4);
@@ -143,8 +165,28 @@ describe("cron recover-pending", () => {
     expect(run.runRecovery).toHaveBeenCalledTimes(1);
   });
 
+  it("saúde do canal desconhecida/erro com Baileys → recuperação saltada (fail-closed)", async () => {
+    channel.channelHealth.mockRejectedValue(new Error("boom"));
+    await call("POST", "Bearer cron_test");
+    expect(run.runRecovery).not.toHaveBeenCalled();
+
+    channel.channelHealth.mockResolvedValue({ connected: true });
+    await call("POST", "Bearer cron_test");
+    expect(run.runRecovery).toHaveBeenCalledTimes(1);
+  });
+
+  it("reenvio de confirmações salta pagamentos com menos de 5 min (envio original em curso)", async () => {
+    storage.getPaidCheckoutsNeedingConfirmation.mockResolvedValue([
+      mk({ reference: "FRESH", status: "paid" }, 1),
+      mk({ reference: "OLD", status: "paid" }, 10)
+    ]);
+    await call("POST", "Bearer cron_test");
+    expect(comm.sendOrderConfirmation).toHaveBeenCalledTimes(1);
+    expect(comm.sendOrderConfirmation.mock.calls[0][2]).toEqual({ reference: "OLD", trigger: "auto" });
+  });
+
   it("mantém o reenvio de confirmações", async () => {
-    storage.getPaidCheckoutsNeedingConfirmation.mockResolvedValue([mk({ reference: "P1", status: "paid" })]);
+    storage.getPaidCheckoutsNeedingConfirmation.mockResolvedValue([mk({ reference: "P1", status: "paid" }, 10)]);
     const res = await call("POST", "Bearer cron_test");
     expect(comm.sendOrderConfirmation).toHaveBeenCalledWith("244923000111", "Ana", { reference: "P1", trigger: "auto" });
     expect((await res.json()).confirmationsResent).toBe(1);

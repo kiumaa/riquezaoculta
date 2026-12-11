@@ -1,5 +1,5 @@
 import { logError } from "./logger";
-import { safeFirstName } from "@/lib/recovery/messages";
+import { safeFirstName } from "@/lib/messaging/names";
 
 export interface WhatsAppMessageOptions {
   quotedMessageId?: string;

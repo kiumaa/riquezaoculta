@@ -1,4 +1,5 @@
 import { env } from "@/lib/env";
+import { safeFirstName } from "@/lib/messaging/names";
 import { normalizePhone } from "@/lib/phone";
 
 const BULKGATE_URL = "https://portal.bulkgate.com/api/1.0/simple/transactional";
@@ -36,9 +37,11 @@ export async function sendAccessSms(phone: string, accessCode: string) {
 }
 
 /** SMS de confirmação com o link de acesso completo (?ref=) — fallback quando o WhatsApp falha. */
+// O nome vem do formulário: só o primeiro nome filtrado (anti-phishing); se não passar, sem nome.
 export async function sendOrderConfirmationSms(phone: string, name: string, accessUrl: string) {
-  const firstName = name.split(" ")[0];
-  return sendSms(phone, `${firstName}! Pagamento confirmado. Descarrega o teu Guia 1M em Uma Semana aqui: ${accessUrl}`);
+  const firstName = safeFirstName(name);
+  const greeting = firstName ? `${firstName}! ` : "";
+  return sendSms(phone, `${greeting}Pagamento confirmado. Descarrega o teu Guia 1M em Uma Semana aqui: ${accessUrl}`);
 }
 
 export async function sendRecoveryMessage(phone: string, name: string, offerUrl: string) {
