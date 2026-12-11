@@ -1332,7 +1332,7 @@ export default function CheckoutPagamentoClient({
   whatsappLink,
   content,
   produto,
-  flow = "legacy",
+  flow = "modal",
   prefill,
   resumeToken,
 }: {

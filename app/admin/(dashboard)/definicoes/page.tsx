@@ -8,8 +8,8 @@ const WarningIcon = <svg className="w-5 h-5" fill="none" stroke="currentColor" v
 const CheckIcon = <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>;
 
 export default function DefinicoesPage() {
-  const [prices, setPrices] = useState({ priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999, paymentFlow: "legacy" as "modal" | "legacy", humanCloseEnabled: false });
-  const [form, setForm] = useState({ priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999, paymentFlow: "legacy" as "modal" | "legacy", humanCloseEnabled: false });
+  const [prices, setPrices] = useState({ priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999, paymentFlow: "modal" as "modal" | "legacy", humanCloseEnabled: false });
+  const [form, setForm] = useState({ priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999, paymentFlow: "modal" as "modal" | "legacy", humanCloseEnabled: false });
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<"saved" | "error" | null>(null);
   const [confirm, setConfirm] = useState<{ leads: boolean; checkouts: boolean }>({ leads: false, checkouts: false });
@@ -158,10 +158,10 @@ export default function DefinicoesPage() {
           <select id="payment-flow" value={form.paymentFlow}
             onChange={e => setForm(f => ({ ...f, paymentFlow: e.target.value === "modal" ? "modal" : "legacy" }))}
             className="w-full max-w-xs rounded-xl border border-white/[0.08] bg-black/30 px-4 py-2.5 text-base font-semibold text-ink focus:border-brand/50 focus:outline-none">
-            <option value="legacy">Legado</option>
-            <option value="modal">Modal</option>
+            <option value="modal">Modal PayKB</option>
+            <option value="legacy">Legado (recuo)</option>
           </select>
-          <p className="text-[11px] text-muted">&quot;Legado&quot; é o fluxo actual; &quot;Modal&quot; é o novo modal PayKB.</p>
+          <p className="text-[11px] text-muted">&quot;Modal PayKB&quot;: um botão Pagar abre o terminal, com Express e Referência lá dentro. &quot;Legado&quot; só para recuo.</p>
         </div>
         <div className="flex items-center justify-between gap-4 rounded-xl border border-white/[0.05] bg-black/20 px-4 py-3">
           <div>

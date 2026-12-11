@@ -1214,18 +1214,19 @@ export async function getWhatsAppGroupLink(): Promise<string> {
 }
 
 export async function getPaymentFlowSettings(): Promise<{ paymentFlow: "modal" | "legacy"; humanCloseEnabled: boolean }> {
-  // Fail-safe: em erro (ou sem BD) o fluxo legado, conhecido e a funcionar, e alerta humano desligado.
-  const defaults = { paymentFlow: "legacy" as const, humanCloseEnabled: false };
+  // O modal PayKB é o fluxo por omissão (os métodos escolhem-se dentro do modal). O legado só volta
+  // se o admin o escolher explicitamente (interruptor de recuo). Em erro: modal, alerta humano desligado.
+  const defaults = { paymentFlow: "modal" as const, humanCloseEnabled: false };
   if (!db) return defaults;
   try {
     const rows = await db.select().from(settings).where(inArray(settings.key, ["payment_flow", "human_close_enabled"]));
     const map = Object.fromEntries(rows.map(r => [r.key, r.value]));
     return {
-      paymentFlow: map.payment_flow === "modal" ? "modal" : "legacy",
+      paymentFlow: map.payment_flow === "legacy" ? "legacy" : "modal",
       humanCloseEnabled: map.human_close_enabled === "true",
     };
   } catch (err) {
-    logError("Settings", "Falha ao ler fluxo de pagamento (fallback: legacy / alerta humano desligado)", err);
+    logError("Settings", "Falha ao ler fluxo de pagamento (fallback: modal / alerta humano desligado)", err);
     return defaults;
   }
 }

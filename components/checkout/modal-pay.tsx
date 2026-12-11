@@ -298,7 +298,7 @@ export function ModalPay({ product, name, phone, orderBump, affiliateToken, resu
             e.preventDefault();
             closeModal();
           }}
-          className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden bg-white p-0 text-[#0F172A] backdrop:bg-[#0F172A]/60 sm:m-auto sm:h-[min(760px,92dvh)] sm:max-w-md sm:rounded-2xl sm:border sm:border-[#E6E8EC]"
+          className="fixed inset-0 !m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden bg-white p-0 text-[#0F172A] backdrop:bg-[#0F172A]/60 sm:!m-auto sm:h-[min(760px,92dvh)] sm:max-w-md sm:rounded-2xl sm:border sm:border-[#E6E8EC]"
         >
           <div className="flex h-full flex-col">
             <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#E6E8EC] bg-white px-4">
