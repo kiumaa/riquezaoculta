@@ -110,7 +110,8 @@ export async function createModalCharge(input: ModalChargeInput): Promise<ModalC
         reference: input.reference,
         checkout_type: "modal",
         description: input.description,
-        return_url: `${appUrl()}/checkout/pagamento?ref=${input.reference}`,
+        // O checkout só trata o regresso com success=true (verifica o estado; nunca confia no redirect).
+        return_url: `${appUrl()}/checkout/pagamento?success=true&ref=${encodeURIComponent(input.reference)}`,
         webhook_url: `${appUrl()}/api/webhooks/kbagency`
       }),
       signal: controller.signal

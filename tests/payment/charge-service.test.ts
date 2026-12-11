@@ -129,10 +129,31 @@ describe("createOrReuseModalCharge", () => {
     expect(paykb.createModalCharge).not.toHaveBeenCalled();
   });
 
-  it("retryReference de checkout pago → não reutiliza, cria nova cobrança", async () => {
+  it("ref possuída (cookie) já paga para o mesmo produto → devolve paidReference, sem nova cobrança", async () => {
+    storage.findCheckout.mockImplementation(async (ref: string) => (ref === "ROV2-OLD" ? pending({ status: "paid" }) : null));
+    const r = await createOrReuseModalCharge({ ...base, retryReference: "ROV2-OLD" }, { ownedRefs: ["ROV2-X", "ROV2-OLD"] });
+    expect(r).toEqual({ paidReference: "ROV2-OLD" });
+    expect(paykb.createModalCharge).not.toHaveBeenCalled();
+    expect(storage.insertCheckout).not.toHaveBeenCalled();
+  });
+
+  it("ref possuída paga, mesmo sem retryReference (novo clique em Pagar) → paidReference", async () => {
+    storage.findCheckout.mockImplementation(async (ref: string) => (ref === "ROV2-OLD" ? pending({ status: "paid" }) : null));
+    const r = await createOrReuseModalCharge(base, { ownedRefs: ["ROV2-OLD"] });
+    expect(r).toEqual({ paidReference: "ROV2-OLD" });
+  });
+
+  it("ref possuída paga mas de OUTRO produto → nova cobrança", async () => {
+    storage.findCheckout.mockResolvedValue(pending({ status: "paid", providerPayload: { flow: "modal", product: "quiz", orderBump: false } }));
+    const r = await createOrReuseModalCharge(base, { ownedRefs: ["ROV2-OLD"] });
+    expect("paidReference" in r).toBe(false);
+    expect(paykb.createModalCharge).toHaveBeenCalledTimes(1);
+  });
+
+  it("checkout pago do mesmo telefone mas NÃO possuído (sem cookie) → nova cobrança (o telefone nunca basta)", async () => {
     storage.findCheckout.mockResolvedValue(pending({ status: "paid" }));
-    const r = await createOrReuseModalCharge({ ...base, retryReference: "ROV2-OLD" }, { ownedRefs: ["ROV2-OLD"] });
-    expect(r.reused).toBe(false);
+    const r = await createOrReuseModalCharge({ ...base, retryReference: "ROV2-OLD" }, none);
+    expect("paidReference" in r).toBe(false);
     expect(paykb.createModalCharge).toHaveBeenCalledTimes(1);
   });
 

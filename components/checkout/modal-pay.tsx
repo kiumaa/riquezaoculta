@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { trackEvent, getFbp, getFbc } from "@/lib/pixel";
 import { getActiveVariants } from "@/lib/use-ab";
 import { isValidPhone } from "@/lib/phone";
@@ -57,6 +58,7 @@ export function ModalPay({ product, name, phone, orderBump, affiliateToken, resu
   const [open, setOpen] = useState(false);
   const [rescue, setRescue] = useState(false);
   const [polling, setPolling] = useState(false);
+  const router = useRouter();
 
   const payButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -202,7 +204,17 @@ export function ModalPay({ product, name, phone, orderBump, affiliateToken, resu
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
       });
-      const payload = (await res.json().catch(() => ({}))) as { reference?: string; modalUrl?: string; error?: string };
+      const payload = (await res.json().catch(() => ({}))) as {
+        reference?: string;
+        modalUrl?: string;
+        paidReference?: string;
+        error?: string;
+      };
+      // Este browser já pagou este produto: vai para o acesso em vez de cobrar outra vez.
+      if (res.ok && payload.paidReference) {
+        router.push(`/acesso?ref=${encodeURIComponent(payload.paidReference)}`);
+        return;
+      }
       if (!res.ok || !payload.reference || !payload.modalUrl) {
         throw new Error(payload.error ?? "Não foi possível iniciar o pagamento. Tenta outra vez.");
       }

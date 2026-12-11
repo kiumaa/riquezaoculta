@@ -36,6 +36,11 @@ export async function POST(req: NextRequest) {
       userAgent: req.headers.get("user-agent") ?? undefined,
       ownedRefs
     });
+    if (result.paidReference !== undefined) {
+      // Já pago neste browser: o cliente vai para /acesso em vez de abrir outro modal.
+      logInfo("PaymentCharge", "Produto já pago por este browser — sem nova cobrança", { reference: result.paidReference });
+      return NextResponse.json({ paidReference: result.paidReference });
+    }
     logInfo("PaymentCharge", "Cobrança modal pronta", { reference: result.reference, reused: result.reused });
     const res = NextResponse.json({ reference: result.reference, modalUrl: result.modalUrl });
     try {

@@ -33,7 +33,10 @@ export const chargeBodySchema = z
 
 export type ChargeBody = z.infer<typeof chargeBodySchema>;
 
-export type ChargeResult = { reference: string; modalUrl: string; reused: boolean };
+export type ChargeResult =
+  | { reference: string; modalUrl: string; reused: boolean; paidReference?: undefined }
+  /** Este browser já pagou este produto: não cobrar outra vez, mandar para /acesso. */
+  | { paidReference: string; reference?: undefined; modalUrl?: undefined; reused?: undefined };
 
 const REUSE_WINDOW_MS = 30 * 60_000;
 
@@ -55,6 +58,27 @@ function samePhone(a: string, b: string): boolean {
   return strip(normalizePhone(a)) === strip(normalizePhone(b));
 }
 
+/**
+ * Uma reference deste browser (cookie assinado — NUNCA o telefone) já paga para o mesmo produto.
+ * Erro de leitura → ignora essa reference (no pior caso cria-se uma cobrança, como antes).
+ */
+async function findOwnedPaidReference(ownedRefs: string[], product: ChargeBody["product"]): Promise<string | null> {
+  const rows = await Promise.all(
+    ownedRefs.map(ref =>
+      findCheckout(ref).catch(err => {
+        logError("Payment", `Falha ao verificar se ${ref} já foi pago (segue)`, err instanceof Error ? err.message : "erro");
+        return null;
+      })
+    )
+  );
+  // A mais recente primeiro (o cookie acrescenta no fim).
+  for (const c of rows.reverse()) {
+    const p = (c?.providerPayload ?? {}) as { product?: unknown };
+    if (c && c.status === "paid" && p.product === product) return c.reference;
+  }
+  return null;
+}
+
 export async function createOrReuseModalCharge(
   input: ChargeBody,
   meta: { ip?: string; userAgent?: string; ownedRefs: string[] }
@@ -64,6 +88,10 @@ export async function createOrReuseModalCharge(
   // 1) Reutilização, só com prova de posse: a reference tem de ter sido criada por ESTE browser
   //    (cookie assinado). Só o telefone nunca basta — a reference dá acesso a download/estado.
   const owns = (ref: string) => meta.ownedRefs.includes(ref);
+
+  // 0) Já pagou este produto neste browser (p.ex. voltou ao checkout depois de pagar): nunca cobrar de novo.
+  const paidReference = await findOwnedPaidReference(meta.ownedRefs, input.product);
+  if (paidReference) return { paidReference };
 
   if (input.retryReference && owns(input.retryReference)) {
     const prev = await findCheckout(input.retryReference);
