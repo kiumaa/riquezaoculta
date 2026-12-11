@@ -1,6 +1,6 @@
 # Riqueza Oculta: O Método
 
-Riqueza Oculta: o método definitivo para parar de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje.
+Para parar de perder o dinheiro que já ganhas e pô-lo a render em 30 dias, com o salário que tens hoje.
 
 30 dias · Ver, prender, multiplicar
 
@@ -8,48 +8,60 @@ Riqueza Oculta: o método definitivo para parar de perder o dinheiro que já gan
 
 ### Como usar este livro
 
-Uma tarefa por dia. Cada uma leva 10 a 15 minutos.
+:::ilustracao percurso
+:::
 
-Precisas deste livro, das fichas (ou de um caderno), do teu telemóvel e de 30 dias seguidos. Lês aqui; escreves nas fichas.
-
-O método tem três partes:
+Uma tarefa por dia, de 10 a 15 minutos. Lês aqui e escreves nas fichas ou num caderno.
 
 - **Parte 1: Ver para onde o dinheiro foge** (dias 1 a 7)
 - **Parte 2: Prender o dinheiro** (dias 8 a 21)
 - **Parte 3: Multiplicá-lo** (dias 22 a 30)
 
-Falhaste um dia? Não recomeças do zero. Fazes a tarefa no dia seguinte e continuas.
+Falhaste um dia? Fazes a tarefa no dia seguinte e continuas.
 
 ===
 
 ### O que tens no fim dos 30 dias
 
-1. **Um mapa do teu salário em Kz:** para onde vai cada parte e quanto leva cada fuga.
-2. **A tua fuga principal fechada,** com uma regra simples que segues sem pensar.
-3. **Um valor fixo que te pagas primeiro,** no dia do salário, guardado num sítio onde não lhe mexes.
-4. **O primeiro dinheiro a render:** o começo de um fundo de emergência e o primeiro valor aplicado.
+:::ilustracao resultado
+:::
 
-Tudo isto com o salário que tens hoje. Sem aumento.
+1. **Um mapa do teu salário em Kz:** para onde vai cada parte e quanto leva cada fuga.
+2. **A tua fuga principal fechada,** com uma regra simples.
+3. **Um valor fixo que te pagas primeiro,** no dia do salário, num sítio onde não lhe mexes.
+4. **O primeiro dinheiro a render:** um fundo de emergência começado e o primeiro valor aplicado.
+
+Tudo com o salário que tens hoje.
 
 ===
 
 ### O problema não é quanto ganhas
 
-Pensa no mês passado. O salário caiu e, poucos dias depois, já não sabias bem para onde tinha ido.
+:::ilustracao salario-foge
+:::
 
-Não foi uma compra grande. Foram muitas saídas pequenas que ninguém decidiu: o candongueiro, o saldo, a ajuda ao primo, o almoço na rua, aquela promoção.
+Pensa no mês passado. Dias depois do salário, já não sabias para onde tinha ido.
 
-Quem ganha o dobro tem o mesmo problema, com números maiores.
+Não foi uma compra grande. Foram saídas pequenas que ninguém decidiu: o candongueiro, o saldo, a ajuda ao primo.
 
-O dinheiro não foge por ser pouco. Foge por onde não decides. Por isso o método tem três passos: **ver** para onde vai, **prender** o que foge e **multiplicar** o que ficou.
+O dinheiro não foge por ser pouco. Foge por onde não decides.
+
+Por isso: **ver** para onde vai, **prender** o que foge, **multiplicar** o que ficou.
 
 ===
 
 ## Dia 0: O teu ponto de partida
 
-**Tarefa:** Escreve três números: o teu salário líquido (o que cai na conta, já sem descontos), o dia do mês em que ele cai e o saldo que tinhas na conta do banco no dia antes de cair o último salário.
+:::ilustracao ponto-partida
+:::
 
-**Porquê:** Daqui a 30 dias vais comparar tudo com este ponto. Sem ponto de partida, não sabes se alguma coisa mudou.
+**Tarefa:** Escreve três números:
+
+- o salário líquido (o que cai na conta);
+- o dia do mês em que cai;
+- o saldo no dia antes do último salário.
+
+**Porquê:** Daqui a 30 dias, comparas tudo com este ponto.
 
 **Feito quando:** os três números estão escritos.
 
@@ -66,7 +78,7 @@ A Joana trabalha num escritório em Luanda.
 - Dia em que cai: dia 25
 - Saldo no dia antes do último salário: 3.000 Kz
 
-Do último salário, sobraram-lhe 3.000 Kz. Sabe que pagou a renda e a luz. Do resto, não sabe dizer para onde foi.
+Pagou a renda e a luz. Do resto, não sabe para onde foi.
 
-Vai descobrir na Parte 1. Tu também.
+Vai descobrir na Parte 1, e tu também.
 :::

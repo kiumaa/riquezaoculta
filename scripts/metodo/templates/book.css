@@ -670,3 +670,68 @@ td strong {
   border-top: 1.5px solid var(--line);
   color: #d2e8dc;
 }
+
+/* ---------- Ilustrações ---------- */
+
+.ilustracao {
+  margin: 0 0 56px;
+  padding: 0;
+  border-radius: 36px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(32, 230, 126, 0.07), transparent 60%),
+    rgba(10, 23, 18, 0.6);
+  border: 1.5px solid rgba(155, 255, 203, 0.1);
+  overflow: hidden;
+}
+
+.ilustracao svg {
+  display: block;
+  width: calc(100% - 72px);
+  height: auto;
+  margin: 30px auto;
+}
+
+.page__inner > .ilustracao:last-child {
+  margin-bottom: 0;
+}
+
+/* Página apertada (marcada pelo build quando a ilustração não deixa o texto caber):
+   ilustração mais baixa e ritmo vertical um pouco mais curto. */
+.page--apertada .ilustracao {
+  margin-bottom: 40px;
+}
+
+.page--apertada .ilustracao svg {
+  width: calc(100% - 200px);
+  margin: 14px auto;
+}
+
+.page--apertada .dia__badge {
+  margin-bottom: 30px;
+}
+
+.page--apertada .page__title {
+  margin-bottom: 40px;
+}
+
+.page--apertada .step {
+  margin-bottom: 32px;
+}
+
+.page--apertada .steps {
+  margin-bottom: 36px;
+}
+
+.page--apertada .step--tarefa {
+  padding-top: 38px;
+  padding-bottom: 38px;
+}
+
+.page--apertada .card {
+  padding-top: 40px;
+  padding-bottom: 42px;
+}
+
+.page--apertada .card__label {
+  margin-bottom: 24px;
+}

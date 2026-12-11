@@ -6,25 +6,29 @@ Dias 1 a 7
 
 ### Esta semana, só observas
 
-Durante 7 dias, vais escrever tudo o que sai. Tudo, até a corrida do candongueiro.
+:::ilustracao observar
+:::
 
-Não mudes nada ainda. Se gastares diferente só porque estás a apontar, o mapa vai mentir.
+Durante 7 dias, escreves tudo o que sai, até o candongueiro. Não mudes nada ainda, senão o mapa mente.
 
-Cada dia junta um foco novo, para apanhares os gastos que costumam escapar. No Dia 7, juntas tudo num mapa do teu salário.
+No Dia 7, juntas tudo num mapa do teu salário.
 
 :::nota
-Aponta logo a seguir a pagar, nas notas do telemóvel ou numa mensagem para ti próprio no WhatsApp. À noite, passas tudo para a ficha.
+Aponta logo a seguir a pagar, no telemóvel ou no WhatsApp. À noite, passas para a ficha.
 :::
 
 ===
 
 ## Dia 1: Escreve tudo o que sai
 
-**Tarefa:** Desde que acordas até à noite, escreve cada saída de dinheiro: o quê, quanto e como pagaste (dinheiro vivo, cartão, Multicaixa Express, transferência).
+:::ilustracao registo
+:::
 
-**Porquê:** A memória engana. Ao fim do dia já esqueceste metade. Escrito, não foge.
+**Tarefa:** Do acordar à noite, escreve cada saída: o quê, quanto e como pagaste (dinheiro vivo, cartão, Multicaixa Express, transferência).
 
-**Feito quando:** a linha de hoje está preenchida, mesmo que tenhas gasto pouco.
+**Porquê:** Ao fim do dia já esqueceste metade; escrito, não foge.
+
+**Feito quando:** a linha de hoje está preenchida, mesmo com pouco gasto.
 
 → Ficha 2: Registo de 7 dias
 
@@ -32,11 +36,14 @@ Aponta logo a seguir a pagar, nas notas do telemóvel ou numa mensagem para ti p
 
 ## Dia 2: Os gastos pequenos
 
-**Tarefa:** Continua o registo. Hoje, atenção especial ao que parece pouco: o candongueiro, o saldo da Unitel, os dados, a água, o pão, as bolachas, o que compras à zungueira.
+:::ilustracao gastos-pequenos
+:::
 
-**Porquê:** Um gasto pequeno não dói. Trinta num mês já doem. São os mais fáceis de esquecer e os primeiros a sair do registo.
+**Tarefa:** Continua o registo, com atenção ao que parece pouco: candongueiro, saldo da Unitel, dados, água, pão, bolachas, a zungueira.
 
-**Feito quando:** escreveste pelo menos um gasto que ontem te teria escapado.
+**Porquê:** Um gasto pequeno não dói, mas trinta num mês doem.
+
+**Feito quando:** escreveste pelo menos um gasto que ontem te escaparia.
 
 → Ficha 2: Registo de 7 dias
 
@@ -44,51 +51,66 @@ Aponta logo a seguir a pagar, nas notas do telemóvel ou numa mensagem para ti p
 
 ## Dia 3: As ajudas
 
-**Tarefa:** Continua o registo. Hoje, marca à parte tudo o que dás ou emprestas: à mãe, aos irmãos, ao primo, a um colega, e as contribuições para óbitos, casamentos e aniversários.
+:::ilustracao ajudas
+:::
 
-**Porquê:** Ajudar faz parte da nossa vida, e ainda bem. Mas a ajuda que não estava no plano é a que mais desequilibra o mês. Hoje só queres saber quanto é.
+**Tarefa:** Continua o registo e marca à parte o que dás ou emprestas: mãe, irmãos, primo, colegas, óbitos, casamentos, aniversários.
 
-**Feito quando:** cada ajuda de hoje está escrita com o valor. Se hoje não houve nenhuma, escreve as da última semana de que te lembras.
+**Porquê:** Ajudar é bom, mas a ajuda fora do plano é a que mais desequilibra o mês.
+
+**Feito quando:** cada ajuda de hoje tem valor; se não houve, escreve as da última semana.
 
 ===
 
 ## Dia 4: As compras por vontade
 
-**Tarefa:** Continua o registo. Hoje, põe uma marca ao lado de cada gasto que não estava nos planos quando saíste de casa: a roupa que viste, o jantar fora, a promoção no WhatsApp.
+:::ilustracao vontade
+:::
 
-**Porquê:** Não é para te sentires culpado. É para veres quanto do teu dinheiro sai por vontade do momento, e não por decisão tua.
+**Tarefa:** Continua o registo e marca cada gasto que não estava nos planos ao sair de casa: a roupa, o jantar fora, a promoção no WhatsApp.
 
-**Feito quando:** cada gasto de hoje tem a marca ou não tem. Sem meio-termo.
+**Porquê:** Sem culpa: só queres ver quanto sai por vontade, e não por decisão.
+
+**Feito quando:** cada gasto de hoje tem marca ou não tem.
 
 ===
 
 ## Dia 5: O que sai quando o salário cai
 
-**Tarefa:** Continua o registo. Depois, faz a lista do que sai todos os meses logo que o salário cai: renda, luz, água, propinas da escola, internet, a quota da kixikila, prestações e dívidas.
+:::ilustracao dia-salario
+:::
 
-**Porquê:** Estes gastos não aparecem numa semana qualquer, mas levam a maior fatia. Sem eles, o mapa do Dia 7 fica incompleto.
+**Tarefa:** Continua o registo e lista o que sai todos os meses mal o salário cai: renda, luz, água, propinas, internet, kixikila, prestações e dívidas.
 
-**Feito quando:** tens a lista das saídas fixas do mês, com o valor de cada uma.
+**Porquê:** Não aparecem numa semana qualquer, mas levam a maior fatia do mapa.
+
+**Feito quando:** tens as saídas fixas do mês, cada uma com o valor.
 
 ===
 
 ## Dia 6: Procura o que escapou
 
-**Tarefa:** Continua o registo. Depois, abre o extrato da conta ou o histórico do Multicaixa Express dos últimos seis dias e compara com o que escreveste. Acrescenta o que falta.
+:::ilustracao extrato
+:::
 
-**Porquê:** Quase toda a gente esquece alguma coisa: uma transferência, um pagamento com cartão, uma comissão do banco. O extrato não esquece.
+**Tarefa:** Continua o registo e compara-o com o extrato ou o histórico do Multicaixa Express dos últimos seis dias. Acrescenta o que falta.
 
-**Feito quando:** o teu registo bate com o extrato, ou sabes explicar a diferença.
+**Porquê:** Quase sempre escapa uma transferência ou uma comissão; o extrato não esquece.
+
+**Feito quando:** o registo bate com o extrato, ou sabes explicar a diferença.
 
 ===
 
 ## Dia 7: O mapa do teu salário
 
-**Tarefa:** Escreve os gastos de hoje e fecha o registo. Depois, soma a semana por grupos e monta o mapa do teu salário, em Kz e em percentagem.
+:::ilustracao mapa
+:::
 
-**Porquê:** O mapa mostra, numa só folha, para onde vai cada parte do salário. É aqui que a fuga deixa de ser uma sensação e passa a ser um número.
+**Tarefa:** Fecha o registo com os gastos de hoje. Depois, soma a semana por grupos e monta o mapa, em Kz e em percentagem.
 
-**Feito quando:** o mapa está feito e sabes qual é a linha que mais te surpreendeu.
+**Porquê:** No mapa, a fuga deixa de ser sensação e passa a ser número.
+
+**Feito quando:** o mapa está feito e sabes que linha mais te surpreendeu.
 
 → Ficha 3: Mapa do salário
 
@@ -96,19 +118,19 @@ Aponta logo a seguir a pagar, nas notas do telemóvel ou numa mensagem para ti p
 
 ### Como montar o mapa
 
-1. Soma os gastos da semana em cada grupo: comida, transporte, ajudas, pequenos gastos, compras por vontade.
-2. Multiplica cada soma por 4. Dá uma estimativa do mês.
+1. Soma a semana por grupo: comida, transporte, ajudas, pequenos gastos, compras por vontade.
+2. Multiplica cada soma por 4 para estimar o mês.
 3. Junta as saídas fixas do Dia 5: casa e contas, dívidas, kixikila.
-4. Soma tudo e tira ao salário. É o que devia sobrar.
+4. Tira o total ao salário: é o que devia sobrar.
 5. Compara com o saldo do Dia 0. Se sobrou menos, a diferença é **dinheiro sem rasto**.
-6. Para cada linha, calcula a percentagem: o valor a dividir pelo salário, vezes 100.
+6. Percentagem de cada linha: valor ÷ salário × 100.
 
 ===
 
 ### O mapa da Joana
 
 :::exemplo
-A Joana ganha 180.000 Kz. Este é o mapa dela:
+A Joana ganha 180.000 Kz.
 
 | Linha | Kz por mês | % |
 |---|---|---|
@@ -120,27 +142,28 @@ A Joana ganha 180.000 Kz. Este é o mapa dela:
 | Compras por vontade | 6.000 | 3% |
 | **Total** | **155.000** | **86%** |
 
-No papel, deviam sobrar 25.000 Kz. No Dia 0, sobravam-lhe 3.000 Kz. São 22.000 Kz por mês de dinheiro sem rasto: saem sem ela saber por onde.
+No papel, deviam sobrar 25.000 Kz. No Dia 0, sobravam 3.000 Kz. São 22.000 Kz por mês de dinheiro sem rasto.
 :::
 
 ===
 
 ### Cada linha tem uma fuga
 
-Liga as linhas do teu mapa às quatro fugas:
+:::ilustracao quatro-fugas
+:::
+
+Cada linha do mapa leva a uma fuga:
 
 - **Ajudas:** O Generoso
 - **Compras por vontade:** O Impulsivo
 - **Pequenos gastos e dinheiro sem rasto:** O Invisível
-- **Dívidas, juros, multas e o que pagaste mais caro por deixar para depois:** O Adiador
+- **Dívidas, juros, multas e o que pagaste a mais por adiar:** O Adiador
 
 A tua fuga principal é a que leva mais Kz.
 
 :::exemplo
-Na Joana, pequenos gastos e dinheiro sem rasto somam 32.000 Kz. As ajudas, 24.000 Kz. A fuga principal dela é O Invisível.
+Na Joana, pequenos gastos e dinheiro sem rasto somam 32.000 Kz; as ajudas, 24.000 Kz. A fuga principal dela é O Invisível.
 :::
-
-Nas páginas seguintes, conhece as quatro. Lê todas: às vezes reconheces-te onde não esperavas.
 
 ===
 
@@ -152,9 +175,8 @@ O teu dinheiro sai primeiro para os outros.
 **Sinais:**
 
 - Na semana do salário, o telemóvel toca mais.
-- Há pessoas que te devem, e já deixaste de contar com esse dinheiro.
-- Sempre que começas a guardar, aparece a urgência de alguém.
-- Só dizes "não tenho" quando já não tens mesmo.
+- Já não contas com o dinheiro que te devem.
+- Mal começas a guardar, surge a urgência de alguém.
 
 **A regra que a fecha está na Parte 2:** um orçamento fixo para ajudar, e um "sim, mas até aqui".
 :::
@@ -167,15 +189,15 @@ O teu dinheiro sai primeiro para os outros.
 O Paulo ganha 220.000 Kz. Num mês normal, sem plano:
 
 - 10.000 Kz para a mãe
-- 8.000 Kz para as propinas do irmão
-- 5.000 Kz emprestados a um primo, que não voltaram
+- 8.000 Kz de propinas do irmão
+- 5.000 Kz emprestados ao primo, que não voltaram
 - 7.000 Kz para um óbito e um casamento
 - 5.000 Kz em ajudas pequenas pelo Multicaixa Express
 
 Total: 35.000 Kz por mês, 16% do salário. Num ano, 420.000 Kz.
 :::
 
-Ajudar não é o problema. O problema é ninguém ter decidido quanto.
+O problema não é ajudar. É ninguém decidir quanto.
 
 ===
 
@@ -188,8 +210,7 @@ O dinheiro foge na hora da vontade.
 
 - Tens em casa coisas que usaste uma vez, ou nunca.
 - Os estados de vendas no WhatsApp custam-te dinheiro todos os meses.
-- Um dia mau acaba muitas vezes com uma compra.
-- A semana a seguir ao salário é a mais cara do mês.
+- A semana depois do salário é a mais cara do mês.
 
 **A regra que a fecha está na Parte 2:** 24 horas antes de qualquer compra que não seja básica.
 :::
@@ -201,15 +222,15 @@ O dinheiro foge na hora da vontade.
 :::exemplo
 A Marisa ganha 150.000 Kz. Num mês normal:
 
-- 12.000 Kz numa roupa que viu no estado de uma vendedora no WhatsApp
-- 10.000 Kz em dois jantares fora, combinados à última hora
-- 6.000 Kz uns auriculares em promoção
-- 4.000 Kz um perfume, depois de um dia pesado
+- 12.000 Kz numa roupa vista num estado do WhatsApp
+- 10.000 Kz em dois jantares fora de última hora
+- 6.000 Kz em auriculares em promoção
+- 4.000 Kz num perfume, depois de um dia pesado
 
 Total: 32.000 Kz por mês, 21% do salário. Num ano, 384.000 Kz.
 :::
 
-Nenhuma destas compras é um erro sozinha. O custo está em nenhuma ter sido decidida.
+Sozinha, nenhuma compra é um erro. O custo é nenhuma ter sido decidida.
 
 ===
 
@@ -220,9 +241,8 @@ O dinheiro fica sem plano e vai saindo.
 
 **Sinais:**
 
-- O teu "no próximo mês começo" já leva vários meses.
-- O salário cai e ninguém decide nada: vai saindo.
-- Já pagaste multa, juros ou mais caro só por deixar para depois.
+- O teu "no próximo mês começo" já leva meses.
+- No dia do salário, ninguém decide nada.
 - A última semana do mês é de esticar, pedir ou comprar a kilapi.
 
 **A regra que a fecha está na Parte 2:** o plano de 15 minutos no dia do salário, sempre com a mesma lista.
@@ -233,14 +253,14 @@ O dinheiro fica sem plano e vai saindo.
 ### O custo escondido do Adiador
 
 :::exemplo
-O Nelson ganha 200.000 Kz. Todos os meses diz que vai guardar 20.000 Kz "no próximo mês".
+O Nelson ganha 200.000 Kz e diz todos os meses que vai guardar 20.000 Kz "no próximo mês".
 
-Na última semana do mês, compra a kilapi na cantina do bairro e paga mais 3.000 Kz por isso. Duas vezes por ano, paga a renda atrasada, com 5.000 Kz de multa de cada vez.
+No fim do mês, compra a kilapi na cantina e paga mais 3.000 Kz. Duas vezes por ano, paga a renda atrasada, com 5.000 Kz de multa de cada vez.
 
-Num ano: 240.000 Kz que nunca chegaram a ser guardados, mais 46.000 Kz pagos só por deixar para depois.
+Num ano: 240.000 Kz nunca guardados e 46.000 Kz pagos por adiar.
 :::
 
-O Adiador não gasta mal. Gasta sem plano, e sem plano tudo custa mais.
+O Adiador não gasta mal. Sem plano, tudo custa mais.
 
 ===
 
@@ -252,9 +272,8 @@ Os pequenos gastos somam sem ninguém ver.
 **Sinais:**
 
 - Olhas para o saldo e não sabes explicar a diferença.
-- Pagas muitas coisas de 200, 300 ou 500 Kz por dia: saldo, água, lanche.
-- O extrato do banco é coisa que não abres.
-- Achas que gastas pouco, e o salário acaba antes do mês.
+- Pagas muitas coisas de 200, 300 ou 500 Kz por dia.
+- Não abres o extrato do banco.
 
 **A regra que a fecha está na Parte 2:** um limite por dia para os gastos pequenos.
 :::
@@ -271,20 +290,21 @@ O Edson ganha 160.000 Kz. Num dia de trabalho normal:
 - 500 Kz de pão ou bolachas
 - 300 Kz de uma corrida de candongueiro a mais
 
-São 1.700 Kz por dia. Em 22 dias de trabalho, 37.400 Kz por mês: 23% do salário. Num ano, 448.800 Kz.
+São 1.700 Kz por dia: em 22 dias de trabalho, 37.400 Kz por mês, 23% do salário. Num ano, 448.800 Kz.
 :::
 
-Nenhum destes gastos se nota. Juntos, levam quase um quarto do salário.
+Nenhum se nota. Juntos, levam quase um quarto do salário.
 
 ===
 
 ### O teste das fugas
 
-Se não fizeste o diagnóstico online, ou se queres confirmar o resultado, faz este teste.
+:::ilustracao teste
+:::
 
-Lê cada frase e marca as que foram verdade para ti nos últimos três meses. Sê honesto: só tu vais ver a folha.
+Faz este teste se não fizeste o diagnóstico online, ou para o confirmar.
 
-São cinco frases por fuga. Não há respostas certas, só a tua.
+Marca as frases verdadeiras para ti nos últimos três meses. Só tu vais ver a folha.
 
 → Ficha 4: Teste das fugas
 
@@ -332,12 +352,10 @@ São cinco frases por fuga. Não há respostas certas, só a tua.
 
 ### O teu resultado
 
-Conta as marcas de cada fuga. A tua fuga principal é a que tem mais marcas.
+Conta as marcas de cada fuga. A principal é a que tem mais.
 
 :::nota
-Se o teste, o diagnóstico online e o mapa não concordarem, **manda o mapa do Dia 7**. A tua fuga principal é a que mais te custa em Kz. O teste mostra o que sentes; o mapa mostra o que acontece.
+Se o teste, o diagnóstico online e o mapa não concordarem, **manda o mapa do Dia 7**, também em caso de empate. O teste mostra o que sentes; o mapa, o que acontece.
 :::
-
-Em caso de empate, decide também o mapa.
 
 Escreve a tua fuga principal na Ficha 4. Na Parte 2, começas pela regra dela.

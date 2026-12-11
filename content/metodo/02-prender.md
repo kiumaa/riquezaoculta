@@ -6,11 +6,14 @@ Dias 8 a 21
 
 ## Dia 8: Paga-te primeiro
 
-**Tarefa:** Escolhe uma percentagem do salário para tirar no dia em que ele cai, antes de qualquer outra despesa. Começa entre 5% e 10%. Escreve a percentagem e o valor em Kz.
+:::ilustracao pagar-primeiro
+:::
 
-**Porquê:** O que fica "para guardar se sobrar" quase nunca sobra. Se sai primeiro, o resto do mês ajusta-se ao que ficou.
+**Tarefa:** No dia do salário, tira primeiro entre 5% e 10%, antes de qualquer despesa. Escreve a percentagem e o valor em Kz.
 
-**Feito quando:** tens um valor escrito que consegues cumprir todos os meses.
+**Porquê:** O que fica "para guardar se sobrar" quase nunca sobra.
+
+**Feito quando:** tens um valor que cumpres todos os meses.
 
 → Ficha 5: As minhas regras
 
@@ -24,53 +27,62 @@ A Joana ganha 180.000 Kz.
 - 5% são 9.000 Kz.
 - 10% são 18.000 Kz.
 
-O mapa dela mostrou 22.000 Kz por mês sem rasto. Mesmo assim, escolhe 5%: 9.000 Kz. É pouco, e é de propósito. Prefere um valor que cumpre sempre a um valor de que desiste no segundo mês.
+Mesmo com 22.000 Kz por mês sem rasto no mapa, escolhe 5%: 9.000 Kz, que cumpre sempre.
 
-Quando 5% ficar fácil, sobe para 7%. Depois, para 10%.
+Quando 5% ficar fácil, sobe para 7% e depois 10%.
 :::
 
 ===
 
 ## Dia 9: Separa o dinheiro em dois sítios
 
-**Tarefa:** Escolhe dois sítios: um para gastar e outro para guardar. O sítio de guardar pode ser uma segunda conta ou uma conta poupança no teu banco. Só não pode ser a conta do cartão que usas todos os dias.
+:::ilustracao dois-sitios
+:::
 
-**Porquê:** Dinheiro que vês no saldo é dinheiro que gastas. Noutro sítio, deixas de tropeçar nele.
+**Tarefa:** Escolhe um sítio para gastar e outro para guardar: segunda conta ou conta poupança, nunca a do cartão do dia a dia.
 
-**Feito quando:** sabes qual é o teu sítio de guardar, ou marcaste o dia para ires ao banco tratar disso.
+**Porquê:** Dinheiro que vês no saldo é dinheiro que gastas.
+
+**Feito quando:** escolheste o sítio de guardar, ou marcaste a ida ao banco.
 
 ===
 
 ### Como escolher o sítio de guardar
 
-Não há um banco certo para todos. Há perguntas certas. Antes de abrires a conta, pergunta:
+Antes de abrires conta, pergunta:
 
-- Tem custo de manutenção por mês?
-- Consigo transferir para ela a partir da conta do salário, pela app do banco ou pelo Multicaixa Express?
-- Posso ter esta conta sem cartão de débito?
+- Tem custo de manutenção?
+- Transfiro da conta do salário pela app ou Multicaixa Express?
+- Posso tê-la sem cartão de débito?
 - Paga juros? Quanto? As taxas mudam, confirma no teu banco.
 
-Se as respostas te servirem, abre. Se não, uma conta noutro banco também serve. O que conta é estar fora da vista.
+Se não servir, outro banco serve: o que conta é estar fora da vista.
 
 ===
 
 ## Dia 10: Marca a transferência
 
-**Tarefa:** Pergunta ao teu banco se dá para programar uma transferência automática para o dia do salário. Se der, programa-a. Se não der, põe um alarme no telemóvel para esse dia, de manhã: "Pagar-me primeiro".
+:::ilustracao transferencia
+:::
 
-**Porquê:** Uma decisão tomada uma vez vale mais do que a mesma decisão tomada todos os meses.
+**Tarefa:** Programa no banco uma transferência automática para o dia do salário ou, se não der, um alarme para essa manhã: "Pagar-me primeiro". Se o salário já caiu, transfere hoje.
 
-**Feito quando:** a transferência está programada ou o alarme está marcado. Se o salário deste mês já caiu, transfere hoje o teu valor, com o que ainda tens.
+**Porquê:** Decidir uma vez vale mais do que decidir todos os meses.
+
+**Feito quando:** a transferência ou o alarme está marcado.
 
 ===
 
 ## Dia 11: Escolhe a tua regra
 
-**Tarefa:** Abre a Ficha 4 e vê a tua fuga principal. Lê a regra dela nas próximas páginas e escreve-a na Ficha 5, com os teus números em Kz.
+:::ilustracao regra
+:::
 
-**Porquê:** Cada fuga fecha-se de maneira diferente. Começa só pela tua. As outras três regras ficam aqui no livro; lê-as, mas não as apliques já. Uma regra bem seguida vale mais do que quatro meio feitas.
+**Tarefa:** Vê na Ficha 4 a tua fuga principal, lê a regra dela a seguir e escreve-a na Ficha 5, em Kz. As outras, não apliques já.
 
-**Feito quando:** a regra da tua fuga principal está escrita na Ficha 5.
+**Porquê:** Uma regra bem seguida vale mais do que quatro meio feitas.
+
+**Feito quando:** a regra está escrita na Ficha 5.
 
 → Ficha 5: As minhas regras
 
@@ -80,23 +92,21 @@ Se as respostas te servirem, abre. Se não, uma conta noutro banco também serve
 
 **Um orçamento fixo para ajudar, e um "sim, mas até aqui".**
 
-1. Decide quanto podes dar por mês aos outros, sem tocar no que te pagas primeiro.
-2. Separa esse valor no dia do salário.
-3. Quando alguém pede, ajudas a partir desse valor. Quando acaba, acabou até ao próximo salário.
+1. Decide quanto dás por mês, sem tocar no que te pagas primeiro.
+2. Separa-o no dia do salário.
+3. Ajudas só daí. Acabou, acabou até ao próximo salário.
 
-Uma emergência de verdade, de saúde ou um óbito, também sai daqui primeiro. Se não chegar, decides com calma o que fazer. Nunca na hora do pedido.
+Uma emergência real, de saúde ou um óbito, sai daqui primeiro. Se não chegar, decides com calma, depois.
 
 ===
 
 ### Frases para dizer à família
 
-Estas frases dizem "sim, mas até aqui", sem conflito:
+1. "Este mês ajudo com ___ Kz. Mais não dá: o resto já tem destino."
+2. "Agora não consigo. No dia do salário vejo quanto posso. Lembras-me?"
+3. "Dinheiro não posso, mas vou contigo, falo com quem sabe, ajudo-te a procurar."
 
-1. "Este mês consigo ajudar com ___ Kz. Mais do que isso não dá, porque o resto já tem destino."
-2. "Agora não consigo. No dia do salário vejo quanto posso. Lembras-me nesse dia?"
-3. "Dinheiro não consigo dar, mas posso ajudar de outra maneira: vou contigo, falo com quem sabe, ajudo-te a procurar."
-
-Diz com calma e sem pedir desculpa. Não estás a recusar a pessoa. Estás a proteger o mês, o teu e o dela.
+Diz com calma, sem pedir desculpa: proteges o mês, o teu e o dela.
 
 ===
 
@@ -104,25 +114,25 @@ Diz com calma e sem pedir desculpa. Não estás a recusar a pessoa. Estás a pro
 
 **24 horas para tudo o que não é básico.**
 
-1. Viste algo que queres e não é comida, casa, transporte ou saúde? Hoje não compras.
-2. Escreve na lista "quando tiver dinheiro guardado para isso": o quê e quanto custa.
-3. Passadas 24 horas, se ainda queres e cabe no teu valor para gostos do mês (decide-o na Ficha 5), compra sem culpa. Se não cabe, fica na lista.
+1. Não é comida, casa, transporte ou saúde? Hoje não compras.
+2. Escreve-o na lista "quando tiver dinheiro guardado para isso", com o preço.
+3. Passadas 24 horas, ainda queres e cabe nos gostos do mês (Ficha 5)? Compra sem culpa. Se não, fica na lista.
 
-A vontade de hoje quase sempre passa até amanhã. A que não passa merece ser planeada.
+A vontade de hoje quase sempre passa até amanhã.
 
 ===
 
 ### A lista "quando tiver dinheiro guardado para isso"
 
-Cada linha tem três colunas: o que queres, quanto custa e quanto já guardaste para isso.
+Três colunas: o que queres, quanto custa, quanto guardaste.
 
-Compras quando a última coluna chegar à segunda. Não antes, e nunca a kilapi. Esse dinheiro junta-se à parte: nunca sai do fundo de emergência nem do que te pagas primeiro.
+Compras quando a terceira coluna chega à segunda, nunca a kilapi. Esse dinheiro não sai do fundo de emergência nem do que te pagas primeiro.
 
-Mais três ajudas:
+Ajuda também:
 
-- Silencia os grupos e os estados de vendas no WhatsApp.
-- Não deixes o cartão guardado nas apps de compras.
-- Nos três dias depois do salário, não compras nada que não seja básico.
+- Silencia os grupos e estados de vendas no WhatsApp.
+- Tira o cartão das apps de compras.
+- Três dias depois do salário: só o básico.
 
 ===
 
@@ -130,23 +140,21 @@ Mais três ajudas:
 
 **Um limite por dia para os gastos pequenos.**
 
-1. Vê no teu mapa quanto gastas por dia em coisas pequenas. Escolhe um limite abaixo disso.
-2. Todas as manhãs, levas só esse valor em dinheiro vivo. Ou, uma vez por semana, pões o limite da semana num cartão à parte, que não seja o da conta de guardar.
-3. Quando acaba, acabou até amanhã. O transporte para o trabalho fica fora do limite. O resto entra.
+1. Escolhe um limite diário abaixo do que o mapa mostra em coisas pequenas.
+2. Cada manhã, levas só esse valor em dinheiro vivo. Ou o da semana num cartão à parte, não o de guardar.
+3. Acabou, acabou até amanhã. Só o transporte para o trabalho fica de fora.
 
-Não tens de deixar de comprar. Tens de deixar de comprar sem contar.
+Não deixas de comprar. Deixas de comprar sem contar.
 
 ===
 
 ### A regra do Adiador
 
-**O plano de 15 minutos no dia do salário, sempre com a mesma lista.**
+**15 minutos no dia do salário, sempre com a mesma lista.**
 
-Não tens de decidir o mês inteiro. Tens de decidir durante 15 minutos, uma vez por mês, sempre no mesmo dia.
+Decides o mês em 15 minutos, sempre no mesmo dia.
 
-Marca no calendário do telemóvel, no dia do salário e a uma hora fixa: "Plano de 15 minutos". Trata-o como uma reunião de trabalho. Não se adia.
-
-A lista está na página seguinte e na Ficha 6.
+Marca no calendário, no dia do salário a uma hora fixa: "Plano de 15 minutos". Como uma reunião, não se adia.
 
 → Ficha 6: O plano de 15 minutos
 
@@ -154,35 +162,38 @@ A lista está na página seguinte e na Ficha 6.
 
 ### O plano de 15 minutos
 
-- [ ] Confirma quanto caiu na conta. (1 minuto)
-- [ ] Transfere o valor de pagar-te primeiro. (2 minutos)
+- [ ] Confirma quanto caiu. (1 minuto)
+- [ ] Transfere o que te pagas primeiro. (2 minutos)
 - [ ] Paga ou separa as contas fixas: renda, luz, água, escola. (5 minutos)
-- [ ] Separa o orçamento de ajudas. (1 minuto)
-- [ ] Separa o dinheiro dos pequenos gastos. (2 minutos)
-- [ ] Divide o que sobra por quatro semanas e escreve o valor de cada uma. (3 minutos)
-- [ ] Marca no calendário o plano do próximo mês. (1 minuto)
+- [ ] Separa as ajudas. (1 minuto)
+- [ ] Separa os pequenos gastos. (2 minutos)
+- [ ] Divide o resto por quatro semanas e anota cada valor. (3 minutos)
+- [ ] Marca o plano do próximo mês. (1 minuto)
 
-Quinze minutos, uma vez por mês. O resto do mês já está decidido.
+Quinze minutos, e o mês fica decidido.
 
 ===
 
 ## Dia 12: Usa a regra pela primeira vez
 
-**Tarefa:** Hoje, aplica a tua regra pelo menos uma vez. Se a tua fuga é O Adiador e o salário ainda não caiu, faz um ensaio: percorre a lista do plano de 15 minutos com o dinheiro que tens agora.
+**Tarefa:** Usa hoje a regra pelo menos uma vez. Se és O Adiador e o salário não caiu, ensaia o plano de 15 minutos com o que tens.
 
-**Porquê:** Uma regra no papel não prende nada. Só ao usá-la descobres onde aperta.
+**Porquê:** Só ao usar a regra descobres onde aperta.
 
-**Feito quando:** escreveste na Ficha 5 quando usaste a regra e o que aconteceu.
+**Feito quando:** anotaste na Ficha 5 quando a usaste e o que aconteceu.
 
 ===
 
 ## Dia 13: Põe a regra à vista
 
-**Tarefa:** Escreve a tua regra numa frase curta e põe-na onde a vês na hora da fuga: no ecrã de bloqueio do telemóvel, na carteira, junto ao cartão.
+:::ilustracao a-vista
+:::
 
-**Porquê:** A fuga acontece depressa. Nessa hora, não te lembras do livro. Lembras-te do que está à tua frente.
+**Tarefa:** Põe a regra, numa frase curta, onde a vês na hora da fuga: ecrã de bloqueio, carteira, cartão.
 
-**Feito quando:** a frase está num sítio onde a vês todos os dias.
+**Porquê:** Na hora da fuga, lembras-te do que vês, não do livro.
+
+**Feito quando:** a frase está à vista todos os dias.
 
 :::nota
 Ideias: "Ajudo até ___ Kz por mês." "Gostei? Amanhã decido." "Hoje só tenho ___ Kz." "Dia do salário: 15 minutos."
@@ -192,9 +203,12 @@ Ideias: "Ajudo até ___ Kz por mês." "Gostei? Amanhã decido." "Hoje só tenho 
 
 ## Dia 14: Primeira revisão
 
-**Tarefa:** Responde na Ficha 5 a três perguntas: quantas vezes usaste a regra, quantas vezes a quebraste e quanto dinheiro ficou preso por causa dela.
+:::ilustracao revisao
+:::
 
-**Porquê:** Não é para te dares nota. É para veres se a regra está do tamanho certo.
+**Tarefa:** Responde na Ficha 5: quantas vezes usaste a regra, quantas a quebraste, quanto dinheiro ficou preso.
+
+**Porquê:** Não é nota: é ver se a regra tem o tamanho certo.
 
 **Feito quando:** as três respostas estão escritas.
 
@@ -204,25 +218,25 @@ Ideias: "Ajudo até ___ Kz por mês." "Gostei? Amanhã decido." "Hoje só tenho 
 
 ## Dia 15: Prepara a hora difícil
 
-**Tarefa:** Pensa na situação em que é mais difícil cumprir a tua regra. Escreve o que vais fazer nessa hora, assim: "Se ___, então ___."
+**Tarefa:** Para a hora em que a regra custa mais, escreve: "Se ___, então ___."
 
-**Porquê:** Decidir com calma, antes, é muito mais fácil do que decidir com a pessoa à frente ou a promoção no ecrã.
+**Porquê:** Decidir antes custa menos do que com a pessoa à frente ou a promoção no ecrã.
 
 **Feito quando:** tens pelo menos duas frases "se… então…" na Ficha 5.
 
 :::exemplo
-"Se a minha irmã ligar a pedir para as propinas, então digo a frase 2 e falo com ela no dia do salário."
+"Se a minha irmã pedir para as propinas, então digo a frase 2 e falamos no dia do salário."
 :::
 
 ===
 
 ## Dia 16: Um dia de registo
 
-**Tarefa:** Hoje, volta a escrever tudo o que sai, como na Parte 1. No fim do dia, compara a linha da tua fuga com um dia médio da semana de registo.
+**Tarefa:** Regista hoje tudo o que sai, como na Parte 1, e à noite compara a linha da tua fuga com um dia médio desse registo.
 
-**Porquê:** É a forma mais rápida de veres, em Kz, se a regra está a prender o dinheiro.
+**Porquê:** Mostra em Kz se a regra está a prender o dinheiro.
 
-**Feito quando:** tens o valor de hoje ao lado do valor de um dia médio da Parte 1.
+**Feito quando:** o valor de hoje está ao lado do dia médio.
 
 → Ficha 2: Registo de 7 dias
 
@@ -230,41 +244,44 @@ Ideias: "Ajudo até ___ Kz por mês." "Gostei? Amanhã decido." "Hoje só tenho 
 
 ## Dia 17: Uma segunda regra (opcional)
 
-**Tarefa:** Se a tua regra já corre sem esforço, volta ao mapa e escolhe a segunda fuga que mais te custa. Lê a regra dela e escreve-a na Ficha 5. Se a primeira regra ainda te custa, salta este dia.
+**Tarefa:** Se a primeira regra já corre sem esforço, escreve na Ficha 5 a regra da tua segunda fuga no mapa. Se não, salta este dia.
 
-**Porquê:** As fugas fecham-se uma de cada vez. Saltar este dia não é falhar.
+**Porquê:** Uma fuga de cada vez. Saltar este dia não é falhar.
 
-**Feito quando:** decidiste: segunda regra agora, ou só depois do Dia 30.
+**Feito quando:** decidiste: segunda regra agora, ou depois do Dia 30.
 
 ===
 
 ## Dia 18: Quando falhares
 
-**Tarefa:** Escreve na Ficha 5 o que fazes no dia em que quebras a regra. Uma sugestão: apontas o que aconteceu e quanto custou, e voltas à regra no dia seguinte. Sem castigo e sem desistir.
+:::ilustracao recomecar
+:::
 
-**Porquê:** Toda a gente falha. O método não se perde quando falhas um dia. Perde-se quando achas que, por teres falhado, já não vale a pena.
+**Tarefa:** Escreve na Ficha 5 o que fazes quando quebras a regra. Sugestão: anota o que aconteceu e quanto custou, e volta no dia seguinte, sem castigo.
 
-**Feito quando:** o teu plano para o dia da falha está escrito.
+**Porquê:** Falhar um dia não estraga o método. Desistir por teres falhado, sim.
+
+**Feito quando:** o plano para o dia da falha está escrito.
 
 ===
 
 ## Dia 19: Ajusta os números
 
-**Tarefa:** Olha para os valores das tuas regras. Se quebras a regra quase todos os dias, o limite está apertado demais: sobe-o um pouco. Se nunca te custa nada, está largo demais: desce-o um pouco.
+**Tarefa:** Quebras a regra quase todos os dias? Sobe um pouco o limite. Nunca custa? Desce-o um pouco.
 
-**Porquê:** A regra certa aperta um pouco e cumpre-se. Nem sofrimento, nem enfeite.
+**Porquê:** A regra certa aperta um pouco e cumpre-se.
 
-**Feito quando:** os valores na Ficha 5 estão revistos, mesmo que fiquem iguais.
+**Feito quando:** a Ficha 5 está revista, mesmo que fique igual.
 
 ===
 
 ## Dia 20: Prepara o próximo dia do salário
 
-**Tarefa:** Preenche a Ficha 6 com os teus valores: quanto te pagas primeiro, as contas fixas, o orçamento de ajudas e o dinheiro dos pequenos gastos. Marca a hora do plano no calendário.
+**Tarefa:** Preenche a Ficha 6 com os teus valores (pagar-te primeiro, contas fixas, ajudas, pequenos gastos) e marca a hora do plano no calendário. Para O Adiador, é obrigatório.
 
-**Porquê:** No dia do salário, só tens de seguir a lista. As decisões já estão tomadas.
+**Porquê:** No dia do salário, só segues a lista.
 
-**Feito quando:** a Ficha 6 está preenchida e a hora está no calendário. Para O Adiador, este dia é obrigatório. Para as outras fugas, ajuda muito.
+**Feito quando:** a Ficha 6 está preenchida e a hora marcada.
 
 → Ficha 6: O plano de 15 minutos
 
@@ -272,11 +289,14 @@ Ideias: "Ajudo até ___ Kz por mês." "Gostei? Amanhã decido." "Hoje só tenho 
 
 ## Dia 21: Quanto ficou preso
 
-**Tarefa:** Compara com o mesmo dia do mês passado (o extrato mostra o saldo dessa data): quanto tens agora na conta de gastar, quanto tens no sítio de guardar e quanto gastaste na linha da tua fuga.
+:::ilustracao preso
+:::
 
-**Porquê:** É o primeiro resultado do método, medido em Kz. Pequeno ou grande, é dinheiro que antes fugia e agora ficou contigo.
+**Tarefa:** Compara com o mesmo dia do mês passado (vê no extrato): conta de gastar, sítio de guardar e gasto na linha da tua fuga.
 
-**Feito quando:** escreveste na Ficha 5 quanto ficou retido face ao mês anterior.
+**Porquê:** É o primeiro resultado do método, em Kz: dinheiro que antes fugia e ficou contigo.
+
+**Feito quando:** escreveste na Ficha 5 quanto ficou retido.
 
 ===
 
@@ -285,9 +305,9 @@ Ideias: "Ajudo até ___ Kz por mês." "Gostei? Amanhã decido." "Hoje só tenho 
 :::exemplo
 No mesmo dia do mês passado, a Joana tinha 21.000 Kz na conta.
 
-Hoje tem 26.000 Kz na conta de gastar e 9.000 Kz no sítio de guardar: 35.000 Kz no total. Ficaram retidos 14.000 Kz.
+Hoje tem 26.000 Kz na conta de gastar e 9.000 Kz guardados: 35.000 Kz. Ficaram retidos 14.000 Kz.
 
-Os pequenos gastos baixaram, mas ainda passa o limite dois dias por semana. No Dia 19, já tinha subido o limite um pouco, para o conseguir cumprir.
+Os pequenos gastos baixaram, mas ainda passa o limite dois dias por semana, mesmo depois de o subir no Dia 19.
 :::
 
-Se o teu número for zero, ou negativo, não desistas. Volta ao Dia 19, ajusta e segue para a Parte 3.
+Zero ou negativo? Não desistas: volta ao Dia 19, ajusta e segue para a Parte 3.

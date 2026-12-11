@@ -130,6 +130,13 @@ async function printPdf(browser, html, out, pdfOptions, label) {
   await page.evaluate(() => document.fonts.ready);
   const missing = await page.evaluate(() => !document.fonts.check('600 34px "Inter"'));
   if (missing) throw new Error("A fonte Inter não carregou.");
+  // Página com ilustração que não cabe: passa à versão apertada (ilustração e ritmo mais curtos).
+  await page.evaluate(() => {
+    for (const el of document.querySelectorAll(".page")) {
+      const body = el.querySelector(".page__body");
+      if (body && el.querySelector(".ilustracao") && body.scrollHeight > body.clientHeight) el.classList.add("page--apertada");
+    }
+  });
   await assertNoOverflow(page, label);
   await page.pdf({ path: out, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 }, ...pdfOptions });
   await page.close();

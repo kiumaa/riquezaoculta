@@ -1,7 +1,8 @@
 // Markdown do método -> HTML das páginas do livro e das fichas.
 // Convenções: content/metodo/*.md e o relatório da Task 4 (=== quebra de página,
-// # capa/parte, ## Dia N, ### página normal, :::exemplo / :::fuga <id> / :::nota, → Ficha N).
+// # capa/parte, ## Dia N, ### página normal, :::exemplo / :::fuga <id> / :::nota / :::ilustracao <id>, → Ficha N).
 import { Marked } from "marked";
+import { ilustracao } from "./ilustracoes.mjs";
 
 /** Espelho de lib/diagnostico/fugas.ts (o teste garante que bate). */
 export const FUGA_NAMES = {
@@ -112,6 +113,10 @@ function card(kind, arg, inner) {
   if (kind === "exemplo") {
     return `<div class="card card--exemplo"><div class="card__label">Exemplo</div><div class="card__body">${renderBlocks(inner)}</div></div>`;
   }
+  if (kind === "ilustracao") {
+    if (inner.trim()) throw new Error(`:::ilustracao ${arg} não leva conteúdo`);
+    return ilustracao(arg);
+  }
   if (kind === "nota") {
     return `<div class="card card--nota"><div class="card__body">${renderBlocks(inner)}</div></div>`;
   }
@@ -186,6 +191,15 @@ function renderDia(page) {
   const lines = page.split("\n");
   const heading = lines.shift().match(/^## Dia (\d+):\s*(.+)$/);
   if (!heading) throw new Error(`Página de dia sem título "## Dia N: …":\n${page}`);
+  // A ilustração (logo a seguir ao título) fica entre o título e os passos.
+  let figure = "";
+  while (lines.length && !lines[0].trim()) lines.shift();
+  const ilu = lines[0]?.match(/^:::ilustracao\s+(\S+)\s*$/);
+  if (ilu) {
+    if (lines[1]?.trim() !== ":::") throw new Error(`:::ilustracao ${ilu[1]} sem fecho logo a seguir`);
+    figure = ilustracao(ilu[1]);
+    lines.splice(0, 2);
+  }
   const steps = [];
   const rest = [];
   let current = null;
@@ -210,6 +224,7 @@ function renderDia(page) {
   return (
     `<div class="dia__badge">Dia ${heading[1]}</div>` +
     `<h2 class="page__title">${inline(heading[2])}</h2>` +
+    figure +
     `<div class="steps">${stepsHtml}</div>` +
     renderBlocks(rest.join("\n"))
   );
