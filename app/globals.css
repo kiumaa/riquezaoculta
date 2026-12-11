@@ -78,7 +78,8 @@ select {
   .animate-aurora-2,
   .animate-float-1,
   .animate-float-2,
-  .animate-float-3 {
+  .animate-float-3,
+  .animate-cta-pulse {
     animation: none !important;
   }
 }

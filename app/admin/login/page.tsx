@@ -61,7 +61,7 @@ export default function AdminLoginPage() {
 
                         {error && <p className="text-center text-xs text-red-400">{error}</p>}
 
-                        <PrimaryButton type="submit" loading={loading}>
+                        <PrimaryButton type="submit" loading={loading} pulse={false}>
                             Entrar
                         </PrimaryButton>
                     </form>

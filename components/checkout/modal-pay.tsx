@@ -1,5 +1,6 @@
 "use client";
 
+import { CTA_PULSE_LIGHT } from "@/lib/cta-pulse";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { trackEvent, getFbp, getFbc } from "@/lib/pixel";
@@ -259,7 +260,7 @@ export function ModalPay({ product, name, phone, orderBump, affiliateToken, resu
       <button
         ref={payButtonRef}
         type="button"
-        className={BUTTON_CLASS}
+        className={`${BUTTON_CLASS} ${CTA_PULSE_LIGHT}`}
         onClick={rescue ? handleRetryClick : handlePayClick}
         disabled={loading}
       >

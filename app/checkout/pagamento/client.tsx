@@ -1,5 +1,6 @@
 "use client";
 
+import { CTA_PULSE_LIGHT } from "@/lib/cta-pulse";
 import { type ButtonHTMLAttributes, type PropsWithChildren, type ReactNode, type SVGProps, useEffect, useState, Suspense } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -901,7 +902,7 @@ function CheckoutPagamentoInner({
               </p>
             </div>
             {error ? <p className="text-sm text-[#B91C1C]">{error}</p> : null}
-            <PayButton type="submit">
+            <PayButton type="submit" className={CTA_PULSE_LIGHT}>
               CONTINUAR →
             </PayButton>
             <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12px] text-[#64748B]">
@@ -1037,6 +1038,7 @@ function CheckoutPagamentoInner({
                   </span>
                 }
                 disabled={!expressPhone || expressPhone.length < 9}
+                className={loading ? "" : CTA_PULSE_LIGHT}
               >
                 PAGAR COM EXPRESS
               </PayButton>
@@ -1055,6 +1057,7 @@ function CheckoutPagamentoInner({
               <PayButton
                 onClick={() => createSession("reference")}
                 loading={loading}
+                className={loading ? "" : CTA_PULSE_LIGHT}
                 loadingText={loadingMessage || "A gerar referência..."}
               >
                 GERAR REFERÊNCIA
@@ -1163,7 +1166,7 @@ function CheckoutPagamentoInner({
                   <p className="text-center text-sm text-[#475569]">
                     Clica no botão abaixo para pagar por ATM, Internet Banking ou Multicaixa Express.
                   </p>
-                  <a href={paymentData.payment.paymentUrl} className={PAY_BUTTON_CLASS}>
+                  <a href={paymentData.payment.paymentUrl} className={`${PAY_BUTTON_CLASS} ${CTA_PULSE_LIGHT}`}>
                     PROSSEGUIR PARA PAGAMENTO →
                   </a>
                 </>

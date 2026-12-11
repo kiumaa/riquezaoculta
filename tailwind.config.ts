@@ -39,8 +39,23 @@ const config: Config = {
         "float-1": "float-1 5s ease-in-out infinite",
         "float-2": "float-2 7s ease-in-out infinite reverse",
         "float-3": "float-3 6s ease-in-out infinite",
+        // Pulso subtil dos botões de conversão: escala ligeira + anel que se expande e desaparece.
+        // A cor do anel vem de --cta-pulse e a sombra base do botão de --cta-shadow (o box-shadow animado substitui-a).
+        "cta-pulse": "cta-pulse 2s ease-in-out infinite",
       },
       keyframes: {
+        "cta-pulse": {
+          "0%": {
+            transform: "scale(1)",
+            boxShadow: "var(--cta-shadow, 0 0 #0000), 0 0 0 0 var(--cta-pulse, rgba(32, 230, 126, 0.55))",
+          },
+          "45%": { transform: "scale(1.03)" },
+          "70%": { boxShadow: "var(--cta-shadow, 0 0 #0000), 0 0 0 12px rgba(32, 230, 126, 0)" },
+          "90%, 100%": {
+            transform: "scale(1)",
+            boxShadow: "var(--cta-shadow, 0 0 #0000), 0 0 0 0 rgba(32, 230, 126, 0)",
+          },
+        },
         "aurora-1": {
           "0%, 100%": { transform: "translate(0px, 0px) scale(1)" },
           "33%": { transform: "translate(30px, -40px) scale(1.08)" },
