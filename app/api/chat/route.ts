@@ -20,13 +20,19 @@ function kz(n: number): string {
   return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
-/** Substitui os valores legados hardcoded nas respostas de fallback pelos preços atuais das settings. */
+/**
+ * Substitui os tokens de preço das respostas de fallback pelos preços atuais das settings.
+ * Tokens explícitos ({promo}, {ancora}, {bump}, {porDia}), cada um substituído uma única vez
+ * numa só passagem: um valor já substituído nunca volta a ser reescrito por outro token.
+ */
 function syncPriceTokens(text: string, p: ChatPrices): string {
-  return text
-    .replaceAll("{porDia}", kz(Math.ceil(p.pricePromo / 30)))
-    .replaceAll("2.499 Kz", `${kz(p.pricePromo)} Kz`)
-    .replaceAll("4.500 Kz", `${kz(p.priceOriginal)} Kz`)
-    .replaceAll("999 Kz", `${kz(p.priceOrderBump)} Kz`);
+  const values: Record<string, string> = {
+    promo: kz(p.pricePromo),
+    ancora: kz(p.priceOriginal),
+    bump: kz(p.priceOrderBump),
+    porDia: kz(Math.ceil(p.pricePromo / 30))
+  };
+  return text.replace(/\{(promo|ancora|bump|porDia)\}/g, (_, key: string) => values[key]);
 }
 
 const PROMISE = "Riqueza Oculta: o método definitivo para parar de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje.";
@@ -85,18 +91,18 @@ CONTEXTO: O utilizador está a navegar no funil (vídeo → diagnóstico → res
 // ─── Fallback inteligente para quando a API não está disponível ──────────────
 const FALLBACK_RESPONSES: Record<string, string> = {
   // Complemento (order bump)
-  "1m": "O 1M em Uma Semana é o complemento opcional do checkout, por + 999 Kz: um guia para lançares uma renda extra em 7 dias. O método principal já é teu por 2.499 Kz. Queres juntar os dois?",
-  "complemento": "O complemento é o 1M em Uma Semana, por + 999 Kz, e só aparece no checkout. É opcional: podes levar só o Riqueza Oculta: o método por 2.499 Kz. Queres ver o checkout?",
+  "1m": "O 1M em Uma Semana é o complemento opcional do checkout, por + {bump} Kz: um guia para lançares uma renda extra em 7 dias. O método principal já é teu por {promo} Kz. Queres juntar os dois?",
+  "complemento": "O complemento é o 1M em Uma Semana, por + {bump} Kz, e só aparece no checkout. É opcional: podes levar só o Riqueza Oculta: o método por {promo} Kz. Queres ver o checkout?",
 
   // Preço / valor / objeções de preço
-  "caro": "2.499 Kz é menos de {porDia} Kz por dia durante um mês. Mais caro é continuares a perder o dinheiro que já ganhas. E se não gostares, devolvemos o teu dinheiro em 7 dias. Sem risco!",
-  "preço": "2.499 Kz é o preço promocional (era 4.500 Kz) do Riqueza Oculta: o método, com acesso imediato e garantia de 7 dias. Queres avançar para o pagamento?",
-  "2499": "Exacto, 2.499 Kz! Preço promocional por tempo limitado, com acesso imediato e garantia de 7 dias. Queres que te explique como funciona o pagamento?",
+  "caro": "{promo} Kz é menos de {porDia} Kz por dia durante um mês. Mais caro é continuares a perder o dinheiro que já ganhas. E se não gostares, devolvemos o teu dinheiro em 7 dias. Sem risco!",
+  "preço": "{promo} Kz é o preço promocional (era {ancora} Kz) do Riqueza Oculta: o método, com acesso imediato e garantia de 7 dias. Queres avançar para o pagamento?",
+  "2499": "Exacto, {promo} Kz! Preço promocional por tempo limitado, com acesso imediato e garantia de 7 dias. Queres que te explique como funciona o pagamento?",
   "valor": "O Riqueza Oculta: o método definitivo para parar de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje. Acesso imediato depois do pagamento. Queres garantir o teu?",
   "muito caro": "Entendo perfeitamente. Mas pensa: quanto dinheiro já se foi este ano sem saberes para onde? E tens 7 dias de garantia: se não gostares, devolvemos o teu dinheiro. Avançamos?",
-  "desconto": "O preço actual já tem desconto (de 4.500 Kz para 2.499 Kz). Não posso fazer mais desconto, mas tens garantia de 7 dias: se não gostares, devolvemos o teu dinheiro. Queres aproveitar?",
+  "desconto": "O preço actual já tem desconto (de {ancora} Kz para {promo} Kz). Não posso fazer mais desconto, mas tens garantia de 7 dias: se não gostares, devolvemos o teu dinheiro. Queres aproveitar?",
   "barato": "É um preço acessível para um método que te ajuda a parar de perder o dinheiro que já ganhas. E tens garantia de 7 dias. Queres garantir o teu acesso?",
-  "investimento": "Exacto, é um investimento em ti. 2.499 Kz pelo método completo, e com garantia de 7 dias não tens nada a perder. Queres avançar?",
+  "investimento": "Exacto, é um investimento em ti. {promo} Kz pelo método completo, e com garantia de 7 dias não tens nada a perder. Queres avançar?",
 
   // Segurança / confiança / medo de fraude
   "seguro": "Totalmente seguro! Pagas via Multicaixa Express (no telemóvel) ou Referência no ATM/Internet Banking, métodos oficiais, e tens garantia de 7 dias. Queres avançar?",
@@ -113,7 +119,7 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   "multicaixa": "Podes usar Multicaixa Express (recebes notificação no telemóvel para aprovar) ou Referência Multicaixa (pagas no ATM ou Internet Banking). Ambos são seguros. Qual preferes?",
   "express": "O Express é super prático! Insere o teu número de telemóvel, recebes uma notificação no app Multicaixa Express, aprovas o pagamento, e pronto! Mais rápido que ir ao ATM.",
   "referência": "A referência aparece depois de clicares em GERAR REFERÊNCIA. Vais ver a Entidade (número) e a Referência (número). Anota os dois e usa no ATM ou Internet Banking. Queres avançar?",
-  "internet banking": "No Internet Banking do teu banco, procura 'Pagar por Referência' ou 'Pagamentos'. Introduz a Entidade e a Referência que aparecem no ecrã, confirma o valor (2.499 Kz), e pronto!",
+  "internet banking": "No Internet Banking do teu banco, procura 'Pagar por Referência' ou 'Pagamentos'. Introduz a Entidade e a Referência que aparecem no ecrã, confirma o valor ({promo} Kz), e pronto!",
   "banco": "Funciona com qualquer banco em Angola que tenha ATM Multicaixa ou Internet Banking — BFA, BIC, Atlântico, BPC, etc. Todos aceitam pagamento por referência!",
   "bfa": "Sim, funciona perfeitamente no BFA! Podes usar o Internet Banking ou ir a um ATM BFA. É o mesmo processo: Pagamentos de Serviços → Referências → Entidade → Referência.",
   "bic": "Sim, funciona no BIC! Podes usar o Internet Banking BIC ou qualquer ATM Multicaixa. O processo é o mesmo para todos os bancos em Angola.",
@@ -122,8 +128,8 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   "como funciona": "É simples: 1) Escolhes o método (Express ou Referência) 2) Pagas 3) Assim que o pagamento for confirmado, tens acesso ao Riqueza Oculta: o método. Queres começar?",
 
   // O que recebe / conteúdo / entrega
-  "recebo": "Recebes o Riqueza Oculta: o método, com acesso imediato depois do pagamento. No checkout podes ainda juntar o 1M em Uma Semana, por + 999 Kz (opcional). E tens garantia de 7 dias. Avançamos?",
-  "ebook": "O Riqueza Oculta: o método é o que compras por 2.499 Kz, com acesso imediato depois do pagamento. Se queres ver os detalhes do que está incluído, vê o checkout. Queres avançar?",
+  "recebo": "Recebes o Riqueza Oculta: o método, com acesso imediato depois do pagamento. No checkout podes ainda juntar o 1M em Uma Semana, por + {bump} Kz (opcional). E tens garantia de 7 dias. Avançamos?",
+  "ebook": "O Riqueza Oculta: o método é o que compras por {promo} Kz, com acesso imediato depois do pagamento. Se queres ver os detalhes do que está incluído, vê o checkout. Queres avançar?",
   "pdf": "Depois do pagamento tens o botão de download no ecrã, para guardares no telemóvel ou no computador e consultares quando quiseres. Queres garantir o teu?",
   "acesso": "O acesso é imediato! Assim que o pagamento for confirmado, aparece o botão de download no ecrã. Queres avançar para o pagamento?",
   "download": "O download fica disponível logo que o pagamento é confirmado. Clicas no botão, guardas no teu dispositivo e já podes começar. Queres avançar?",
@@ -140,18 +146,18 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   "garantia": "Garantia de 7 dias: se não gostares, devolvemos o teu dinheiro. O risco é zero para ti! Queres avançar?",
   "devolu": "Sim, durante 7 dias após a compra. Se não gostares, devolvemos o teu dinheiro. Simples assim. Queres avançar?",
   "dinheiro de volta": "Garantia de 7 dias: se não gostares, devolvemos o teu dinheiro. Não tens nada a perder. Queres garantir o teu acesso?",
-  "risco": "Zero risco! Pagas 2.499 Kz e, se não gostares, devolvemos o teu dinheiro dentro dos 7 dias. Avançamos?",
+  "risco": "Zero risco! Pagas {promo} Kz e, se não gostares, devolvemos o teu dinheiro dentro dos 7 dias. Avançamos?",
   "testar": "É isso mesmo: tens 7 dias para ver o método. Garantia de 7 dias: se não gostares, devolvemos o teu dinheiro. Justo, não achas?",
   "satisfação": "A garantia de 7 dias existe para isso: se não gostares, devolvemos o teu dinheiro. Queres avançar?",
 
   // Urgência / escassez / tomada de decisão
-  "quando": "O preço promocional de 2.499 Kz é por tempo limitado e não posso garantir que amanhã ainda esteja este valor. Se estás interessado, aproveita agora. Avançamos?",
-  "depois": "Podes voltar mais tarde, mas não garanto que o preço ainda seja 2.499 Kz. O valor normal é 4.500 Kz. Se queres aproveitar, agora é a hora. Avançamos?",
+  "quando": "O preço promocional de {promo} Kz é por tempo limitado e não posso garantir que amanhã ainda esteja este valor. Se estás interessado, aproveita agora. Avançamos?",
+  "depois": "Podes voltar mais tarde, mas não garanto que o preço ainda seja {promo} Kz. O valor normal é {ancora} Kz. Se queres aproveitar, agora é a hora. Avançamos?",
   "pensar": "Percebo que queiras pensar. Mas o que vai mudar daqui a umas horas? O preço promocional pode não estar disponível, e tens 7 dias de garantia para decidir em paz. Avançamos?",
   "decidir": "Decidir é difícil, por isso há 7 dias de garantia: compras ao preço promocional, vês o método com calma e, se não gostares, devolvemos o teu dinheiro. Avançamos?",
-  "urgente": "Não é urgente em si, mas o preço promocional de 2.499 Kz não dura para sempre; o normal é 4.500 Kz. Se queres aproveitar, não deixes para depois. Avançamos?",
+  "urgente": "Não é urgente em si, mas o preço promocional de {promo} Kz não dura para sempre; o normal é {ancora} Kz. Se queres aproveitar, não deixes para depois. Avançamos?",
   "hoje": "Hoje é um bom dia porque o preço ainda está promocional. Mas o melhor momento é quando estás pronto, e com 7 dias de garantia o risco é zero. Estás pronto?",
-  "limitado": "O preço promocional é por tempo limitado, e o valor normal é 4.500 Kz. Aproveita enquanto podes. Queres avançar para o pagamento?",
+  "limitado": "O preço promocional é por tempo limitado, e o valor normal é {ancora} Kz. Aproveita enquanto podes. Queres avançar para o pagamento?",
 
   // Dúvidas sobre o produto / conteúdo específico
   "conteúdo": "O Riqueza Oculta: o método foi feito para te ajudar a parar de perder o dinheiro que já ganhas e a pô-lo a render, em 30 dias, com o salário que tens hoje. Queres garantir o teu acesso?",
@@ -163,7 +169,7 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   "crianças": "O método foi pensado para adultos que têm um salário ou rendimento. Se é o teu caso, avança, e tens 7 dias de garantia. Queres ver o checkout?",
   "empresário": "O método parte do dinheiro que já ganhas e de como o pôr a render, em 30 dias. Se é isso que procuras, avança, e tens 7 dias de garantia. Queres ver o checkout?",
   "funcionário": "É perfeito para quem tem salário! O método parte do salário que tens hoje, para parares de perder o dinheiro que já ganhas. Queres avançar?",
-  "estudante": "Se já tens algum dinheiro a entrar, o método ajuda-te a não o perder. E 2.499 Kz com 7 dias de garantia é um risco pequeno. Queres avançar?",
+  "estudante": "Se já tens algum dinheiro a entrar, o método ajuda-te a não o perder. E {promo} Kz com 7 dias de garantia é um risco pequeno. Queres avançar?",
 
   // Outras dúvidas comuns
   "outras pessoas": "Não te vou inventar números: o que posso garantir é o método, o acesso imediato e os 7 dias de garantia. Queres avançar?",
@@ -187,7 +193,7 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   "valeu": "Valeu! Fico contente em ajudar. Qualquer coisa é só chamar. Boa sorte! 💪",
   "adeus": "Adeus! Fico por aqui se precisares de mais alguma coisa. Lembra-te: tens 7 dias de garantia. Até já!",
   "tchau": "Tchau! Estou aqui se precisares. Não deixes escapar o preço promocional! 👋",
-  "ajuda": "Posso ajudar-te com: preço (2.499 Kz promoção), métodos de pagamento (Express ou ATM), o que recebes, o complemento opcional 1M em Uma Semana (+ 999 Kz) ou a garantia de 7 dias. O que te interessa mais?",
+  "ajuda": "Posso ajudar-te com: preço ({promo} Kz promoção), métodos de pagamento (Express ou ATM), o que recebes, o complemento opcional 1M em Uma Semana (+ {bump} Kz) ou a garantia de 7 dias. O que te interessa mais?",
   "?": "Tens dúvidas? Posso ajudar-te com o preço, formas de pagamento, o que recebes, o complemento 1M em Uma Semana ou a garantia. Sobre o que queres saber?",
   "não sei": "Sem problema! Pergunta-me o que quiseres — preço, como pagar, o que vais receber ou a garantia. Estou aqui para esclarecer tudo!",
   "interessado": "Excelente! Posso ajudar-te a esclarecer alguma dúvida antes de comprares, ou preferes ir directo ao checkout?",
@@ -195,7 +201,7 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   "compro": "Boa decisão! Clica no botão de pagamento, escolhe Express ou Referência, e assim que for confirmado tens acesso. Precisas de ajuda com algo?",
 };
 
-const DEFAULT_FALLBACK = "Boa pergunta! Posso ajudar-te com o preço (2.499 Kz promoção), métodos de pagamento (Multicaixa Express ou Referência no ATM/Internet Banking), o que recebes, o complemento opcional 1M em Uma Semana (+ 999 Kz) ou a garantia de 7 dias. Qual destes te interessa mais?";
+const DEFAULT_FALLBACK = "Boa pergunta! Posso ajudar-te com o preço ({promo} Kz promoção), métodos de pagamento (Multicaixa Express ou Referência no ATM/Internet Banking), o que recebes, o complemento opcional 1M em Uma Semana (+ {bump} Kz) ou a garantia de 7 dias. Qual destes te interessa mais?";
 
 function findFallbackResponse(userMessage: string, userName?: string): string {
   const msg = userMessage.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
