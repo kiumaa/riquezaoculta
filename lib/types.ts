@@ -122,7 +122,7 @@ export type FunnelEventName =
   | "offer_click"
   | "access_code_request"
   | "access_code_sent"
-  | "access_code_fail"
+  | "access_code_attempt"
   | "access_code_used";
 
 export type FunnelEventRecord = {

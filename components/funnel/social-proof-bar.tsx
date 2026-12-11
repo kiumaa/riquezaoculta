@@ -65,10 +65,10 @@ export function SocialProofBar({ variant = "dark" }: { variant?: "dark" | "light
     );
   }
 
-  // Escuro: uma linha alinhada à esquerda, na margem do cartão onde vive.
+  // Escuro: uma linha centrada por baixo do botão da oferta.
   return (
     <p
-      className={`flex items-center gap-2 text-xs leading-tight transition-all duration-300 ${
+      className={`flex items-center justify-center gap-2 text-xs leading-tight transition-all duration-300 ${
         visible ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
       }`}
     >

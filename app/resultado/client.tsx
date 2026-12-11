@@ -337,15 +337,15 @@ export default function ResultadoClient({
               />
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 text-center">
               <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.2em] text-brandBright">O próximo passo</p>
               <h2 id="oferta-titulo" className="text-2xl font-semibold leading-tight tracking-[-0.015em] text-ink">
                 {productName}
               </h2>
-              <p className="text-base leading-relaxed text-ink/90">{content.offer_headline}</p>
+              <p className="text-pretty text-base font-light leading-relaxed text-ink/80">{content.offer_headline}</p>
             </div>
 
-            <div className="flex items-baseline gap-3 font-semibold">
+            <div className="flex items-baseline justify-center gap-3 font-semibold">
               <span className="text-[40px] leading-none tracking-tight text-brand">
                 <span className="sr-only">Preço de hoje </span>
                 {formatPriceKz(prices.pricePromo)}
@@ -357,8 +357,8 @@ export default function ResultadoClient({
             </div>
 
             <div className="space-y-3">
-              <h3 className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-soft">O que recebes</h3>
-              <ul className="space-y-3">
+              <h3 className="whitespace-nowrap text-center text-xs font-semibold uppercase tracking-[0.16em] text-soft">O que recebes</h3>
+              <ul className="mx-auto w-fit max-w-full space-y-3">
                 {bullets.map((b, i) => (
                   <li key={i} className="flex items-start gap-3 text-sm leading-5 text-ink/90">
                     <CheckIcon className="h-5 w-4 shrink-0 text-brand" />

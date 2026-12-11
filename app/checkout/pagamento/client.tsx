@@ -12,6 +12,8 @@ import mcxLogo from "@/assets/mcx.png";
 import ebookCover from "@/public/images/capa-1m-plana.webp";
 // Capa plana do Método (gerada por scripts/capa/render.mjs).
 import riquezaCover from "@/public/images/capa-metodo-plana.webp";
+// No bump fica a capa original do 1M (quadrada), que se lê melhor em 64 px.
+import bumpCover1m from "@/public/capa_1m_v1.jpg";
 
 const COVERS = { guia1m: ebookCover, riqueza: riquezaCover } as const;
 const QUIZ_CONTENT_NAME = "1M Em Uma Semana Relatório Quiz";
@@ -135,13 +137,6 @@ function TrustSeals() {
         <li className={row}>
           <LockIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-[#0B7A47]" />
           Pagamento seguro
-        </li>
-        <li className={row}>
-          <span className="flex shrink-0 items-center gap-1">
-            <Image src={mcxLogo} alt="" className="h-4 w-4 rounded-[3px] object-contain" />
-            <Image src={mcLogo} alt="" className="h-4 w-4 rounded-[3px] object-contain" />
-          </span>
-          Multicaixa Express ou Referência
         </li>
         <li className={row}>
           <MessageIcon className="h-4 w-4 shrink-0 text-[#0B7A47]" />
@@ -854,8 +849,13 @@ function CheckoutPagamentoInner({
             </div>
 
             {/* Capa do produto do bump */}
-            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-black/30">
-              <Image src={COVERS[copy.bumpCover]} alt={names.bump} className="h-full w-full object-contain" />
+            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg">
+              <Image
+                src={copy.bumpCover === "guia1m" ? bumpCover1m : COVERS[copy.bumpCover]}
+                alt={names.bump}
+                sizes="64px"
+                className="h-full w-full object-cover"
+              />
             </div>
           </label>
           {orderBumpChecked && (

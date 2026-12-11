@@ -22,7 +22,13 @@ vi.mock("@/lib/storage", () => ({
 vi.mock("@/lib/communication-service", () => ({ sendAccessCode }));
 vi.mock("@/lib/recovery/jwt-secret", () => ({ getTokenSecret: () => new TextEncoder().encode("segredo-de-teste") }));
 
-const { requestAccessCode, verifyAccessCode, generateCode } = await import("@/lib/access-recovery");
+const { registerCodeRequest, deliverAccessCode, verifyAccessCode, generateCode } = await import("@/lib/access-recovery");
+
+/** O que a rota faz: regista o pedido e, se aceite, envia (depois de responder). */
+async function requestAccessCode(phone: string, now: number, makeCode?: () => string) {
+  const r = await registerCodeRequest(phone, now);
+  return r === "accepted" ? deliverAccessCode(phone, now, makeCode) : r;
+}
 
 const PHONE = "923 000 000";
 const checkout = { reference: "ROV2-ABC", name: "Ana", phone: "244923000000" };
@@ -72,6 +78,28 @@ describe("código de acesso", () => {
     await requestAccessCode(PHONE, clock, () => "123456");
     clock += 10 * 60_000 + 1;
     expect(await verifyAccessCode(PHONE, "123456", clock)).toEqual({ status: "expired" });
+  });
+
+  it("tentativas em simultâneo não passam das 5", async () => {
+    await requestAccessCode(PHONE, clock, () => "123456");
+    const results = await Promise.all(Array.from({ length: 10 }, () => verifyAccessCode(PHONE, "000000", clock)));
+    // Cada tentativa regista-se antes de contar: nunca mais de 5 chegam a comparar o código.
+    expect(results.filter(r => r.status === "wrong").length).toBeLessThanOrEqual(5);
+    expect(results.every(r => r.status === "wrong" || r.status === "locked")).toBe(true);
+    expect(await verifyAccessCode(PHONE, "123456", clock)).toEqual({ status: "locked" });
+  });
+
+  it("o registo do pedido não depende de haver compra", async () => {
+    findLatestPaidCheckoutByPhone.mockResolvedValue(null);
+    expect(await registerCodeRequest("923000001", clock)).toBe("accepted");
+    expect(findLatestPaidCheckoutByPhone).not.toHaveBeenCalled();
+  });
+
+  it("o teto do site conta só códigos enviados", async () => {
+    findLatestPaidCheckoutByPhone.mockResolvedValue(null);
+    for (let i = 0; i < 300; i++) await requestAccessCode(`92${String(1000000 + i).slice(-7)}`, clock);
+    findLatestPaidCheckoutByPhone.mockResolvedValue(checkout);
+    expect(await requestAccessCode(PHONE, clock, () => "123456")).toBe("sent");
   });
 
   it("no máximo 5 pedidos por número por hora, haja ou não compra", async () => {

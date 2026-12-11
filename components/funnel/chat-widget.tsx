@@ -161,10 +161,6 @@ export function ChatWidget({
           className="fixed z-50 flex items-center gap-2 group"
           style={{ bottom: "max(20px, env(safe-area-inset-bottom, 20px))", right: "16px" }}
         >
-          {/* Label */}
-          <span className="max-sm:hidden whitespace-nowrap rounded-full bg-[#0c130e]/90 border border-white/[0.10] px-2.5 py-1 text-[11px] font-medium text-soft shadow-md backdrop-blur-sm">
-            Precisas de ajuda?
-          </span>
           {/* Avatar + dot */}
           <div className="relative shrink-0">
             <div className="relative h-10 w-10 overflow-hidden rounded-full border-2 border-brand shadow-[0_3px_14px_rgba(32,230,126,0.30)] transition-transform duration-200 group-hover:scale-110">
