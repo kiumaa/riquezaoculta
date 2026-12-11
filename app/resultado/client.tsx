@@ -205,10 +205,10 @@ export default function ResultadoClient({
                 />
               </div>
 
-              <h1 className="text-balance text-2xl font-semibold leading-tight text-ink sm:text-3xl">
+              <h1 className="text-balance text-2xl font-medium leading-tight tracking-[-0.015em] text-ink sm:text-3xl">
                 {firstName ? `${firstName}, o teu resultado revela…` : "O teu resultado revela…"}
                 <span className="mt-3 block text-[11px] font-medium uppercase tracking-[0.18em] text-soft">{content.eyebrow}</span>
-                <span className="mt-1 block bg-gradient-to-r from-brand via-accent to-brandBright bg-clip-text text-4xl font-bold text-transparent sm:text-5xl">
+                <span className="mt-1 block bg-gradient-to-r from-brand via-accent to-brandBright bg-clip-text text-4xl font-semibold tracking-[-0.025em] text-transparent sm:text-5xl">
                   {principal.nome}
                 </span>
               </h1>
@@ -230,7 +230,7 @@ export default function ResultadoClient({
                       <span className={`flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.05] ${color.text}`}>
                         <FugaIcon icon={fuga.icone} className="h-[18px] w-[18px]" />
                       </span>
-                      <span className={`text-xl font-bold tabular-nums leading-none ${color.text}`}>{pct}%</span>
+                      <span className={`text-xl font-semibold tabular-nums leading-none ${color.text}`}>{pct}%</span>
                     </div>
                     <p className="text-[13px] font-semibold leading-tight text-ink">{fuga.nome}</p>
                     <p className="mb-2.5 mt-0.5 h-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
@@ -362,7 +362,7 @@ export default function ResultadoClient({
             </div>
 
             <div className="space-y-2 text-center">
-              <h2 id="oferta-titulo" className="text-2xl font-bold text-ink">
+              <h2 id="oferta-titulo" className="text-2xl font-semibold tracking-[-0.015em] text-ink">
                 {productName}
               </h2>
               <p className="text-balance text-base font-medium leading-snug text-ink/90">{content.offer_headline}</p>

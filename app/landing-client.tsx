@@ -48,7 +48,7 @@ export default function LandingClient({ content }: { content: GanchoContent }) {
 
         {/* Título: o ponto focal. Destaque = texto entre *asteriscos* no admin, ou a última frase (lib/headline.ts).
             Cada palavra sobe e aparece em cascata; em movimento reduzido aparece tudo de uma vez. */}
-        <h1 className="relative text-balance text-[clamp(2.75rem,12.6vw,3.5rem)] font-extrabold leading-[0.95] tracking-[-0.045em] sm:text-7xl">
+        <h1 className="relative text-balance text-[clamp(2.125rem,9.2vw,2.5rem)] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-5xl md:text-[3.5rem]">
           {words.map((w, i) => (
             <span key={i}>
               <span
@@ -66,7 +66,7 @@ export default function LandingClient({ content }: { content: GanchoContent }) {
 
         {/* Subtítulo */}
         <p
-          className="animate-fade-in relative mx-auto max-w-xl text-pretty text-base leading-relaxed text-soft sm:text-lg"
+          className="animate-fade-in relative mx-auto max-w-md text-pretty text-[15px] font-normal leading-relaxed text-soft/90 sm:text-lg"
           style={{ animationDelay: `${subDelay}ms` }}
         >
           {content.subtitle}
