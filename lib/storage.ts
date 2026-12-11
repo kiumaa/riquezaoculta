@@ -1,11 +1,12 @@
 import fs from "fs/promises";
 import path from "path";
-import { affiliates, checkouts, communicationLogs, funnelContent, leads, memberContent, payoutRequests, quizSubmissions, settings } from "@/db/schema";
+import { affiliates, checkouts, communicationLogs, funnelContent, funnelEvents, leads, memberContent, messagingOptouts, payoutRequests, quizSubmissions, settings } from "@/db/schema";
 import type { AffiliateInsert, FunnelContentInsert, MemberContentInsert, PayoutRequestInsert, QuizSubmissionInsert } from "@/db/schema";
 import { db } from "@/lib/db";
 import { logError } from "@/lib/logger";
-import type { AffiliateRecord, AffiliateStatus, CheckoutRecord, CheckoutStatus, CommunicationLog, FunnelContentRecord, LeadPayload, LeadStatus, MemberContentRecord, PayoutRequestRecord, PayoutStatus, QuizSubmissionRecord } from "@/lib/types";
-import { and, asc, desc, eq, gt, ne, sql } from "drizzle-orm";
+import { normalizePhone } from "@/lib/phone";
+import type { AffiliateRecord, AffiliateStatus, CheckoutRecord, CheckoutStatus, CommunicationLog, FunnelContentRecord, FunnelEventName, FunnelEventRecord, LeadPayload, LeadStatus, MemberContentRecord, OptOutRecord, PayoutRequestRecord, PayoutStatus, QuizSubmissionRecord } from "@/lib/types";
+import { and, asc, desc, eq, gt, gte, inArray, ne, sql } from "drizzle-orm";
 
 const fallbackPath = path.join(process.cwd(), "data", "runtime.json");
 
@@ -27,6 +28,8 @@ type RuntimeData = {
   checkouts: CheckoutRecord[];
   settings?: Settings;
   communicationLogs?: CommunicationLog[];
+  optOuts?: OptOutRecord[];
+  funnelEvents?: FunnelEventRecord[];
 };
 
 async function ensureFallbackFile() {
@@ -421,6 +424,183 @@ export async function insertCommunicationLog(record: {
     await writeFallback(data);
   } catch (err) {
     logError("CommLog", "Falha ao gravar log de comunicação", err);
+  }
+}
+
+export async function insertFunnelEvent(e: {
+  event: FunnelEventName;
+  reference?: string | null;
+  phone?: string | null;
+  meta?: unknown;
+}): Promise<void> {
+  try {
+    const phone = e.phone ? normalizePhone(e.phone) : null;
+    if (db) {
+      await db.insert(funnelEvents).values({
+        reference: e.reference ?? null,
+        phone,
+        event: e.event,
+        meta: e.meta ?? null
+      });
+      return;
+    }
+
+    const data = await readFallback();
+    const events = data.funnelEvents ?? [];
+    events.push({
+      id: events.length ? Math.max(...events.map(x => x.id)) + 1 : 1,
+      reference: e.reference ?? null,
+      phone,
+      event: e.event,
+      meta: e.meta ?? null,
+      createdAt: new Date().toISOString()
+    });
+    data.funnelEvents = events;
+    await writeFallback(data);
+  } catch (err) {
+    logError("FunnelEvent", "Falha ao gravar evento de funil", err);
+  }
+}
+
+export async function hasFunnelEvent(q: { event: FunnelEventName; reference?: string; sinceMs?: number }): Promise<boolean> {
+  try {
+    const since = q.sinceMs !== undefined ? new Date(Date.now() - q.sinceMs) : null;
+    if (db) {
+      const conds = [eq(funnelEvents.event, q.event)];
+      if (q.reference) conds.push(eq(funnelEvents.reference, q.reference));
+      if (since) conds.push(gte(funnelEvents.createdAt, since));
+      const rows = await db.select({ id: funnelEvents.id }).from(funnelEvents).where(and(...conds)).limit(1);
+      return rows.length > 0;
+    }
+
+    const data = await readFallback();
+    return (data.funnelEvents ?? []).some(x =>
+      x.event === q.event &&
+      (!q.reference || x.reference === q.reference) &&
+      (!since || new Date(x.createdAt).getTime() >= since.getTime())
+    );
+  } catch (err) {
+    logError("FunnelEvent", "Falha ao consultar evento de funil", err);
+    return false;
+  }
+}
+
+export async function isPhoneOptedOut(phone: string): Promise<boolean> {
+  try {
+    const p = normalizePhone(phone);
+    if (db) {
+      const rows = await db.select({ phone: messagingOptouts.phone }).from(messagingOptouts).where(eq(messagingOptouts.phone, p)).limit(1);
+      return rows.length > 0;
+    }
+    const data = await readFallback();
+    return (data.optOuts ?? []).some(o => o.phone === p);
+  } catch (err) {
+    logError("OptOut", "Falha ao consultar opt-out", err);
+    return false;
+  }
+}
+
+export async function addOptOut(phone: string, reason?: string): Promise<void> {
+  try {
+    const p = normalizePhone(phone);
+    if (db) {
+      await db.insert(messagingOptouts).values({ phone: p, reason: reason ?? null }).onConflictDoNothing();
+      return;
+    }
+    const data = await readFallback();
+    const list = data.optOuts ?? [];
+    if (!list.some(o => o.phone === p)) {
+      list.push({ phone: p, reason: reason ?? null, createdAt: new Date().toISOString() });
+    }
+    data.optOuts = list;
+    await writeFallback(data);
+  } catch (err) {
+    logError("OptOut", "Falha ao gravar opt-out", err);
+  }
+}
+
+export async function removeOptOut(phone: string): Promise<void> {
+  try {
+    const p = normalizePhone(phone);
+    if (db) {
+      await db.delete(messagingOptouts).where(eq(messagingOptouts.phone, p));
+      return;
+    }
+    const data = await readFallback();
+    data.optOuts = (data.optOuts ?? []).filter(o => o.phone !== p);
+    await writeFallback(data);
+  } catch (err) {
+    logError("OptOut", "Falha ao remover opt-out", err);
+  }
+}
+
+export async function listOptOuts(): Promise<OptOutRecord[]> {
+  try {
+    if (db) {
+      const rows = await db.select().from(messagingOptouts).orderBy(desc(messagingOptouts.createdAt));
+      return rows.map(r => ({ phone: r.phone, reason: r.reason ?? null, createdAt: r.createdAt.toISOString() }));
+    }
+    const data = await readFallback();
+    return [...(data.optOuts ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  } catch (err) {
+    logError("OptOut", "Falha ao listar opt-outs", err);
+    return [];
+  }
+}
+
+const RECOVERY_TYPES: CommunicationLog["type"][] = ["recovery_10m", "recovery_2h"];
+const RECOVERY_STATUSES: CommunicationLog["status"][] = ["queued", "sent"];
+
+export async function countRecoveryMessagesSince(phone: string, since: Date): Promise<number> {
+  try {
+    const p = normalizePhone(phone);
+    if (db) {
+      const rows = await db
+        .select({ n: sql<number>`count(*)::int` })
+        .from(communicationLogs)
+        .where(and(
+          eq(communicationLogs.phone, p),
+          inArray(communicationLogs.type, RECOVERY_TYPES),
+          inArray(communicationLogs.status, RECOVERY_STATUSES),
+          gte(communicationLogs.createdAt, since)
+        ));
+      return Number(rows[0]?.n ?? 0);
+    }
+    const data = await readFallback();
+    return (data.communicationLogs ?? []).filter(l =>
+      normalizePhone(l.phone) === p &&
+      RECOVERY_TYPES.includes(l.type) &&
+      RECOVERY_STATUSES.includes(l.status) &&
+      new Date(l.createdAt).getTime() >= since.getTime()
+    ).length;
+  } catch (err) {
+    logError("CommLog", "Falha ao contar mensagens de recuperação", err);
+    return 0;
+  }
+}
+
+export async function hasPaidCheckoutSince(phone: string, since: Date): Promise<boolean> {
+  try {
+    const p = normalizePhone(phone);
+    if (db) {
+      // Checkouts antigos podem ter o número sem prefixo 244.
+      const variants = p.startsWith("244") ? [p, p.slice(3)] : [p];
+      const rows = await db
+        .select({ id: checkouts.id })
+        .from(checkouts)
+        .where(and(inArray(checkouts.phone, variants), eq(checkouts.status, "paid"), gte(checkouts.updatedAt, since)))
+        .limit(1);
+      return rows.length > 0;
+    }
+    const data = await readFallback();
+    return data.checkouts.some(c =>
+      c.status === "paid" &&
+      normalizePhone(c.phone) === p &&
+      new Date(c.updatedAt).getTime() >= since.getTime()
+    );
+  } catch (err) {
+    logError("Checkout", "Falha ao consultar pagamento recente", err);
+    return false;
   }
 }
 

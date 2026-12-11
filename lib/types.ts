@@ -102,7 +102,7 @@ export type CheckoutRecord = {
 };
 
 export type CommunicationChannel = "whatsapp" | "sms";
-export type CommunicationType = "confirmation" | "reminder_1h" | "reminder_6h" | "abandoned" | "recovery";
+export type CommunicationType = "confirmation" | "reminder_1h" | "reminder_6h" | "abandoned" | "recovery" | "recovery_10m" | "recovery_2h";
 export type CommunicationTrigger = "auto" | "manual";
 
 export type CommunicationLog = {
@@ -112,12 +112,37 @@ export type CommunicationLog = {
   phone: string;
   type: CommunicationType;
   channel: CommunicationChannel;
-  status: "sent" | "failed";
+  status: "sent" | "failed" | "queued";
   trigger: CommunicationTrigger;
   messageText?: string | null;
   failureReason?: string | null;
   createdAt: string;
 };
+
+export type FunnelEventName =
+  | "checkout_view"
+  | "pay_click"
+  | "modal_open"
+  | "modal_close_unpaid"
+  | "rescue_retry_click"
+  | "paid"
+  | "recovery_sent_m10"
+  | "recovery_sent_h2"
+  | "recovery_link_open"
+  | "recovery_paid"
+  | "human_alert_sent"
+  | "channel_down_alert";
+
+export type FunnelEventRecord = {
+  id: number;
+  reference: string | null;
+  phone: string | null;
+  event: FunnelEventName;
+  meta?: unknown;
+  createdAt: string;
+};
+
+export type OptOutRecord = { phone: string; reason: string | null; createdAt: string };
 
 export type AffiliateStatus = "pending" | "active" | "suspended";
 export type PayoutStatus = "pending" | "approved" | "paid" | "rejected";

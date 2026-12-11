@@ -50,7 +50,9 @@ const LABELS: Record<CommunicationType, string> = {
   reminder_1h: "Lembrete de referência — 1h",
   reminder_6h: "Lembrete de referência — 6h",
   abandoned: "Recuperação de carrinho",
-  recovery: "Recuperação (SMS)"
+  recovery: "Recuperação (SMS)",
+  recovery_10m: "Recuperação — 10 min",
+  recovery_2h: "Recuperação — 2 h"
 };
 
 async function record(

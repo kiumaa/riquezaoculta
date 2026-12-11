@@ -1,4 +1,4 @@
-import { boolean, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
 
 export const affiliateStatusEnum = pgEnum("affiliate_status", ["pending", "active", "suspended"]);
 export const payoutStatusEnum = pgEnum("payout_status", ["pending", "approved", "paid", "rejected"]);
@@ -110,6 +110,24 @@ export const communicationLogs = pgTable("communication_logs", {
   trigger: varchar("trigger", { length: 16 }).notNull(),
   messageText: varchar("message_text", { length: 255 }),
   failureReason: varchar("failure_reason", { length: 255 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull()
+});
+
+export const funnelEvents = pgTable("funnel_events", {
+  id: integer("id").generatedAlwaysAsIdentity().primaryKey(),
+  reference: varchar("reference", { length: 64 }),
+  phone: varchar("phone", { length: 20 }),
+  event: varchar("event", { length: 40 }).notNull(),
+  meta: jsonb("meta"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull()
+}, t => [
+  index("funnel_events_event_created_idx").on(t.event, t.createdAt),
+  index("funnel_events_reference_idx").on(t.reference)
+]);
+
+export const messagingOptouts = pgTable("messaging_optouts", {
+  phone: varchar("phone", { length: 20 }).primaryKey(),
+  reason: varchar("reason", { length: 120 }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull()
 });
 
