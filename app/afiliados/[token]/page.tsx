@@ -43,7 +43,7 @@ export default function AfiliiadoDashboardPage() {
   const [payoutError, setPayoutError] = useState("");
   const [payoutSuccess, setPayoutSuccess] = useState(false);
 
-  const shareLink = `https://riquezaoculta.vercel.app/simulador/inicio?ref=${token}`;
+  const shareLink = `https://riquezaoculta.vercel.app/?ref=${token}`;
 
   useEffect(() => {
     fetch(`/api/afiliados/${token}`)

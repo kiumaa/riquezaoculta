@@ -1,27 +1,3 @@
-export type Pillar = "clareza" | "disciplina" | "acao" | "emocional";
-
-export type QuizOption = {
-  id: string;
-  label: string;
-  weights: Record<Pillar, number>;
-};
-
-export type QuizQuestion = {
-  id: string;
-  pillar: Pillar;
-  prompt: string;
-  options: QuizOption[];
-};
-
-export type QuizResult = {
-  dominant: Pillar;
-  weakest: Pillar;
-  scores: Record<Pillar, number>;
-  profileTitle: string;
-  profileSummary: string;
-  offerAngle: string;
-};
-
 export type CheckoutStatus = "pending" | "paid" | "failed";
 export type LeadStatus = "novo" | "contactado" | "comprou" | "abandonou" | "upsell";
 

@@ -72,7 +72,7 @@ export async function sendFBConversionLead(
       event_time: Math.floor(Date.now() / 1000),
       // event_id partilhado com o pixel client-side para o Meta deduplicar o Lead.
       event_id: eventId ?? `lead_${cleanPhone}_${Math.floor(Date.now() / 1000)}`,
-      event_source_url: eventSourceUrl ?? "https://riquezaoculta.vercel.app/simulador/quiz",
+      event_source_url: eventSourceUrl ?? "https://riquezaoculta.vercel.app/diagnostico",
       action_source: "website",
       user_data: {
         ph: [sha256(cleanPhone)],

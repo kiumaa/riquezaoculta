@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FunnelContentRecord } from "@/lib/types";
 
-type PageType = "gancho" | "mensagem" | "contacto" | "resultado_v2" | "produto" | "landing" | "simulador" | "oferta" | "provasSociais" | "resultado" | "payment";
+type PageType = "gancho" | "mensagem" | "contacto" | "resultado_v2" | "produto" | "provasSociais" | "payment";
 
 const PAGES: { id: PageType; label: string }[] = [
   { id: "gancho",        label: "Gancho" },
@@ -11,11 +11,7 @@ const PAGES: { id: PageType; label: string }[] = [
   { id: "contacto",      label: "Contacto" },
   { id: "resultado_v2",  label: "Resultado e oferta" },
   { id: "produto",       label: "Produto" },
-  { id: "landing",       label: "Landing Page" },
-  { id: "simulador",     label: "Simulador (Início)" },
-  { id: "oferta",        label: "Página de Oferta" },
   { id: "provasSociais", label: "Provas Sociais" },
-  { id: "resultado",     label: "Resultado do Quiz" },
   { id: "payment",       label: "Pagamento" },
 ];
 
@@ -68,38 +64,6 @@ const PRODUTO_FIELDS = [
   { key: "benefit_1",     label: "Benefício 1",                rows: 1 },
 ];
 
-const SIMULADOR_FIELDS = [
-  { key: "step_label",    label: "Label do Passo (ex: Passo 1 de 5)", rows: 1 },
-  { key: "headline",      label: "Título Principal",                   rows: 1 },
-  { key: "subtitle",      label: "Subtítulo / Corpo",                  rows: 2 },
-  { key: "cta_text",      label: "Texto do Botão CTA",                 rows: 1 },
-  { key: "privacy_text",  label: "Texto de Privacidade (rodapé form)", rows: 1 },
-];
-
-const LANDING_FIELDS = [
-  { key: "badge_text",    label: "Texto do Badge",           rows: 1 },
-  { key: "headline",      label: "Título Principal",         rows: 2 },
-  { key: "subtitle",      label: "Subtítulo / Corpo",        rows: 3 },
-  { key: "cta_text",      label: "Texto do Botão CTA",       rows: 1 },
-  { key: "trust_badge_1", label: "Badge de Confiança 1",     rows: 1 },
-  { key: "trust_badge_2", label: "Badge de Confiança 2",     rows: 1 },
-];
-
-const OFERTA_FIELDS = [
-  { key: "headline",       label: "Título Principal",        rows: 1 },
-  { key: "subheading",     label: "Subtítulo / Corpo",       rows: 3 },
-  { key: "cta_text",       label: "Texto do Botão CTA",      rows: 1 },
-  { key: "guarantee_text", label: "Texto da Garantia",       rows: 2 },
-  { key: "scarcity_text",  label: "Texto de Escassez",       rows: 1 },
-  { key: "social_proof",   label: "Prova Social (contador)", rows: 1 },
-  { key: "bullet_1",       label: "Bullet 1",                rows: 1 },
-  { key: "bullet_2",       label: "Bullet 2",                rows: 1 },
-  { key: "bullet_3",       label: "Bullet 3",                rows: 1 },
-  { key: "bullet_4",       label: "Bullet 4",                rows: 1 },
-  { key: "bullet_5",       label: "Bullet 5",                rows: 1 },
-  { key: "bullet_6",       label: "Bullet 6",                rows: 1 },
-];
-
 const PROVAS_FIELDS = [
   { key: "badge_text",     label: "Texto do Badge (topo)",   rows: 1 },
   { key: "headline",       label: "Título Principal",        rows: 2 },
@@ -123,13 +87,6 @@ const PAYMENT_FIELDS = [
   { key: "vip_context_confirmed", label: "Contexto VIP (pós-confirmação)",    rows: 2 },
   { key: "countdown_text",        label: "Texto do Relógio (Escassez)",       rows: 1 },
   { key: "order_bump_label",      label: "Etiqueta do Bónus (ex: Oferta Única)", rows: 1 },
-];
-
-const RESULTADO_PROFILES = [
-  "emocional-clareza", "emocional-disciplina", "emocional-acao",
-  "clareza-emocional", "clareza-disciplina",   "clareza-acao",
-  "acao-clareza",      "acao-disciplina",       "acao-emocional",
-  "disciplina-clareza","disciplina-acao",       "disciplina-emocional",
 ];
 
 function ContentField({
@@ -241,7 +198,6 @@ export default function FunilPage() {
   const [activePage, setActivePage] = useState<PageType>("gancho");
   const [content, setContent] = useState<FunnelContentRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedProfile, setSelectedProfile] = useState(RESULTADO_PROFILES[0]);
 
   const fetchContent = useCallback(async (page: PageType) => {
     setLoading(true);
@@ -254,7 +210,7 @@ export default function FunilPage() {
 
   // Auto-seed defaults when content is empty for this page
   useEffect(() => {
-    if (!loading && content.length === 0 && activePage !== "resultado" && activePage !== "simulador") {
+    if (!loading && content.length === 0) {
       fetch("/api/admin/funnel-content/seed", { method: "POST" }).catch(() => {});
       fetchContent(activePage);
     }
@@ -271,9 +227,6 @@ export default function FunilPage() {
     activePage === "contacto"      ? CONTACTO_FIELDS   :
     activePage === "resultado_v2"  ? RESULTADO_V2_FIELDS :
     activePage === "produto"       ? PRODUTO_FIELDS    :
-    activePage === "landing"       ? LANDING_FIELDS   :
-    activePage === "simulador"     ? SIMULADOR_FIELDS  :
-    activePage === "oferta"        ? OFERTA_FIELDS     :
     activePage === "provasSociais" ? PROVAS_FIELDS     :
     activePage === "payment"       ? PAYMENT_FIELDS    : null;
 
@@ -302,25 +255,10 @@ export default function FunilPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {/* Landing / Oferta / Payment — lista de campos */}
+          {/* Lista de campos da página activa */}
           {activeFields && activeFields.map(f => (
             <ContentField key={f.key} pageType={activePage} sectionKey={f.key} label={f.label} rows={f.rows} initialValue={getContent(f.key)} />
           ))}
-
-          {/* Testemunhos — Oferta (6) */}
-          {activePage === "oferta" && (
-            <div className="border-t border-white/[0.06] pt-4 space-y-4">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Testemunhos (aparecem na página de oferta)</p>
-              {[1, 2, 3, 4, 5, 6].map(n => (
-                <div key={n} className="rounded-xl border border-white/[0.06] bg-black/10 p-4 space-y-3">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted/70">Testemunho {n}</p>
-                  <ContentField pageType="oferta" sectionKey={`testimonial_${n}_name`}  label="Nome"    rows={1} initialValue={getContent(`testimonial_${n}_name`)} />
-                  <ContentField pageType="oferta" sectionKey={`testimonial_${n}_text`}  label="Texto"   rows={2} initialValue={getContent(`testimonial_${n}_text`)} />
-                  <ContentField pageType="oferta" sectionKey={`testimonial_${n}_stars`} label="Estrelas (1-5)" rows={1} initialValue={getContent(`testimonial_${n}_stars`)} />
-                </div>
-              ))}
-            </div>
-          )}
 
           {/* Testemunhos — Pagamento (3) */}
           {activePage === "payment" && (
@@ -334,43 +272,6 @@ export default function FunilPage() {
                   <ContentField pageType="payment" sectionKey={`testimonial_${n}_stars`} label="Estrelas (1-5)" rows={1} initialValue={getContent(`testimonial_${n}_stars`)} />
                 </div>
               ))}
-            </div>
-          )}
-
-          {/* Resultado — por perfil */}
-          {activePage === "resultado" && (
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <label htmlFor="select-profile" className="text-[10px] font-bold uppercase tracking-widest text-muted">Perfil</label>
-                <select
-                  id="select-profile"
-                  title="Seleccionar perfil"
-                  value={selectedProfile}
-                  onChange={e => setSelectedProfile(e.target.value)}
-                  className="rounded-xl border border-white/[0.08] bg-black/30 px-4 py-2.5 text-sm text-ink focus:border-brand/50 focus:outline-none"
-                >
-                  {RESULTADO_PROFILES.map(p => <option key={p} value={p}>{p}</option>)}
-                </select>
-              </div>
-              {[
-                { key: `profile_${selectedProfile}_title`,       label: "Título do Perfil",  rows: 1 },
-                { key: `profile_${selectedProfile}_summary`,     label: "Resumo do Perfil",  rows: 3 },
-                { key: `profile_${selectedProfile}_offer_angle`, label: "Ângulo da Oferta",  rows: 2 },
-              ].map(f => (
-                <ContentField key={f.key} pageType="resultado" sectionKey={f.key} label={f.label} rows={f.rows} initialValue={getContent(f.key)} />
-              ))}
-
-              {/* Global resultado fields */}
-              <div className="border-t border-white/[0.06] pt-4 space-y-4">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Textos globais da página de resultado</p>
-                {[
-                  { key: "explanation_text", label: "Texto de Explicação",   rows: 3 },
-                  { key: "closing_text",     label: "Texto de Fecho / CTA",  rows: 2 },
-                  { key: "cta_text",         label: "Texto do Botão CTA",    rows: 1 },
-                ].map(f => (
-                  <ContentField key={f.key} pageType="resultado" sectionKey={f.key} label={f.label} rows={f.rows} initialValue={getContent(f.key)} />
-                ))}
-              </div>
             </div>
           )}
 

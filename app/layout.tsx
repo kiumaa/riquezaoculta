@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     title: "Simulador de Riqueza",
     description: "Descobre os 5 pilares que determinam o teu potencial de riqueza.",
     url: "https://riquezaoculta.vercel.app",
-    siteName: "1M em Uma Semana",
+    siteName: "Riqueza Oculta",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Simulador de Riqueza" }],
     locale: "pt_PT",
     type: "website",

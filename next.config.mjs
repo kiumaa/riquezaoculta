@@ -31,6 +31,17 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/api/download/[reference]": ["./data/guia-1m-em-uma-semana.pdf", "./data/Riqueza_Oculta.pdf"]
   },
+  // Funil antigo -> funil novo. `permanent: false` e sem has/missing: o Next.js
+  // mantém a query string (ref de afiliado, utm) em todos os redirecionamentos.
+  async redirects() {
+    return [
+      { source: "/simulador/inicio", destination: "/", permanent: false },
+      { source: "/simulador/quiz", destination: "/diagnostico", permanent: false },
+      { source: "/simulador/resultado", destination: "/resultado", permanent: false },
+      { source: "/oferta", destination: "/resultado", permanent: false },
+      { source: "/checkout/contato", destination: "/diagnostico/contacto", permanent: false }
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   }

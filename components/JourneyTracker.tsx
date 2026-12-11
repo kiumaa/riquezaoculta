@@ -6,10 +6,12 @@ import { useFunnelStore } from "@/lib/store/funnel-store";
 import { captureUtms } from "@/lib/pixel";
 
 const PAGE_NAMES: Record<string, string> = {
-    "/": "Landing Page",
-    "/simulador": "Simulador/Quiz",
-    "/oferta": "Página de Oferta",
-    "/checkout": "Checkout",
+    "/": "Gancho",
+    "/mensagem": "Vídeo",
+    "/diagnostico": "Diagnóstico",
+    "/diagnostico/contacto": "Contacto",
+    "/resultado": "Resultado",
+    "/checkout/pagamento": "Checkout",
     "/acesso": "Área de Acesso"
 };
 

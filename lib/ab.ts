@@ -6,11 +6,8 @@
 // variantes ativas ao checkout (providerPayload.ab); o admin agrega daí.
 
 export const AB_TESTS = {
-  // Copy agressiva (variante B) vs atual (A) por superfície do funil.
-  entrada_copy: { variants: ["A", "B"] }, // landing + simulador (mesma variante p/ visitante)
-  oferta_copy: { variants: ["A", "B"] },
+  // Copy agressiva (variante B) vs atual (A) nas superfícies que ainda existem.
   checkout_copy: { variants: ["A", "B"] },
-  resultado_copy: { variants: ["A", "B"] },
   provas_copy: { variants: ["A", "B"] }
 } as const;
 
