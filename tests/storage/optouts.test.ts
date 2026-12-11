@@ -66,4 +66,43 @@ describe("funnel events e contagens (fallback JSON)", () => {
   it("hasPaidCheckoutSince", async () => {
     expect(await storage.hasPaidCheckoutSince("244911222333", new Date(0))).toBe(false);
   });
+
+  it("hasPaidCheckoutSince encontra checkout pago, com telefone noutro formato", async () => {
+    const file = path.join(tmp, "data", "runtime.json");
+    const data = JSON.parse(fs.readFileSync(file, "utf8"));
+    const paidAt = new Date(Date.now() - 60_000).toISOString();
+    data.checkouts.push(
+      { reference: "P1", name: "x", phone: "244955666777", amount: 1, entity: "e", paymentReference: "r", status: "paid", createdAt: paidAt, updatedAt: paidAt },
+      { reference: "P2", name: "x", phone: "244955000000", amount: 1, entity: "e", paymentReference: "r", status: "pending", createdAt: paidAt, updatedAt: paidAt }
+    );
+    fs.writeFileSync(file, JSON.stringify(data));
+    expect(await storage.hasPaidCheckoutSince("+244 955 666 777", new Date(Date.now() - 120_000))).toBe(true);
+    expect(await storage.hasPaidCheckoutSince("955666777", new Date(Date.now() - 120_000))).toBe(true);
+    expect(await storage.hasPaidCheckoutSince("955666777", new Date(Date.now() - 30_000))).toBe(false);
+    expect(await storage.hasPaidCheckoutSince("955000000", new Date(0))).toBe(false);
+  });
+});
+
+describe("guards falham fechados em erro", () => {
+  it("devolvem o valor seguro e addOptOut devolve false", async () => {
+    const bad = path.join(tmp, "corrupto");
+    fs.mkdirSync(path.join(bad, "data"), { recursive: true });
+    fs.writeFileSync(path.join(bad, "data", "runtime.json"), "{not json");
+    const spy = vi.spyOn(process, "cwd").mockReturnValue(bad);
+    try {
+      // fallbackPath é fixo no carregamento do módulo: reimportar com cwd novo.
+      vi.resetModules();
+      const s = await import("@/lib/storage");
+      expect(await s.isPhoneOptedOut("923000111")).toBe(true);
+      expect(await s.hasPaidCheckoutSince("923000111", new Date(0))).toBe(true);
+      expect(await s.countRecoveryMessagesSince("923000111", new Date(0))).toBe(Number.MAX_SAFE_INTEGER);
+      expect(await s.addOptOut("923000111")).toBe(false);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("addOptOut devolve true em sucesso", async () => {
+    expect(await storage.addOptOut("923111000")).toBe(true);
+  });
 });

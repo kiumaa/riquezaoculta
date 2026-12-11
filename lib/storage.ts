@@ -394,7 +394,7 @@ export async function insertCommunicationLog(record: {
       await db.insert(communicationLogs).values({
         reference: record.reference ?? null,
         leadId: record.leadId ?? null,
-        phone: record.phone,
+        phone: normalizePhone(record.phone),
         type: record.type,
         channel: record.channel,
         status: record.status,
@@ -411,7 +411,7 @@ export async function insertCommunicationLog(record: {
       id: logs.length ? Math.max(...logs.map(l => l.id)) + 1 : 1,
       reference: record.reference ?? null,
       leadId: record.leadId ?? null,
-      phone: record.phone,
+      phone: normalizePhone(record.phone),
       type: record.type,
       channel: record.channel,
       status: record.status,
@@ -495,17 +495,18 @@ export async function isPhoneOptedOut(phone: string): Promise<boolean> {
     const data = await readFallback();
     return (data.optOuts ?? []).some(o => o.phone === p);
   } catch (err) {
-    logError("OptOut", "Falha ao consultar opt-out", err);
-    return false;
+    logError("OptOut", "Falha ao consultar opt-out (fail-closed: tratado como opt-out)", err);
+    return true;
   }
 }
 
-export async function addOptOut(phone: string, reason?: string): Promise<void> {
+/** Devolve true se o opt-out ficou gravado, false se a gravação falhou. */
+export async function addOptOut(phone: string, reason?: string): Promise<boolean> {
   try {
     const p = normalizePhone(phone);
     if (db) {
       await db.insert(messagingOptouts).values({ phone: p, reason: reason ?? null }).onConflictDoNothing();
-      return;
+      return true;
     }
     const data = await readFallback();
     const list = data.optOuts ?? [];
@@ -514,8 +515,10 @@ export async function addOptOut(phone: string, reason?: string): Promise<void> {
     }
     data.optOuts = list;
     await writeFallback(data);
+    return true;
   } catch (err) {
     logError("OptOut", "Falha ao gravar opt-out", err);
+    return false;
   }
 }
 
@@ -548,6 +551,11 @@ export async function listOptOuts(): Promise<OptOutRecord[]> {
   }
 }
 
+// Linhas antigas podem ter o número sem prefixo 244.
+function phoneVariants(p: string): string[] {
+  return p.startsWith("244") ? [p, p.slice(3)] : [p];
+}
+
 const RECOVERY_TYPES: CommunicationLog["type"][] = ["recovery_10m", "recovery_2h"];
 const RECOVERY_STATUSES: CommunicationLog["status"][] = ["queued", "sent"];
 
@@ -559,7 +567,7 @@ export async function countRecoveryMessagesSince(phone: string, since: Date): Pr
         .select({ n: sql<number>`count(*)::int` })
         .from(communicationLogs)
         .where(and(
-          eq(communicationLogs.phone, p),
+          inArray(communicationLogs.phone, phoneVariants(p)),
           inArray(communicationLogs.type, RECOVERY_TYPES),
           inArray(communicationLogs.status, RECOVERY_STATUSES),
           gte(communicationLogs.createdAt, since)
@@ -574,8 +582,8 @@ export async function countRecoveryMessagesSince(phone: string, since: Date): Pr
       new Date(l.createdAt).getTime() >= since.getTime()
     ).length;
   } catch (err) {
-    logError("CommLog", "Falha ao contar mensagens de recuperação", err);
-    return 0;
+    logError("CommLog", "Falha ao contar mensagens de recuperação (fail-closed: limite atingido)", err);
+    return Number.MAX_SAFE_INTEGER;
   }
 }
 
@@ -583,12 +591,10 @@ export async function hasPaidCheckoutSince(phone: string, since: Date): Promise<
   try {
     const p = normalizePhone(phone);
     if (db) {
-      // Checkouts antigos podem ter o número sem prefixo 244.
-      const variants = p.startsWith("244") ? [p, p.slice(3)] : [p];
       const rows = await db
         .select({ id: checkouts.id })
         .from(checkouts)
-        .where(and(inArray(checkouts.phone, variants), eq(checkouts.status, "paid"), gte(checkouts.updatedAt, since)))
+        .where(and(inArray(checkouts.phone, phoneVariants(p)), eq(checkouts.status, "paid"), gte(checkouts.updatedAt, since)))
         .limit(1);
       return rows.length > 0;
     }
@@ -599,8 +605,8 @@ export async function hasPaidCheckoutSince(phone: string, since: Date): Promise<
       new Date(c.updatedAt).getTime() >= since.getTime()
     );
   } catch (err) {
-    logError("Checkout", "Falha ao consultar pagamento recente", err);
-    return false;
+    logError("Checkout", "Falha ao consultar pagamento recente (fail-closed: tratado como pago)", err);
+    return true;
   }
 }
 
