@@ -241,7 +241,9 @@ export default function AcessoPage() {
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand text-xs font-bold">1</span>
                 {names
                   ? items.some(it => it.id === "fichas")
-                    ? `Descarrega o ${names.main} e as Fichas do Método em formato PDF.`
+                    ? catalog === "v2"
+                      ? `Descarrega o ${names.main} e as Fichas do Método em formato PDF.`
+                      : `Descarrega o ${names.main}, o Riqueza Oculta: O Método e as Fichas do Método em formato PDF.`
                     : `Descarrega o ${names.main} em formato PDF.`
                   : "Descarrega o teu guia em formato PDF."}
               </p>

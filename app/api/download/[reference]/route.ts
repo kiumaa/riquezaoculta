@@ -4,7 +4,7 @@ import path from "path";
 import { findCheckout } from "@/lib/storage";
 import { getDeliverables, getDeliverableById } from "@/lib/fulfillment";
 
-// GET /api/download/{reference}?item=guia1m|riqueza|bonus
+// GET /api/download/{reference}?item=guia1m|riqueza|fichas|bonus
 // Serve o ficheiro entregável correto para um checkout pago. Sem `item`, devolve
 // o produto principal do catálogo do checkout. `bonus` é o id dos links antigos e
 // resolve para `riqueza`. Itens não comprados (ou produto Quiz, sem PDF) → 403.

@@ -168,7 +168,7 @@ export function orderConfirmationText(
 O teu pagamento ${pickPhrase(productName, "do", "de")} *${productName}* foi confirmado com sucesso!
 O teu acesso imediato está pronto.
 
-Acede e descarrega o teu guia aqui (link pessoal):
+Acede e descarrega os teus ficheiros aqui (link pessoal):
 👉 ${accessUrl}${vipPart}
 
 Qualquer dúvida, responde a esta mensagem. Parabéns pela decisão! 🚀`;
