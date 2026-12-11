@@ -65,22 +65,20 @@ export function SocialProofBar({ variant = "dark" }: { variant?: "dark" | "light
     );
   }
 
+  // Escuro: uma linha alinhada à esquerda, na margem do cartão onde vive.
   return (
-    <div className="w-full rounded-lg bg-brand/[0.08] border border-brand/15 px-3 py-2 mb-4">
-      <div
-        className={`flex items-center justify-center gap-2 text-xs transition-all duration-400 ${
-          visible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"
-        }`}
-      >
-        <span className="relative flex h-2 w-2 shrink-0">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
-        </span>
-        <span className="text-muted">
-          <strong className="text-foreground">{buyer.name}</strong> de {buyer.city} comprou{" "}
-          <span className="text-brand">há {minutes} min</span>
-        </span>
-      </div>
-    </div>
+    <p
+      className={`flex items-center gap-2 text-xs leading-tight transition-all duration-300 ${
+        visible ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
+      }`}
+    >
+      <span className="relative flex h-2 w-2 shrink-0">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-75 motion-reduce:animate-none" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
+      </span>
+      <span className="text-soft">
+        <strong className="font-semibold text-ink">{buyer.name}</strong> de {buyer.city} comprou há {minutes} min
+      </span>
+    </p>
   );
 }

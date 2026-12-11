@@ -6,10 +6,10 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import type { LottieRefCurrentProps } from "lottie-react";
 import animationData from "@/assets/Future tech Ui.json";
-import riquezaCover from "@/assets/ebook_cover_3d.webp";
+import capaMetodo from "@/public/images/capa-metodo.webp";
 import { ChatWidget } from "@/components/funnel/chat-widget";
 import { FugaIcon } from "@/components/funnel/fuga-icon";
-import { CheckIcon } from "@/components/ui/icons";
+import { CheckIcon, ChevronDownIcon, ShieldCheckIcon } from "@/components/ui/icons";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { GlassCard } from "@/components/funnel/glass-card";
 import { PrimaryButton } from "@/components/funnel/primary-button";
@@ -37,26 +37,20 @@ type ResultadoContent = {
   closing_text: string;
 };
 
-/** Cor do cartão pela posição da fuga: a maior é o alerta, a segunda o aviso, as outras ficam calmas. */
+/**
+ * Cor do cartão pela posição da fuga. Sinalização fixa (docs/design/regras-visuais.md):
+ * só a fuga principal leva o vermelho de alerta; as outras ficam neutras.
+ */
 function rankColor(rank: number) {
   if (rank === 0)
     return {
       text: "text-red-400",
-      bar: "from-red-700 to-red-400",
-      glow: "[box-shadow:0_0_12px_rgba(248,113,113,0.5)]",
+      bar: "bg-red-400",
       card: "border-red-400/25 bg-red-400/[0.06]"
     };
-  if (rank === 1)
-    return {
-      text: "text-yellow-400",
-      bar: "from-yellow-600 to-yellow-400",
-      glow: "[box-shadow:0_0_12px_rgba(234,179,8,0.45)]",
-      card: "border-yellow-400/[0.15] bg-yellow-400/[0.04]"
-    };
   return {
-    text: "text-brand",
-    bar: "from-brandDark to-brand",
-    glow: "",
+    text: "text-ink",
+    bar: "bg-soft/60",
     card: "border-white/[0.07] bg-white/[0.02]"
   };
 }
@@ -166,6 +160,8 @@ export default function ResultadoClient({
   const segunda = bars.find(b => b.fuga.id !== principal.id);
   const productName = productNames(CURRENT_CATALOG).main;
   const showSticky = shouldShowStickyCta(inView);
+  // A garantia já tem a sua faixa: um bullet que a repita (por exemplo vindo do admin) não aparece duas vezes.
+  const bullets = content.bullets.filter(b => b.trim() && !/garantia/i.test(b));
 
   function onCta() {
     trackFunnel("offer_click");
@@ -183,14 +179,10 @@ export default function ResultadoClient({
       <div className="relative z-10 mx-auto w-full max-w-md space-y-6 pb-24">
         {/* ── Revelação ── */}
         <GlassCard>
-          <div className="space-y-6 text-center">
-            <div className="space-y-4">
-              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-brandBright">
-                <span aria-hidden="true" className="mr-2 inline-block animate-glow-pulse motion-reduce:animate-none">
-                  ◆
-                </span>
-                Análise concluída
-              </p>
+          <div className="space-y-6">
+            {/* Cabeçalho do herói: o único bloco centrado da página. */}
+            <div className="space-y-4 text-center">
+              <p className="whitespace-nowrap text-xs font-medium uppercase tracking-[0.2em] text-brandBright">Análise concluída</p>
 
               <div aria-hidden="true" className="mx-auto h-36 w-36 sm:h-44 sm:w-44">
                 <Lottie
@@ -205,14 +197,12 @@ export default function ResultadoClient({
                 />
               </div>
 
-              <h1 className="text-balance text-2xl font-medium leading-tight tracking-[-0.015em] text-ink sm:text-3xl">
+              <h1 className="text-balance text-2xl font-medium leading-tight tracking-[-0.015em] text-ink sm:text-[32px]">
                 {firstName ? `${firstName}, o teu resultado revela…` : "O teu resultado revela…"}
-                <span className="mt-3 block text-[11px] font-medium uppercase tracking-[0.18em] text-soft">{content.eyebrow}</span>
-                <span className="mt-1 block bg-gradient-to-r from-brand via-accent to-brandBright bg-clip-text text-4xl font-semibold tracking-[-0.025em] text-transparent sm:text-5xl">
-                  {principal.nome}
-                </span>
+                <span className="mt-4 block whitespace-nowrap text-xs font-medium uppercase tracking-[0.18em] text-soft">{content.eyebrow}</span>
+                <span className="mt-1 block text-[40px] font-semibold leading-tight tracking-[-0.025em] text-brand">{principal.nome}</span>
               </h1>
-              <p className="text-base leading-relaxed text-soft">{principal.resumo}</p>
+              <p className="text-balance text-base leading-relaxed text-soft">{principal.resumo}</p>
             </div>
 
             {/* Cartões das fugas, da maior para a menor */}
@@ -222,23 +212,20 @@ export default function ResultadoClient({
                 const width = Math.max(0, Math.min(100, pct));
                 const isMain = fuga.id === principal.id;
                 return (
-                  <li
-                    key={fuga.id}
-                    className={`relative overflow-hidden rounded-xl border p-3.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.02)] ${color.card}`}
-                  >
-                    <div className="mb-2 flex items-start justify-between gap-2">
+                  <li key={fuga.id} className={`rounded-xl border p-4 ${color.card}`}>
+                    <div className="flex items-center justify-between gap-2">
                       <span className={`flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.05] ${color.text}`}>
-                        <FugaIcon icon={fuga.icone} className="h-[18px] w-[18px]" />
+                        <FugaIcon icon={fuga.icone} className="h-4 w-4" />
                       </span>
                       <span className={`text-xl font-semibold tabular-nums leading-none ${color.text}`}>{pct}%</span>
                     </div>
-                    <p className="text-[13px] font-semibold leading-tight text-ink">{fuga.nome}</p>
-                    <p className="mb-2.5 mt-0.5 h-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-                      {isMain ? <span className="text-red-300">principal</span> : null}
+                    <p className="mt-3 text-sm font-semibold leading-tight text-ink">{fuga.nome}</p>
+                    <p className="mt-1 h-4 whitespace-nowrap text-xs font-semibold uppercase leading-4 tracking-[0.12em] text-red-300">
+                      {isMain ? "principal" : null}
                     </p>
-                    <div className="h-[3px] overflow-hidden rounded-full bg-white/[0.06]">
+                    <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/[0.06]">
                       <div
-                        className={`h-full rounded-full bg-gradient-to-r ${color.bar} ${color.glow} transition-[width] duration-1000 ease-out [width:var(--pct)] motion-reduce:transition-none`}
+                        className={`h-full rounded-full ${color.bar} transition-[width] duration-1000 ease-out [width:var(--pct)] motion-reduce:transition-none`}
                         style={{ "--pct": `${width}%` } as CSSProperties}
                       />
                     </div>
@@ -250,6 +237,8 @@ export default function ResultadoClient({
             <PrimaryButton
               ref={heroCtaRef}
               type="button"
+              // Só rola até à oferta: o pulso fica para o CTA de compra (lib/cta-pulse.ts).
+              pulse={false}
               onClick={scrollToOffer}
               className="min-h-[56px] text-base focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             >
@@ -257,55 +246,39 @@ export default function ResultadoClient({
             </PrimaryButton>
 
             {/* Resultado completo (colapsável, fechado por defeito) */}
-            <div className="space-y-4 border-t border-white/5 pt-5 text-left">
+            <div className="space-y-4 border-t border-white/5 pt-6">
               <button
                 type="button"
                 aria-expanded={expanded}
                 aria-controls="resultado-completo"
                 onClick={() => setExpanded(v => !v)}
-                className="flex w-full items-center justify-between gap-3 rounded-xl border border-brand/25 bg-brand/[0.07] px-4 py-3 transition-colors duration-300 hover:border-brand/40 hover:bg-brand/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright"
+                className="flex min-h-[48px] w-full items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 text-left text-sm font-semibold text-ink transition-colors duration-300 hover:border-brand/40 hover:bg-brand/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright"
               >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <span aria-hidden="true" className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-brand motion-reduce:animate-none" />
-                  <span className="min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-widest text-brandBright">
-                      {expanded ? "Fechar" : "Ler mais"}
-                    </span>
-                    <span className="block text-sm font-semibold text-ink">
-                      {expanded ? "Esconder o resultado completo" : "Ver o meu resultado completo"}
-                    </span>
-                  </span>
-                </span>
-                <svg
-                  aria-hidden="true"
+                <span className="truncate">{expanded ? "Esconder o resultado completo" : "Ver o meu resultado completo"}</span>
+                <ChevronDownIcon
                   className={`h-5 w-5 shrink-0 text-brandBright transition-transform duration-300 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                </svg>
+                />
               </button>
 
               {expanded && (
-                <div id="resultado-completo" className="animate-fade-up space-y-5">
-                  <div className="space-y-3">
-                    <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-brandBright">Todas as tuas fugas</h2>
-                    <ul className="space-y-3">
+                <div id="resultado-completo" className="animate-fade-up space-y-6">
+                  <div className="space-y-4">
+                    <h2 className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-brandBright">Todas as tuas fugas</h2>
+                    <ul className="space-y-4">
                       {bars.map(({ fuga, pct }) => {
                         const isMain = fuga.id === principal.id;
                         return (
                           <li key={fuga.id}>
-                            <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                            <div className="mb-2 flex items-center justify-between gap-4 text-sm">
                               <span className={`inline-flex items-center gap-2 ${isMain ? "font-semibold text-ink" : "text-soft"}`}>
-                                <FugaIcon icon={fuga.icone} className="h-4 w-4 shrink-0 text-brandBright" />
+                                <FugaIcon icon={fuga.icone} className={`h-4 w-4 shrink-0 ${isMain ? "text-red-400" : "text-soft"}`} />
                                 {fuga.nome}
                               </span>
-                              <span className={`tabular-nums ${isMain ? "font-semibold text-brandBright" : "text-soft"}`}>{pct}%</span>
+                              <span className={`tabular-nums ${isMain ? "font-semibold text-red-400" : "text-soft"}`}>{pct}%</span>
                             </div>
                             <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
                               <div
-                                className={`h-full rounded-full bg-gradient-to-r from-brandDark to-brand ${isMain ? "" : "opacity-60"}`}
+                                className={`h-full rounded-full ${isMain ? "bg-red-400" : "bg-soft/60"}`}
                                 style={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
                               />
                             </div>
@@ -315,15 +288,13 @@ export default function ResultadoClient({
                     </ul>
                   </div>
 
-                  <div className="space-y-3 rounded-xl border border-white/[0.07] bg-black/30 p-4">
+                  <div className="space-y-2 rounded-xl border border-white/[0.07] bg-black/30 p-4">
                     <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
-                      <FugaIcon icon={principal.icone} className="h-[18px] w-[18px] shrink-0 text-brandBright" />
+                      <FugaIcon icon={principal.icone} className="h-4 w-4 shrink-0 text-red-400" />
                       {principal.nome}
                     </h2>
                     <p className="text-sm leading-relaxed text-ink/90">{principal.descricao}</p>
-                    <p className="inline-flex rounded-full border border-brand/30 bg-brand/[0.08] px-3 py-1.5 text-xs font-medium text-brandBright">
-                      O método resolve isto na {principal.parteMetodoTexto}
-                    </p>
+                    <p className="text-sm font-semibold text-brandBright">O método resolve isto na {principal.parteMetodoTexto}.</p>
                   </div>
 
                   {segunda ? (
@@ -340,70 +311,81 @@ export default function ResultadoClient({
           </div>
         </GlassCard>
 
-        {/* ── Oferta ── */}
+        {/* ── Oferta ──
+             Um só eixo, à esquerda: capa → nome → promessa → preço → o que recebes → garantia → CTA. */}
         <section
           id="oferta"
           ref={offerRef}
           aria-labelledby="oferta-titulo"
-          className="relative scroll-mt-6 overflow-hidden rounded-2xl border border-brand/20 bg-brand/[0.08] p-5 sm:p-6"
+          className="relative scroll-mt-6 overflow-hidden rounded-2xl border border-brand/20 bg-panel/80 p-4 shadow-panel sm:p-6"
         >
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand/30 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand/40 to-transparent" />
 
-          <div className="space-y-5">
-            <p className="text-center text-[11px] font-medium uppercase tracking-[0.2em] text-brandBright">
-              <span aria-hidden="true" className="mr-2 inline-block animate-glow-pulse motion-reduce:animate-none">
-                ◆
-              </span>
-              O próximo passo
-            </p>
-
-            <div className="mx-auto w-full max-w-[280px] drop-shadow-[0_20px_40px_rgba(32,230,126,0.15)]">
-              <Image src={riquezaCover} alt={productName} className="w-full rounded-xl object-contain" sizes="280px" />
+          <div className="space-y-6">
+            {/* Palco da capa: ocupa a largura toda; a luz verde respira e roda atrás do livro. */}
+            <div className="relative isolate flex justify-center overflow-hidden rounded-xl border border-white/[0.06] bg-[#030806] px-4 pb-2 pt-6">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center">
+                <div className="h-[340px] w-[340px] animate-halo-breathe rounded-full bg-[radial-gradient(closest-side,rgba(32,230,126,0.32),rgba(32,230,126,0.08)_55%,transparent)] will-change-transform" />
+                <div className="absolute h-[420px] w-[420px] animate-halo-spin rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(155,255,203,0.16)_40deg,transparent_90deg,transparent_180deg,rgba(32,230,126,0.14)_230deg,transparent_280deg)] [mask-image:radial-gradient(closest-side,#000_35%,transparent)] will-change-transform" />
+              </div>
+              <Image
+                src={capaMetodo}
+                alt={`Capa do livro ${productName}`}
+                className="h-auto w-[220px] sm:w-[240px]"
+                sizes="240px"
+                priority={false}
+              />
             </div>
 
-            <div className="space-y-2 text-center">
-              <h2 id="oferta-titulo" className="text-2xl font-semibold tracking-[-0.015em] text-ink">
+            <div className="space-y-2">
+              <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.2em] text-brandBright">O próximo passo</p>
+              <h2 id="oferta-titulo" className="text-2xl font-semibold leading-tight tracking-[-0.015em] text-ink">
                 {productName}
               </h2>
-              <p className="text-balance text-base font-medium leading-snug text-ink/90">{content.offer_headline}</p>
-              <p className="text-sm leading-relaxed text-soft">{content.offer_subheading}</p>
+              <p className="text-base leading-relaxed text-ink/90">{content.offer_headline}</p>
             </div>
 
-            <div className="flex items-end justify-center gap-3 font-semibold">
-              <span className="text-lg text-soft/50 line-through">
-                <span className="sr-only">Preço original </span>
-                {formatPriceKz(prices.priceOriginal)}
-              </span>
-              <span className="text-4xl leading-none tracking-tight text-brand">
+            <div className="flex items-baseline gap-3 font-semibold">
+              <span className="text-[40px] leading-none tracking-tight text-brand">
                 <span className="sr-only">Preço de hoje </span>
                 {formatPriceKz(prices.pricePromo)}
               </span>
+              <span className="text-base text-soft line-through">
+                <span className="sr-only">Preço original </span>
+                {formatPriceKz(prices.priceOriginal)}
+              </span>
             </div>
 
-            <ul className="space-y-2.5">
-              {content.bullets.map((b, i) => (
-                <li key={i} className="flex items-start gap-3 text-sm leading-snug text-ink/90">
-                  <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                  <span>{b}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-3">
+              <h3 className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-soft">O que recebes</h3>
+              <ul className="space-y-3">
+                {bullets.map((b, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm leading-5 text-ink/90">
+                    <CheckIcon className="h-5 w-4 shrink-0 text-brand" />
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-            <p className="rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-center text-sm text-soft">
-              {content.guarantee_text}
+            {/* Garantia: dita uma vez, em âmbar (confiança). */}
+            <p className="flex items-start gap-2 rounded-lg border border-amber-400/30 bg-amber-400/[0.08] px-3 py-2 text-xs leading-4 text-amber-200">
+              <ShieldCheckIcon className="h-4 w-4 shrink-0 text-amber-400" />
+              <span>
+                <strong className="font-semibold text-amber-300">Garantia de 7 dias.</strong> {content.guarantee_text}
+              </span>
             </p>
 
-            <SocialProofBar />
-
-            <PrimaryButton
-              type="button"
-              onClick={onCta}
-              className="min-h-[56px] text-base focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-            >
-              {content.cta_text}
-            </PrimaryButton>
-
-            <p className="text-center text-sm text-soft">{content.closing_text}</p>
+            <div className="space-y-4">
+              <PrimaryButton
+                type="button"
+                onClick={onCta}
+                className="min-h-[56px] whitespace-nowrap text-base focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              >
+                {content.cta_text}
+              </PrimaryButton>
+              <SocialProofBar />
+            </div>
           </div>
         </section>
 

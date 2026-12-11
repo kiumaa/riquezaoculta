@@ -82,6 +82,8 @@ select {
   .animate-float-1,
   .animate-float-2,
   .animate-float-3,
+  .animate-halo-spin,
+  .animate-halo-breathe,
   .animate-cta-pulse {
     animation: none !important;
   }

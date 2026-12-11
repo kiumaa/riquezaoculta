@@ -19,12 +19,13 @@ export default async function ResultadoPage() {
           c.offer_subheading ||
           "Um método simples, em 3 partes, pensado para quem ganha todos os meses e quer finalmente ver o dinheiro ficar.",
         bullets: [
-          c.bullet_1 || "Parte 1 — Descobrir para onde o dinheiro foge",
-          c.bullet_2 || "Parte 2 — Prender o dinheiro",
-          c.bullet_3 || "Parte 3 — Multiplicá-lo",
+          c.bullet_1 || "Parte 1: Ver para onde o dinheiro foge",
+          c.bullet_2 || "Parte 2: Prender o dinheiro",
+          c.bullet_3 || "Parte 3: Multiplicá-lo",
           c.bullet_4 || "Acesso imediato depois do pagamento",
           c.bullet_5 || "Entrada no grupo VIP no WhatsApp",
-          c.bullet_6 || "Garantia de 7 dias: se não gostares, devolvemos o teu dinheiro"
+          // A garantia tem a sua própria faixa na oferta; o bullet 6 só aparece se o admin o preencher.
+          c.bullet_6 || ""
         ],
         guarantee_text: c.guarantee_text || "Se não gostares, devolvemos o valor pago, sem perguntas.",
         cta_text: c.cta_text || "Quero fechar a minha fuga →",

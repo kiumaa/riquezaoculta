@@ -15,18 +15,18 @@ describe("textos do funil novo (defaults)", () => {
     for (const k of ["badge_text", "subtitle", "trust_badge_1", "trust_badge_2"]) expect(g[k]).toBeTruthy();
   });
 
-  it("resultado_v2 usa a promessa exata e tem 6 bullets", async () => {
+  it("resultado_v2 usa a promessa exata e tem 5 bullets, sem repetir a garantia", async () => {
     const { getFunnelContentMap } = await import("@/lib/storage");
     const r = await getFunnelContentMap("resultado_v2");
     expect(r.offer_headline).toBe(PROMESSA);
     expect(r.eyebrow).toBe("a tua fuga principal é");
     expect(r.cta_text).toBe("Quero fechar a minha fuga →");
-    for (let i = 1; i <= 6; i++) expect(r[`bullet_${i}`]).toBeTruthy();
-    expect(r.bullet_1).toContain("Parte 1 — Descobrir para onde o dinheiro foge");
-    expect(r.bullet_2).toContain("Parte 2 — Prender o dinheiro");
-    expect(r.bullet_3).toContain("Parte 3 — Multiplicá-lo");
+    for (let i = 1; i <= 5; i++) expect(r[`bullet_${i}`]).toBeTruthy();
+    expect(r.bullet_1).toBe("Parte 1: Ver para onde o dinheiro foge");
+    expect(r.bullet_2).toBe("Parte 2: Prender o dinheiro");
+    expect(r.bullet_3).toBe("Parte 3: Multiplicá-lo");
     expect(r.guarantee_text).toBe("Se não gostares, devolvemos o valor pago, sem perguntas.");
-    expect(r.bullet_6).toBe("Garantia de 7 dias: se não gostares, devolvemos o teu dinheiro");
+    expect(r.bullet_6).toBeUndefined();
     for (const k of ["offer_subheading", "closing_text"]) expect(r[k]).toBeTruthy();
   });
 

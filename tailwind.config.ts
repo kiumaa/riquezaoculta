@@ -46,8 +46,19 @@ const config: Config = {
         // Entrada do título da landing: cada palavra sobe e aparece (o atraso vai inline, por palavra).
         "word-rise": "word-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both",
         "fade-in": "fade-in 0.6s ease-out both",
+        // Luz atrás da capa na oferta: respira e roda devagar (só transform/opacity).
+        "halo-spin": "halo-spin 24s linear infinite",
+        "halo-breathe": "halo-breathe 6s ease-in-out infinite",
       },
       keyframes: {
+        "halo-spin": {
+          from: { transform: "rotate(0deg)" },
+          to: { transform: "rotate(360deg)" },
+        },
+        "halo-breathe": {
+          "0%, 100%": { opacity: "0.55", transform: "scale(0.94)" },
+          "50%": { opacity: "1", transform: "scale(1.04)" },
+        },
         "word-rise": {
           from: { opacity: "0", transform: "translateY(0.45em)", filter: "blur(4px)" },
           to: { opacity: "1", transform: "translateY(0)", filter: "blur(0)" },
