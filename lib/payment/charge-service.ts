@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { createModalCharge } from "@/lib/providers/payment/paykb";
 import { computeCharge } from "@/lib/payment/pricing";
+import { CURRENT_CATALOG } from "@/lib/catalog";
 import { isAllowedModalUrl } from "@/lib/payment/modal-url";
 import { verifyResumeToken } from "@/lib/recovery/resume-token";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
@@ -119,7 +120,7 @@ export async function createOrReuseModalCharge(
 
   // 2) Nova cobrança. O preço vem sempre do servidor.
   const settings = await getSettings();
-  const { amount, description } = computeCharge({ product: input.product, orderBump: input.orderBump, settings });
+  const { amount, description } = computeCharge({ product: input.product, orderBump: input.orderBump, settings, catalog: CURRENT_CATALOG });
   const recoveredFrom = input.resumeToken ? await verifyResumeToken(input.resumeToken) : null;
   const reference = makeReference();
   const now = new Date().toISOString();
@@ -135,6 +136,7 @@ export async function createOrReuseModalCharge(
     status: "pending",
     providerPayload: {
       flow: "modal",
+      catalog: CURRENT_CATALOG,
       product: input.product,
       orderBump: input.orderBump,
       ab: input.ab,

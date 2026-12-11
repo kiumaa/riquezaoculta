@@ -4,6 +4,8 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { normalizePhone } from "@/lib/phone";
 import { getSettings, insertCheckout } from "@/lib/storage";
 import { env, isProd } from "@/lib/env";
+import { computeCharge } from "@/lib/payment/pricing";
+import { CURRENT_CATALOG } from "@/lib/catalog";
 import { z } from "zod";
 
 export const preferredRegion = "cpt1";
@@ -70,20 +72,16 @@ export async function POST(req: NextRequest) {
 
     // Get settings (cached)
     const settingsStart = Date.now();
-    const { pricePromo, priceQuiz } = await getSettings();
+    const settings = await getSettings();
     timings.settings = Date.now() - settingsStart;
 
-    let amount = pricePromo;
-    if (parsed.data.product === "quiz") {
-      amount = priceQuiz;
-    } else if (parsed.data.product === "ebook_upsell") {
-      amount = pricePromo;
-    }
-
-    // Add order bump amount if selected
-    if (parsed.data.orderBump && parsed.data.orderBump > 0) {
-      amount += parsed.data.orderBump;
-    }
+    // Valor calculado no servidor a partir das settings (o browser só diz se quer o bump).
+    const { amount } = computeCharge({
+      product: parsed.data.product,
+      orderBump: (parsed.data.orderBump ?? 0) > 0,
+      settings,
+      catalog: CURRENT_CATALOG
+    });
 
     // Normalizar para o formato MCX Express: 9 dígitos a começar por 9.
     // (remove código de país 244, zeros à esquerda, espaços/símbolos)
@@ -132,7 +130,7 @@ export async function POST(req: NextRequest) {
       entity: "express",
       paymentReference: charge.reference,
       status: "pending",
-      providerPayload: { method: "express", mode: charge.mode, product: parsed.data.product, orderBump: parsed.data.orderBump ?? 0, ab: parsed.data.ab, _mq: metaMatch },
+      providerPayload: { method: "express", mode: charge.mode, catalog: CURRENT_CATALOG, product: parsed.data.product, orderBump: parsed.data.orderBump ?? 0, ab: parsed.data.ab, _mq: metaMatch },
       affiliateToken: parsed.data.affiliateToken ?? null,
       createdAt: now,
       updatedAt: now

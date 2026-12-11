@@ -70,6 +70,12 @@ describe("createOrReuseModalCharge", () => {
     expect(r.reference).toMatch(/^ROV2-[0-9A-Z]+-[0-9A-Z]{8}$/);
   });
 
+  it("grava catalog v2 e cobra com a descrição do catálogo v2", async () => {
+    await createOrReuseModalCharge({ ...base, orderBump: true }, none);
+    expect(storage.insertCheckout.mock.calls[0][0].providerPayload.catalog).toBe("v2");
+    expect(paykb.createModalCharge.mock.calls[0][0].description).toBe("Riqueza Oculta: o método + 1M em Uma Semana");
+  });
+
   it("insere o checkout ANTES de chamar a PayKB e grava modalUrl + pay_click", async () => {
     const order: string[] = [];
     storage.insertCheckout.mockImplementation(async () => { order.push("insert"); });

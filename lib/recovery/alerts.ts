@@ -2,6 +2,7 @@ import { env } from "@/lib/env";
 import { logError } from "@/lib/logger";
 import { isModalFlow } from "@/lib/payment/flow";
 import { computeCharge } from "@/lib/payment/pricing";
+import { catalogOf } from "@/lib/catalog";
 import { getPaymentFlowSettings, getSettings, hasFunnelEvent, insertFunnelEvent } from "@/lib/storage";
 import type { CheckoutRecord } from "@/lib/types";
 
@@ -43,7 +44,7 @@ export async function sendHumanCloseAlert(checkout: CheckoutRecord): Promise<boo
   const p = (checkout.providerPayload ?? {}) as { product?: unknown; orderBump?: unknown };
   const product = p.product === "quiz" || p.product === "ebook_upsell" ? p.product : "ebook";
   const settings = await getSettings();
-  const { description } = computeCharge({ product, orderBump: p.orderBump === true, settings });
+  const { description } = computeCharge({ product, orderBump: p.orderBump === true, settings, catalog: catalogOf(checkout.providerPayload) });
 
   await pushcut(
     "🛒 Pagamento por fechar",

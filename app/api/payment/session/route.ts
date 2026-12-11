@@ -5,6 +5,8 @@ import { normalizePhone } from "@/lib/phone";
 import { getSettings, insertCheckout } from "@/lib/storage";
 import { sendPaymentReferenceSms } from "@/lib/providers/sms/bulkgate";
 import { env, isProd } from "@/lib/env";
+import { computeCharge } from "@/lib/payment/pricing";
+import { CURRENT_CATALOG } from "@/lib/catalog";
 import { z } from "zod";
 
 // A KB Agency (API Ultra) faz whitelist por IP sul-africano. Esta rota chama a KB,
@@ -53,7 +55,7 @@ export async function POST(req: NextRequest) {
 
   const reference = makeReference();
   const now = new Date().toISOString();
-  const { pricePromo, priceQuiz } = await getSettings();
+  const settings = await getSettings();
 
   // Sinais de correspondência (EMQ) para o evento Purchase server-side (CAPI)
   const metaMatch = {
@@ -63,22 +65,14 @@ export async function POST(req: NextRequest) {
     clientUserAgent: req.headers.get("user-agent") ?? undefined,
   };
 
-  let amount = pricePromo;
-  let description = "Guia 1M Em Uma Semana";
-
-  if (parsed.data.product === "quiz") {
-    amount = priceQuiz;
-    description = "Análise Completa do Quiz - 1M Em Uma Semana";
-  } else if (parsed.data.product === "ebook_upsell") {
-    amount = pricePromo;
-    description = "Guia 1M Em Uma Semana (Upsell Especial)";
-  }
-
-  // Add order bump amount if selected
-  if (parsed.data.orderBump && parsed.data.orderBump > 0) {
-    amount += parsed.data.orderBump;
-    description += " + Guia Riqueza Oculta";
-  }
+  // Valor e descrição calculados no servidor a partir das settings (o browser só diz se quer o bump).
+  const orderBump = (parsed.data.orderBump ?? 0) > 0;
+  const { amount, description } = computeCharge({
+    product: parsed.data.product,
+    orderBump,
+    settings,
+    catalog: CURRENT_CATALOG
+  });
 
   // Esta rota trata apenas pagamentos por Referência (ATM/Internet Banking).
   // O Multicaixa Express tem rota dedicada: /api/payment/express (fixada à região cpt1).
@@ -140,7 +134,7 @@ export async function POST(req: NextRequest) {
     entity: charge.entity,
     paymentReference: charge.paymentReference,
     status: "pending",
-    providerPayload: { ...(charge.raw as Record<string, unknown>), product: parsed.data.product, orderBump: parsed.data.orderBump ?? 0, ab: parsed.data.ab, _mq: metaMatch },
+    providerPayload: { ...(charge.raw as Record<string, unknown>), catalog: CURRENT_CATALOG, product: parsed.data.product, orderBump: parsed.data.orderBump ?? 0, ab: parsed.data.ab, _mq: metaMatch },
     affiliateToken: parsed.data.affiliateToken ?? null,
     createdAt: now,
     updatedAt: now

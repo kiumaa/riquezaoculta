@@ -1,7 +1,8 @@
 import { getSettings } from "@/lib/storage";
 import { resolveProductType } from "@/lib/product";
+import { catalogOf, type Catalog } from "@/lib/catalog";
 
-export type DeliverableId = "guia1m" | "bonus";
+export type DeliverableId = "guia1m" | "riqueza";
 
 export type Deliverable = {
   id: DeliverableId;
@@ -12,45 +13,43 @@ export type Deliverable = {
   downloadName: string;
 };
 
-const CATALOG: Record<DeliverableId, Deliverable> = {
-  guia1m: {
-    id: "guia1m",
-    title: "Guia 1M em Uma Semana",
-    file: "guia-1m-em-uma-semana.pdf",
-    downloadName: "1M-em-Uma-Semana.pdf"
-  },
-  bonus: {
-    id: "bonus",
-    title: "Bónus: Riqueza Oculta",
-    file: "Riqueza_Oculta.pdf",
-    downloadName: "Riqueza-Oculta.pdf"
-  }
+const FILES: Record<DeliverableId, Pick<Deliverable, "file" | "downloadName">> = {
+  guia1m: { file: "guia-1m-em-uma-semana.pdf", downloadName: "1M-em-Uma-Semana.pdf" },
+  riqueza: { file: "Riqueza_Oculta.pdf", downloadName: "Riqueza-Oculta.pdf" }
 };
 
-export function getDeliverableById(id: string): Deliverable | undefined {
-  return id === "guia1m" || id === "bonus" ? CATALOG[id] : undefined;
+const TITLES: Record<Catalog, Record<DeliverableId, string>> = {
+  v1: { guia1m: "Guia 1M em Uma Semana", riqueza: "Bónus: Riqueza Oculta" },
+  v2: { riqueza: "Riqueza Oculta: o método", guia1m: "Bónus: 1M em Uma Semana" }
+};
+
+function deliverable(id: DeliverableId, catalog: Catalog): Deliverable {
+  return { id, title: TITLES[catalog][id], ...FILES[id] };
 }
 
-/**
- * Detecta se o order bump (bónus Riqueza Oculta) foi comprado.
- * Fonte primária: flag `orderBump` gravada no providerPayload no momento do charge.
- * Fallback legado (checkouts antigos sem flag): pagou acima do preço do ebook.
- */
-function hasBonus(
-  payload: Record<string, unknown> | null,
-  amount: number,
-  pricePromo: number
-): boolean {
+/** "bonus" é o id dos links antigos (?item=bonus) e aponta para o Riqueza Oculta. */
+const ID_ALIASES: Record<string, DeliverableId> = { guia1m: "guia1m", riqueza: "riqueza", bonus: "riqueza" };
+
+/** Resolve um id (ou alias antigo) para o entregável; o título é o do catálogo v1. */
+export function getDeliverableById(id: string): Deliverable | undefined {
+  const resolved = Object.hasOwn(ID_ALIASES, id) ? ID_ALIASES[id] : undefined;
+  return resolved ? deliverable(resolved, "v1") : undefined;
+}
+
+/** Valor da flag `orderBump` gravada no providerPayload (boolean ou valor em Kz). */
+function bumpFlag(payload: Record<string, unknown> | null): boolean | undefined {
   const ob = payload?.orderBump;
   if (typeof ob === "number") return ob > 0;
   if (typeof ob === "boolean") return ob;
-  return amount > pricePromo;
+  return undefined;
 }
 
 /**
  * Lista de entregáveis (ficheiros) a que um checkout pago dá direito.
  * - quiz → [] (análise é on-page, sem PDF)
- * - ebook/ebook_upsell → guia 1M (+ bónus se order bump)
+ * - v1 (sem `catalog`): guia 1M, mais Riqueza Oculta se houve bump. Sem flag,
+ *   o bump deduz-se de ter pago acima do preço do ebook (checkouts legados).
+ * - v2: Riqueza Oculta, mais guia 1M se `orderBump` for verdadeiro.
  */
 export async function getDeliverables(
   providerPayload: unknown,
@@ -59,13 +58,21 @@ export async function getDeliverables(
   const productType = await resolveProductType(providerPayload, amount);
   if (productType !== "ebook") return [];
 
-  const { pricePromo } = await getSettings();
   const payload =
     providerPayload && typeof providerPayload === "object"
       ? (providerPayload as Record<string, unknown>)
       : null;
+  const catalog = catalogOf(payload);
 
-  const items: Deliverable[] = [CATALOG.guia1m];
-  if (hasBonus(payload, amount, pricePromo)) items.push(CATALOG.bonus);
+  if (catalog === "v2") {
+    const items = [deliverable("riqueza", "v2")];
+    if (bumpFlag(payload) === true) items.push(deliverable("guia1m", "v2"));
+    return items;
+  }
+
+  const { pricePromo } = await getSettings();
+  const hasBump = bumpFlag(payload) ?? amount > pricePromo;
+  const items = [deliverable("guia1m", "v1")];
+  if (hasBump) items.push(deliverable("riqueza", "v1"));
   return items;
 }

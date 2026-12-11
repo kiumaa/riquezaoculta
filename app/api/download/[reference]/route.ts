@@ -4,9 +4,10 @@ import path from "path";
 import { findCheckout } from "@/lib/storage";
 import { getDeliverables, getDeliverableById } from "@/lib/fulfillment";
 
-// GET /api/download/{reference}?item=guia1m|bonus
+// GET /api/download/{reference}?item=guia1m|riqueza|bonus
 // Serve o ficheiro entregável correto para um checkout pago. Sem `item`, devolve
-// o guia principal. Itens não comprados (ou produto Quiz, que não tem PDF) → 403.
+// o produto principal do catálogo do checkout. `bonus` é o id dos links antigos e
+// resolve para `riqueza`. Itens não comprados (ou produto Quiz, sem PDF) → 403.
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ reference: string }> }
@@ -18,14 +19,16 @@ export async function GET(
     return new NextResponse("Acesso negado. Pagamento não confirmado.", { status: 403 });
   }
 
-  const itemId = new URL(req.url).searchParams.get("item") ?? "guia1m";
-  const deliverable = getDeliverableById(itemId);
-  if (!deliverable) {
+  const allowed = await getDeliverables(record.providerPayload, record.amount);
+
+  // Compara pelo id resolvido: `item=bonus` (links antigos) chega aqui como `riqueza`.
+  const itemId = new URL(req.url).searchParams.get("item");
+  const deliverable = itemId === null ? allowed[0] : getDeliverableById(itemId);
+  if (itemId !== null && !deliverable) {
     return new NextResponse("Produto inválido.", { status: 400 });
   }
 
-  const allowed = await getDeliverables(record.providerPayload, record.amount);
-  if (!allowed.some(d => d.id === deliverable.id)) {
+  if (!deliverable || !allowed.some(d => d.id === deliverable.id)) {
     return new NextResponse(
       "Esta referência não dá acesso a este produto.",
       { status: 403 }
