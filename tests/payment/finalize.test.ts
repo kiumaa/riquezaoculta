@@ -12,10 +12,12 @@ const capi = vi.hoisted(() => ({
   extractMetaMatch: vi.fn(() => undefined)
 }));
 const comm = vi.hoisted(() => ({ sendOrderConfirmation: vi.fn() }));
+const alerts = vi.hoisted(() => ({ sendAmountMismatchAlert: vi.fn() }));
 
 vi.mock("@/lib/storage", () => storage);
 vi.mock("@/lib/capi", () => capi);
 vi.mock("@/lib/communication-service", () => comm);
+vi.mock("@/lib/recovery/alerts", () => alerts);
 
 import { amountsMatch, finalizePaidCheckout, isModalFlow } from "@/lib/payment/finalize";
 
@@ -42,6 +44,7 @@ beforeEach(() => {
   storage.updateCheckoutStatus.mockResolvedValue(true);
   capi.sendFBConversionPurchase.mockResolvedValue(undefined);
   comm.sendOrderConfirmation.mockResolvedValue(true);
+  alerts.sendAmountMismatchAlert.mockResolvedValue(undefined);
 });
 
 describe("amountsMatch", () => {
@@ -81,12 +84,40 @@ describe("finalizePaidCheckout", () => {
     expect(storage.insertFunnelEvent).toHaveBeenCalledWith(expect.objectContaining({ event: "paid", reference: "R1" }));
   });
 
-  it("valor diferente: amount_mismatch, não marca pago", async () => {
+  it("modal com valor diferente: amount_mismatch, não marca pago, alerta Pushcut aguardado", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    let alerted = false;
+    alerts.sendAmountMismatchAlert.mockImplementation(async () => {
+      await new Promise(r => setTimeout(r, 5));
+      alerted = true;
+    });
     const r = await finalizePaidCheckout(checkout(), { data: { amount: 1 } });
     expect(r).toBe("amount_mismatch");
+    expect(alerted).toBe(true);
+    expect(alerts.sendAmountMismatchAlert).toHaveBeenCalledWith(expect.objectContaining({ reference: "R1" }), 1);
     expect(storage.markCheckoutPaid).not.toHaveBeenCalled();
     expect(storage.updateCheckoutStatus).toHaveBeenCalledWith("R1", "failed", expect.objectContaining({ reason: "amount_mismatch" }));
     expect(comm.sendOrderConfirmation).not.toHaveBeenCalled();
+  });
+
+  it("modal já marcado amount_mismatch: não repete o alerta", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const c = checkout({ status: "failed", providerPayload: { flow: "modal", reason: "amount_mismatch" } });
+    expect(await finalizePaidCheckout(c, { data: { amount: 1 } })).toBe("amount_mismatch");
+    expect(alerts.sendAmountMismatchAlert).not.toHaveBeenCalled();
+  });
+
+  it("legado com valor diferente: só avisa e confirma o pagamento", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    const legacy = checkout({ entity: "12345", providerPayload: {} });
+    const r = await finalizePaidCheckout(legacy, { data: { amount: 1 } });
+    expect(r).toBe("paid");
+    expect(storage.markCheckoutPaid).toHaveBeenCalledTimes(1);
+    expect(storage.updateCheckoutStatus).not.toHaveBeenCalled();
+    expect(alerts.sendAmountMismatchAlert).not.toHaveBeenCalled();
+    expect(comm.sendOrderConfirmation).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalled();
   });
 
   it("raw sem valor: finaliza", async () => {

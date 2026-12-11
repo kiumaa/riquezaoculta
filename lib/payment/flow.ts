@@ -8,3 +8,9 @@ export const PAY_FLOW_COOKIE_MAX_AGE = 2 * 60 * 60; // 2 h, em segundos
 export function resolvePaymentFlow(setting: PaymentFlow, overrideCookie: string | undefined): PaymentFlow {
   return overrideCookie === "modal" || overrideCookie === "legacy" ? overrideCookie : setting;
 }
+
+/** Checkout criado pelo fluxo modal PayKB (`providerPayload.flow === "modal"`). */
+export function isModalFlow(checkout: { providerPayload?: unknown }): boolean {
+  const p = checkout.providerPayload;
+  return !!p && typeof p === "object" && (p as { flow?: unknown }).flow === "modal";
+}

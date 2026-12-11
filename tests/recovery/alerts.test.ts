@@ -11,7 +11,7 @@ const storage = vi.hoisted(() => ({
 vi.mock("@/lib/env", () => envMock);
 vi.mock("@/lib/storage", () => storage);
 
-import { sendChannelDownAlert, sendHumanCloseAlert } from "@/lib/recovery/alerts";
+import { sendAmountMismatchAlert, sendChannelDownAlert, sendHumanCloseAlert } from "@/lib/recovery/alerts";
 
 const fetchMock = vi.fn();
 const order: string[] = [];
@@ -82,5 +82,26 @@ describe("sendChannelDownAlert", () => {
     fetchMock.mockClear();
     expect(await sendChannelDownAlert()).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("sendAmountMismatchAlert", () => {
+  it("envia Pushcut com referência e valores, com timeout, e aguarda", async () => {
+    await sendAmountMismatchAlert(mk({ amount: 3498 }), 1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://pushcut.test/hook");
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    const body = JSON.parse(init.body as string) as { title: string; text: string };
+    expect(body.text).toContain("R1");
+    expect(body.text).toContain("3498");
+    expect(body.text).toContain("1");
+  });
+
+  it("falha do Pushcut é registada e não rebenta", async () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock.mockRejectedValue(new Error("down"));
+    await expect(sendAmountMismatchAlert(mk(), 1)).resolves.toBeUndefined();
+    expect(err).toHaveBeenCalled();
   });
 });

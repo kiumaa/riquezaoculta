@@ -3,7 +3,11 @@ import { sendFBConversionPurchase, extractMetaMatch } from "@/lib/capi";
 import { sendOrderConfirmation } from "@/lib/communication-service";
 import { normalizePaykbStatus } from "@/lib/providers/payment/paykb";
 import { logError } from "@/lib/logger";
+import { isModalFlow } from "@/lib/payment/flow";
+import { sendAmountMismatchAlert } from "@/lib/recovery/alerts";
 import type { CheckoutRecord } from "@/lib/types";
+
+export { isModalFlow };
 
 export type FinalizeResult = "paid" | "already" | "amount_mismatch";
 
@@ -17,9 +21,9 @@ export function amountsMatch(expected: number, received: unknown): boolean {
   return Math.round(n) === expected;
 }
 
-export function isModalFlow(checkout: CheckoutRecord): boolean {
+function isAmountMismatch(checkout: CheckoutRecord): boolean {
   const p = checkout.providerPayload;
-  return !!p && typeof p === "object" && (p as { flow?: unknown }).flow === "modal";
+  return !!p && typeof p === "object" && (p as { reason?: unknown }).reason === "amount_mismatch";
 }
 
 function recoveredFrom(checkout: CheckoutRecord): unknown {
@@ -42,8 +46,15 @@ export async function finalizePaidCheckout(
 
   if (!amountsMatch(checkout.amount, amount)) {
     console.warn("[Finalize] Valor não corresponde ao checkout", { reference, expected: checkout.amount, received: amount });
-    await updateCheckoutStatus(reference, "failed", { reason: "amount_mismatch", raw });
-    return "amount_mismatch";
+    // A verificação de valor só é aplicada ao fluxo modal (PayKB v1). No legado (API Ultra) a semântica
+    // de `amount` não está verificada: avisa e segue para pago, como antes.
+    if (isModalFlow(checkout)) {
+      const alreadyFlagged = isAmountMismatch(checkout);
+      await updateCheckoutStatus(reference, "failed", { reason: "amount_mismatch", raw });
+      // Estado final sem entrega: um humano tem de resolver. Aguardado (com timeout) — serverless.
+      if (!alreadyFlagged) await sendAmountMismatchAlert(checkout, amount);
+      return "amount_mismatch";
+    }
   }
 
   if (!(await markCheckoutPaid(reference, raw))) return "already";

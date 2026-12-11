@@ -1,6 +1,6 @@
 import { env } from "@/lib/env";
 import { logError } from "@/lib/logger";
-import { isModalFlow } from "@/lib/payment/finalize";
+import { isModalFlow } from "@/lib/payment/flow";
 import { computeCharge } from "@/lib/payment/pricing";
 import { getPaymentFlowSettings, getSettings, hasFunnelEvent, insertFunnelEvent } from "@/lib/storage";
 import type { CheckoutRecord } from "@/lib/types";
@@ -61,4 +61,15 @@ export async function sendChannelDownAlert(): Promise<boolean> {
     "O serviço Baileys diz que a sessão não está ligada. As mensagens de recuperação e confirmação podem não sair. Verifica o serviço."
   );
   return true;
+}
+
+/**
+ * Pagamento modal com valor diferente do checkout: fica `failed` sem entrega e precisa de um humano.
+ * Sem dedupe próprio — o caller só chama na primeira detecção.
+ */
+export async function sendAmountMismatchAlert(checkout: CheckoutRecord, received: number | null): Promise<void> {
+  await pushcut(
+    "⚠️ Pagamento com valor diferente",
+    `${checkout.reference} · ${checkout.name} · ${checkout.phone} · esperado ${Math.round(checkout.amount)} Kz, recebido ${received ?? "?"} Kz. Verifica na PayKB e resolve à mão.`
+  );
 }
