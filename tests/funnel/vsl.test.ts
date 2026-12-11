@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWatched, effectiveCtaSecond, pickVideoSource, progressMilestones, shouldShowCta } from "@/lib/vsl";
+import { advanceWatched, effectiveCtaSecond, endedMilestones, pickVideoSource, progressMilestones, shouldShowCta } from "@/lib/vsl";
 
 const s = { hd: "/vsl/vsl-720.mp4", sd: "/vsl/vsl-480.mp4" };
 
@@ -65,5 +65,20 @@ describe("effectiveCtaSecond", () => {
   it("sem duração conhecida mantém o valor", () => {
     expect(effectiveCtaSecond(120, NaN)).toBe(120);
     expect(effectiveCtaSecond(120, 0)).toBe(120);
+  });
+});
+
+describe("endedMilestones", () => {
+  it("saltar para o fim (pouco tempo visto) não envia vsl_50 nem os outros", () => {
+    expect(endedMilestones(10, 120, new Set())).toEqual([]);
+  });
+  it("visto até metade e saltou para o fim → só 25 e 50", () => {
+    expect(endedMilestones(60, 120, new Set())).toEqual(["vsl_25", "vsl_50"]);
+  });
+  it("visto inteiro → envia o que falta, incluindo complete", () => {
+    expect(endedMilestones(119, 120, new Set(["vsl_25", "vsl_50"]))).toEqual(["vsl_75", "vsl_complete"]);
+  });
+  it("duração desconhecida → nada", () => {
+    expect(endedMilestones(60, NaN, new Set())).toEqual([]);
   });
 });

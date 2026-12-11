@@ -28,6 +28,14 @@ export function progressMilestones(current: number, duration: number, alreadySen
   return MILESTONES.filter(([name, at]) => ratio >= at && !alreadySent.has(name)).map(([name]) => name);
 }
 
+/**
+ * Marcos a enviar no fim do vídeo: só os que o tempo REALMENTE visto atingiu.
+ * Quem salta para o fim não conta como tendo visto 50% (nem 25/75/completo).
+ */
+export function endedMilestones(watched: number, duration: number, alreadySent: Set<string>): VslMilestone[] {
+  return progressMilestones(watched, duration, alreadySent);
+}
+
 /** O botão aparece no segundo configurado ou quando o vídeo está bloqueado há 8 s. */
 export function shouldShowCta(current: number, ctaSecond: number, stalledMs: number): boolean {
   return current >= ctaSecond || stalledMs >= STALL_LIMIT_MS;

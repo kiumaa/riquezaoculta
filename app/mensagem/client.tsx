@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { trackFunnel } from "@/lib/funnel-tracking";
-import { advanceWatched, effectiveCtaSecond, pickVideoSource, progressMilestones, shouldShowCta } from "@/lib/vsl";
+import { advanceWatched, effectiveCtaSecond, endedMilestones, pickVideoSource, progressMilestones, shouldShowCta } from "@/lib/vsl";
 
 type MensagemContent = {
   headline: string;
@@ -140,7 +140,9 @@ export default function MensagemClient({ content, ctaSecond }: { content: Mensag
             onError={markStalled}
             onEnded={() => {
               setShowCta(true);
-              for (const m of progressMilestones(1, 1, sent.current)) {
+              handleTimeUpdate(); // conta o último troço visto antes do fim
+              // Só os marcos que o tempo realmente visto atingiu (saltar para o fim não conta).
+              for (const m of endedMilestones(watched.current, videoRef.current?.duration ?? NaN, sent.current)) {
                 sent.current.add(m);
                 trackFunnel(m);
               }
