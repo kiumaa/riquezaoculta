@@ -1,6 +1,6 @@
 # Funil novo: gancho, vídeo de vendas, quiz de fugas, resultado e oferta
 
-Data: 2026-12-11 · Estado: rascunho para aprovação · Branch: `feat/funil-novo`
+Data: 2026-12-11 · Estado: aprovado · Branch: `feat/funil-novo`
 
 ## Intenção e porquê
 
@@ -16,7 +16,7 @@ O funil novo resolve isso com dois passos:
 
 **Promessa aprovada:**
 
-> **Riqueza Oculta: o método angolano para parar de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje.**
+> **Riqueza Oculta: o método definitivo para parar de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje.**
 
 O método tem 3 partes:
 1. **Descobrir para onde o dinheiro foge.** O diagnóstico do quiz.
