@@ -241,7 +241,6 @@ function CheckoutPagamentoInner({
   const [isFaqOpen, setIsFaqOpen] = useState(false);
   const [isHowToPayOpen, setIsHowToPayOpen] = useState(false);
   const [testimonialSlide, setTestimonialSlide] = useState(0);
-  const [urgencyData, setUrgencyData] = useState<{ spots: number; people: number } | null>(null);
   const [orderBumpChecked, setOrderBumpChecked] = useState(false);
   const [countdownSeconds, setCountdownSeconds] = useState(15 * 60); // 15 min
   const [expressWaitSec, setExpressWaitSec] = useState(0); // segundos à espera do push Express
@@ -338,38 +337,6 @@ function CheckoutPagamentoInner({
       console.error("[Checkout] Erro ao ler dados:", e);
     }
   }, [name, whatsapp]);
-
-  // Initialize and tick dynamic urgency numbers
-  useEffect(() => {
-    const storedSpots = sessionStorage.getItem("rq_spots");
-    const storedPeople = sessionStorage.getItem("rq_people");
-
-    const initialSpots = storedSpots ? parseInt(storedSpots, 10) : Math.floor(Math.random() * 12) + 7; // 7 a 18
-    const initialPeople = storedPeople ? parseInt(storedPeople, 10) : Math.floor(Math.random() * 40) + 312; // 312 a 351
-
-    setUrgencyData({ spots: initialSpots, people: initialPeople });
-
-    if (!storedSpots) sessionStorage.setItem("rq_spots", initialSpots.toString());
-    if (!storedPeople) sessionStorage.setItem("rq_people", initialPeople.toString());
-
-    // Drift DETERMINÍSTICO e suave (sem Math.random a cada tick = sem saltos
-    // erráticos que denunciam números falsos): vaga desce 1 a cada ~48s (piso 2),
-    // pessoas sobem 1 a cada ~24s.
-    let tick = 0;
-    const interval = setInterval(() => {
-      tick += 1;
-      setUrgencyData(prev => {
-        if (!prev) return null;
-        const nextSpots = tick % 4 === 0 && prev.spots > 2 ? prev.spots - 1 : prev.spots;
-        const nextPeople = tick % 2 === 0 ? prev.people + 1 : prev.people;
-        if (nextSpots !== prev.spots) sessionStorage.setItem("rq_spots", nextSpots.toString());
-        if (nextPeople !== prev.people) sessionStorage.setItem("rq_people", nextPeople.toString());
-        return { spots: nextSpots, people: nextPeople };
-      });
-    }, 12000); // tick de 12s
-
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     // Visualização do checkout (custom) — o InitiateCheckout passou para o clique real de pagamento
@@ -1077,25 +1044,6 @@ function CheckoutPagamentoInner({
               >
                 GERAR REFERÊNCIA
               </PayButton>
-            </div>
-          )}
-
-          {!paymentMethod && (
-            <div className="space-y-3 pt-2 animate-in fade-in duration-300">
-              {/* Escassez */}
-              {urgencyData ? (
-                <>
-                  <p className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[14px] text-[#B91C1C]">
-                    Restam <strong className="tabular-nums">{urgencyData.spots} vagas</strong> ao preço promocional
-                  </p>
-                  {/* Contador */}
-                  <p className="text-[12px] text-[#64748B]">
-                    <span className="font-bold tabular-nums text-[#0B7A47]">{urgencyData.people}+ pessoas</span> já garantiram o seu acesso
-                  </p>
-                </>
-              ) : (
-                <div className="h-[64px]"></div> // Placeholder height to prevent layout shift
-              )}
             </div>
           )}
 

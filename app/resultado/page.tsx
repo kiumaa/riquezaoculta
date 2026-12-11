@@ -1,4 +1,5 @@
 import { getFunnelContentMap, getSettings } from "@/lib/storage";
+import { normalizePartName, promiseWithoutName } from "@/lib/offer-copy";
 import ResultadoClient from "./client";
 
 // ISR: preços e textos mudam raramente (via admin). Revalida a cada 5 min.
@@ -12,16 +13,17 @@ export default async function ResultadoPage() {
       prices={{ priceOriginal: prices.priceOriginal, pricePromo: prices.pricePromo }}
       content={{
         eyebrow: c.eyebrow || "a tua fuga principal é",
-        offer_headline:
+        offer_headline: promiseWithoutName(
           c.offer_headline ||
-          "Riqueza Oculta: o método definitivo para parar de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje.",
+            "Riqueza Oculta: o método definitivo para parar de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje."
+        ),
         offer_subheading:
           c.offer_subheading ||
           "Um método simples, em 3 partes, pensado para quem ganha todos os meses e quer finalmente ver o dinheiro ficar.",
         bullets: [
-          c.bullet_1 || "Parte 1: Ver para onde o dinheiro foge",
-          c.bullet_2 || "Parte 2: Prender o dinheiro",
-          c.bullet_3 || "Parte 3: Multiplicá-lo",
+          normalizePartName(c.bullet_1 || "Parte 1: Ver para onde o dinheiro foge"),
+          normalizePartName(c.bullet_2 || "Parte 2: Prender o dinheiro"),
+          normalizePartName(c.bullet_3 || "Parte 3: Multiplicá-lo"),
           c.bullet_4 || "Acesso imediato depois do pagamento",
           c.bullet_5 || "Entrada no grupo VIP no WhatsApp",
           // A garantia tem a sua própria faixa na oferta; o bullet 6 só aparece se o admin o preencher.
