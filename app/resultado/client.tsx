@@ -6,7 +6,6 @@ import { ChatWidget } from "@/components/funnel/chat-widget";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { GlassCard } from "@/components/funnel/glass-card";
 import { PrimaryButton } from "@/components/funnel/primary-button";
-import { SocialProofBar } from "@/components/funnel/social-proof-bar";
 import { getFuga } from "@/lib/diagnostico/engine";
 import { FUGAS } from "@/lib/diagnostico/fugas";
 import { formatPriceKz } from "@/lib/format";
@@ -25,11 +24,9 @@ type ResultadoContent = {
 
 export default function ResultadoClient({
   prices,
-  socialProofEnabled,
   content
 }: {
   prices: { priceOriginal: number; pricePromo: number };
-  socialProofEnabled: boolean;
   content: ResultadoContent;
 }) {
   const router = useRouter();
@@ -156,8 +153,6 @@ export default function ResultadoClient({
             <p className="rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-center text-sm text-soft">
               {content.guarantee_text}
             </p>
-
-            {socialProofEnabled ? <SocialProofBar /> : null}
 
             <PrimaryButton type="button" onClick={onCta} className="min-h-[56px] text-base focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg">
               {content.cta_text}

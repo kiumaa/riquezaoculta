@@ -1,20 +1,15 @@
-import { getFunnelContentMap, getSettings, getSocialProofEnabled } from "@/lib/storage";
+import { getFunnelContentMap, getSettings } from "@/lib/storage";
 import ResultadoClient from "./client";
 
 // ISR: preços e textos mudam raramente (via admin). Revalida a cada 5 min.
 export const revalidate = 300;
 
 export default async function ResultadoPage() {
-  const [prices, c, socialProofEnabled] = await Promise.all([
-    getSettings(),
-    getFunnelContentMap("resultado_v2"),
-    getSocialProofEnabled()
-  ]);
+  const [prices, c] = await Promise.all([getSettings(), getFunnelContentMap("resultado_v2")]);
 
   return (
     <ResultadoClient
       prices={{ priceOriginal: prices.priceOriginal, pricePromo: prices.pricePromo }}
-      socialProofEnabled={socialProofEnabled}
       content={{
         eyebrow: c.eyebrow || "a tua fuga principal é",
         offer_headline:

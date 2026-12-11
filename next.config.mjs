@@ -39,7 +39,9 @@ const nextConfig = {
       { source: "/simulador/quiz", destination: "/diagnostico", permanent: false },
       { source: "/simulador/resultado", destination: "/resultado", permanent: false },
       { source: "/oferta", destination: "/resultado", permanent: false },
-      { source: "/checkout/contato", destination: "/diagnostico/contacto", permanent: false }
+      { source: "/checkout/contato", destination: "/diagnostico/contacto", permanent: false },
+      // Página de provas do Guia 1M (funil antigo), já sem ligações.
+      { source: "/provas-sociais", destination: "/", permanent: false }
     ];
   },
   async headers() {

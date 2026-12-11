@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import FunnelStepsCard from "@/components/admin/funnel-steps-card";
 import type { FunnelContentRecord } from "@/lib/types";
 
-type PageType = "gancho" | "mensagem" | "contacto" | "resultado_v2" | "produto" | "provasSociais" | "payment";
+type PageType = "gancho" | "mensagem" | "contacto" | "resultado_v2" | "produto" | "payment";
 
 const PAGES: { id: PageType; label: string }[] = [
   { id: "gancho",        label: "Gancho" },
@@ -12,7 +12,6 @@ const PAGES: { id: PageType; label: string }[] = [
   { id: "contacto",      label: "Contacto" },
   { id: "resultado_v2",  label: "Resultado e oferta" },
   { id: "produto",       label: "Produto" },
-  { id: "provasSociais", label: "Provas Sociais" },
   { id: "payment",       label: "Pagamento" },
 ];
 
@@ -63,14 +62,6 @@ const PRODUTO_FIELDS = [
   { key: "bump_title",    label: "Título do Bump",             rows: 1 },
   { key: "bump_subtitle", label: "Descrição do Bump",          rows: 2 },
   { key: "benefit_1",     label: "Benefício 1",                rows: 1 },
-];
-
-const PROVAS_FIELDS = [
-  { key: "badge_text",     label: "Texto do Badge (topo)",   rows: 1 },
-  { key: "headline",       label: "Título Principal",        rows: 2 },
-  { key: "subtitle",       label: "Subtítulo / Corpo",       rows: 3 },
-  { key: "cta_text",       label: "Texto do Botão CTA",      rows: 1 },
-  { key: "trust_badge",    label: "Aviso de Confiança (amarelo)", rows: 2 },
 ];
 
 const PAYMENT_FIELDS = [
@@ -228,7 +219,6 @@ export default function FunilPage() {
     activePage === "contacto"      ? CONTACTO_FIELDS   :
     activePage === "resultado_v2"  ? RESULTADO_V2_FIELDS :
     activePage === "produto"       ? PRODUTO_FIELDS    :
-    activePage === "provasSociais" ? PROVAS_FIELDS     :
     activePage === "payment"       ? PAYMENT_FIELDS    : null;
 
   return (

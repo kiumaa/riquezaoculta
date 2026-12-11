@@ -1165,13 +1165,6 @@ export const FUNNEL_CONTENT_DEFAULTS: Record<string, Record<string, string>> = {
     order_bump_subtitle: "Acelera: lança uma renda extra em 7 dias.",
     order_bump_label: "Oferta Única",
   },
-  provasSociais: {
-    badge_text: "Resultados Reais",
-    headline: "Vê o que está a acontecer com quem já tomou a decisão…",
-    subtitle: "Conversas reais de pessoas que compraram o Guia e aplicaram em menos de 48 horas.",
-    cta_text: "QUERO ESTES RESULTADOS — ACESSAR O CHECKOUT",
-    trust_badge: "⚠️ Estas são conversas reais. Os nomes foram usados com autorização.",
-  },
 };
 
 export async function getFunnelContentMap(pageType: string): Promise<Record<string, string>> {
@@ -1208,17 +1201,6 @@ export async function getWhatsAppGroupLink(): Promise<string> {
   if (!db) return DEFAULT_WHATSAPP_GROUP_LINK;
   const rows = await db.select().from(settings).where(eq(settings.key, "whatsapp_group_link"));
   return rows[0]?.value ?? DEFAULT_WHATSAPP_GROUP_LINK;
-}
-
-export async function getSocialProofEnabled(): Promise<boolean> {
-  // Ponte /provas-sociais ligada por defeito; só desligada se explicitamente "false".
-  if (!db) return true;
-  try {
-    const rows = await db.select().from(settings).where(eq(settings.key, "social_proof_enabled"));
-    return rows[0]?.value !== "false";
-  } catch {
-    return true;
-  }
 }
 
 export async function getPaymentFlowSettings(): Promise<{ paymentFlow: "modal" | "legacy"; humanCloseEnabled: boolean }> {

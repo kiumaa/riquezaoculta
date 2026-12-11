@@ -10,7 +10,8 @@ const EXPECTED: Record<string, string> = {
   "/simulador/quiz": "/diagnostico",
   "/simulador/resultado": "/resultado",
   "/oferta": "/resultado",
-  "/checkout/contato": "/diagnostico/contacto"
+  "/checkout/contato": "/diagnostico/contacto",
+  "/provas-sociais": "/"
 };
 
 describe("redirects do funil antigo", () => {
