@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import type { Route } from "next";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { trackFunnel } from "@/lib/funnel-tracking";
 import { advanceWatched, effectiveCtaSecond, pickVideoSource, progressMilestones, shouldShowCta } from "@/lib/vsl";
@@ -174,7 +173,7 @@ export default function MensagemClient({ content, ctaSecond }: { content: Mensag
               className="pointer-events-none absolute -inset-1 rounded-2xl bg-brand/40 blur-md animate-glow-pulse motion-reduce:animate-none"
             />
             <Link
-              href={"/diagnostico" as Route}
+              href={"/diagnostico"}
               onClick={() => trackFunnel("vsl_cta_click")}
               className="relative inline-flex min-h-[56px] w-full items-center justify-center rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-6 py-4 text-center text-base font-semibold text-[#04140c] shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             >
