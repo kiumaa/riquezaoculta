@@ -1525,3 +1525,45 @@ export async function getPaymentFunnelStats(weeks: number): Promise<PaymentFunne
     recoveredPaid: b.recoveredPaid
   }));
 }
+
+export const FUNNEL_STEPS = [
+  "hook_view", "vsl_play", "vsl_50", "vsl_cta_click", "quiz_start", "quiz_complete", "lead_submit", "result_view", "offer_click"
+] as const;
+
+export type FunnelStepCount = { event: string; visitors: number };
+
+/** Visitantes distintos (`meta.visitorId`) por etapa do funil novo, desde `now - days`, pela ordem de FUNNEL_STEPS. Em erro devolve []. */
+export async function getFunnelStepCounts(days: 7 | 30): Promise<FunnelStepCount[]> {
+  const sinceMs = Date.now() - days * 86_400_000;
+  const counts = new Map<string, number>();
+  try {
+    if (db) {
+      const since = new Date(sinceMs);
+      const rows = await db
+        .select({
+          event: funnelEvents.event,
+          visitors: sql<number>`count(distinct ${funnelEvents.meta}->>'visitorId')::int`
+        })
+        .from(funnelEvents)
+        .where(and(inArray(funnelEvents.event, [...FUNNEL_STEPS]), gte(funnelEvents.createdAt, since)))
+        .groupBy(funnelEvents.event);
+      for (const r of rows) counts.set(r.event, Number(r.visitors));
+    } else {
+      const data = await readFallback();
+      const seen = new Map<string, Set<string>>();
+      for (const e of data.funnelEvents ?? []) {
+        if (!(FUNNEL_STEPS as readonly string[]).includes(e.event)) continue;
+        if (new Date(e.createdAt).getTime() < sinceMs) continue;
+        const vid = (e.meta as { visitorId?: unknown } | null | undefined)?.visitorId;
+        if (typeof vid !== "string" || !vid) continue;
+        if (!seen.has(e.event)) seen.set(e.event, new Set());
+        seen.get(e.event)!.add(vid);
+      }
+      for (const [k, v] of seen) counts.set(k, v.size);
+    }
+  } catch (err) {
+    logError("FunnelSteps", "Falha ao contar etapas do funil (devolve [])", err);
+    return [];
+  }
+  return FUNNEL_STEPS.map(event => ({ event, visitors: counts.get(event) ?? 0 }));
+}

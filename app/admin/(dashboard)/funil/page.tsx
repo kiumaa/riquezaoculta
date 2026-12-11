@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import FunnelStepsCard from "@/components/admin/funnel-steps-card";
 import type { FunnelContentRecord } from "@/lib/types";
 
 type PageType = "gancho" | "mensagem" | "contacto" | "resultado_v2" | "produto" | "provasSociais" | "payment";
@@ -236,6 +237,8 @@ export default function FunilPage() {
         <h1 className="text-xl font-bold text-ink">Funil — CMS</h1>
         <p className="text-xs text-muted mt-0.5">Edita o conteúdo das páginas. Alterações guardam automaticamente.</p>
       </div>
+
+      <FunnelStepsCard />
 
       {/* Page tabs */}
       <div className="flex flex-wrap gap-1 rounded-xl border border-white/[0.06] bg-black/20 p-1 w-fit">
