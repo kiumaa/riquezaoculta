@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { affiliateRefFromUrl } from "@/lib/affiliate-ref";
 import { useFunnelStore } from "@/lib/store/funnel-store";
 
 const COOKIE_NAME = "affiliate_ref";
@@ -15,10 +16,12 @@ function getCookie(name: string): string | null {
 
 function AffiliateTrackerInner() {
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const setAffiliateToken = useFunnelStore(state => state.setAffiliateToken);
 
   useEffect(() => {
-    const refFromUrl = searchParams.get("ref");
+    // Em /acesso e /checkout/* o ?ref= é a referência da compra: nunca reescreve o afiliado.
+    const refFromUrl = affiliateRefFromUrl(pathname, searchParams.get("ref"));
 
     if (refFromUrl) {
       // Nova visita via link de afiliado — definir cookie e registar click
