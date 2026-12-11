@@ -31,7 +31,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Only pending checkouts can be recovered" }, { status: 400 });
   }
 
-  const offerUrl = "riquezaoculta.vercel.app/resultado";
+  // Link para o checkout: a /resultado manda um browser sem diagnóstico para a /.
+  const offerUrl = "riquezaoculta.vercel.app/checkout/pagamento?product=ebook";
   const ok = await sendRecoverySms(checkout.phone, checkout.name, offerUrl, {
     reference: checkout.reference,
     trigger: "manual",
