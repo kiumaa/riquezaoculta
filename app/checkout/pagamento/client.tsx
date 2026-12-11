@@ -1,11 +1,8 @@
 "use client";
 
-import { type SVGProps, useEffect, useState, Suspense } from "react";
+import { type ButtonHTMLAttributes, type PropsWithChildren, type ReactNode, type SVGProps, useEffect, useState, Suspense } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FunnelShell } from "@/components/funnel/funnel-shell";
-import { GlassCard } from "@/components/funnel/glass-card";
-import { PrimaryButton } from "@/components/funnel/primary-button";
 import { useFunnelStore } from "@/lib/store/funnel-store";
 import mcLogo from "@/assets/mc.png";
 import mcxLogo from "@/assets/mcx.png";
@@ -75,6 +72,77 @@ function CheckSmallIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/* ── Tema claro do checkout ──
+   Página de pagamento dedicada, a condizer com o terminal branco da Multicaixa.
+   O resto do funil continua escuro; aqui só mudam classes e estrutura. */
+
+function CheckoutShell({ children }: PropsWithChildren) {
+  return (
+    <main className="min-h-[100dvh] bg-[#F4F5F7] text-[#0F172A]">
+      <header className="border-b border-[#E6E8EC] bg-white">
+        <div className="mx-auto flex h-14 w-full max-w-md items-center justify-between px-4">
+          <span className="flex items-center gap-2">
+            <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0B7A47] text-sm font-bold text-white">
+              R
+            </span>
+            <span className="text-[15px] font-semibold tracking-tight">Riqueza Oculta</span>
+          </span>
+          <span className="flex items-center gap-1.5 text-[13px] text-[#64748B]">
+            <span aria-hidden="true">🔒</span>
+            Pagamento seguro
+          </span>
+        </div>
+      </header>
+      {/* Espaço extra no fundo para o botão flutuante da Sofia não tapar o conteúdo. */}
+      <div className="mx-auto w-full max-w-md space-y-3 px-4 pb-28 pt-3">{children}</div>
+    </main>
+  );
+}
+
+function Card({ children, className = "" }: PropsWithChildren<{ className?: string }>) {
+  return <section className={`rounded-[14px] border border-[#E6E8EC] bg-white p-4 sm:p-5 ${className}`}>{children}</section>;
+}
+
+type PayButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { loading?: boolean; loadingText?: ReactNode };
+
+/** Mesmo contrato do PrimaryButton do funil, com o verde escuro do checkout claro. */
+function PayButton({ loading, loadingText, children, className = "", ...props }: PayButtonProps) {
+  return (
+    <button className={`${PAY_BUTTON_CLASS} ${className}`} {...props}>
+      {loading ? loadingText || "A processar..." : children}
+    </button>
+  );
+}
+
+const PAY_BUTTON_CLASS =
+  "inline-flex min-h-[52px] w-full items-center justify-center rounded-xl bg-[#0B7A47] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition hover:bg-[#096A3D] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B7A47] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+
+const INPUT_CLASS =
+  "w-full rounded-xl border border-[#D7DBE1] bg-white px-4 py-3 text-base text-[#0F172A] placeholder:text-[#94A3B8] transition focus:border-[#0B7A47] focus:outline-none focus:ring-2 focus:ring-[#0B7A47]/20";
+
+const LABEL_CLASS = "mb-1.5 block text-[13px] font-semibold text-[#0F172A]";
+
+function GuaranteeNote() {
+  return (
+    <div className="flex items-start gap-2.5 rounded-xl border border-[#E6E8EC] bg-[#F8FAFC] px-4 py-3">
+      <svg className="mt-0.5 h-5 w-5 shrink-0 text-[#0B7A47]" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+      <div className="flex-1 text-left">
+        <p className="text-[13px] font-semibold text-[#0F172A]">Garantia de 7 dias</p>
+        <p className="text-[12px] text-[#64748B]">Dinheiro de volta se não ficares satisfeito</p>
+      </div>
+    </div>
+  );
+}
+
+function SecureLine({ children }: PropsWithChildren) {
+  return (
+    <p className="flex items-center justify-center gap-1.5 text-[12px] text-[#64748B]">
+      <LockIcon className="h-3 w-3" />
+      {children}
+    </p>
+  );
+}
+
 type PaymentContent = {
   support_label: string;
   support_cta: string;
@@ -110,12 +178,12 @@ function ReferenceDeadline() {
   }, []);
 
   return (
-    <div className="rounded-xl border border-green-500/30 bg-green-500/[0.08] px-4 py-3 text-center">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-green-400/80">Referência válida até</p>
-      <p className="text-xl font-bold tabular-nums mt-1 text-green-400">
+    <div className="rounded-xl border border-[#E6E8EC] bg-[#F8FAFC] px-4 py-3 text-center">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Referência válida até</p>
+      <p className="mt-1 text-xl font-bold tabular-nums text-[#0F172A]">
         {deadline || "Amanhã"}
       </p>
-      <p className="text-[10px] text-muted mt-1">Tens 24 horas para pagar no ATM ou Internet Banking</p>
+      <p className="mt-1 text-[12px] text-[#64748B]">Tens 24 horas para pagar no ATM ou Internet Banking</p>
     </div>
   );
 }
@@ -580,77 +648,65 @@ function CheckoutPagamentoInner({
   if (isProductPaid) {
     const isQuiz = product === "quiz";
     return (
-      <FunnelShell>
-        <GlassCard>
+      <CheckoutShell>
+        <Card>
           <div className="space-y-6 text-center">
             <div className="space-y-2">
-              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-brandBright">
-                <span className="mr-2 inline-block animate-glow-pulse">◆</span>
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#DCFCE7] text-[#0B7A47]">
+                <CheckSmallIcon className="h-6 w-6" />
+              </span>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#0B7A47]">
                 {isQuiz ? "Análise Desbloqueada" : "Acesso libertado"}
               </p>
-              <h1 className="text-2xl font-semibold leading-tight sm:text-3xl">
+              <h1 className="text-2xl font-semibold leading-tight text-[#0F172A] sm:text-3xl">
                 {isQuiz ? "Relatório Desbloqueado!" : paidView.heading}
               </h1>
-              <p className="text-sm leading-relaxed text-soft">
-                {isQuiz 
+              <p className="text-sm leading-relaxed text-[#64748B]">
+                {isQuiz
                   ? "Parabéns! O teu pagamento foi confirmado e a tua análise financeira está 100% libertada."
                   : "O teu pagamento foi confirmado. Faz o download do guia e junta-te ao grupo VIP."}
               </p>
             </div>
 
             {(isQuiz || paidView.mainCover) && (
-              <div className="mx-auto w-44 drop-shadow-[0_24px_48px_rgba(32,230,126,0.18)] sm:w-52">
+              <div className="mx-auto w-40 sm:w-48">
                 {isQuiz ? (
-                  <div className="w-40 h-40 mx-auto">
+                  <div className="mx-auto h-40 w-40">
                     <Lottie animationData={animationData} loop={true} />
                   </div>
                 ) : paidView.mainCover ? (
-                  <Image src={COVERS[paidView.mainCover]} alt="" className="w-full rounded-lg object-contain" />
+                  <Image src={COVERS[paidView.mainCover]} alt="" className="w-full rounded-lg object-contain drop-shadow-[0_16px_32px_rgba(15,23,42,0.18)]" />
                 ) : null}
               </div>
             )}
 
             <div className="mx-auto w-full max-w-sm space-y-3">
               {isQuiz ? (
-                <Link
-                  href="/diagnostico"
-                  className="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-6 py-4 text-sm font-bold uppercase tracking-wider text-[#04140c] transition-all duration-300 hover:scale-[1.02] hover:shadow-glow"
-                >
-                  <span className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-[650ms] ease-in-out group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-                  <span className="relative flex items-center gap-2">
-                    FAZER O DIAGNÓSTICO
-                  </span>
+                <Link href="/diagnostico" className={PAY_BUTTON_CLASS}>
+                  FAZER O DIAGNÓSTICO
                 </Link>
               ) : paymentReference ? (
                 <>
                   {/* Sem `item`: o servidor serve o principal do catálogo desta compra. */}
-                  <a
-                    href={`/api/download/${encodeURIComponent(paymentReference)}`}
-                    className="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-6 py-4 text-sm font-bold uppercase tracking-wider text-[#04140c] transition-all duration-300 hover:scale-[1.02] hover:shadow-glow"
-                  >
-                    <span className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-[650ms] ease-in-out group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-                    <span className="relative flex items-center gap-2">
+                  <a href={`/api/download/${encodeURIComponent(paymentReference)}`} className={`${PAY_BUTTON_CLASS} gap-2`}>
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" viewBox="0 0 24 24">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="7 10 12 15 17 10"/>
+                      <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    {paidView.mainLabel}
+                  </a>
+                  {paidView.bump && (
+                    <a
+                      href={`/api/download/${encodeURIComponent(paymentReference)}?item=${paidView.bump.id}`}
+                      className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl border border-[#0B7A47] bg-white px-5 py-3.5 text-[15px] font-semibold text-[#0B7A47] transition hover:bg-[#F0FBF5]"
+                    >
                       <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" viewBox="0 0 24 24">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                         <polyline points="7 10 12 15 17 10"/>
                         <line x1="12" y1="15" x2="12" y2="3"/>
                       </svg>
-                      {paidView.mainLabel}
-                    </span>
-                  </a>
-                  {paidView.bump && (
-                    <a
-                      href={`/api/download/${encodeURIComponent(paymentReference)}?item=${paidView.bump.id}`}
-                      className="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl border border-yellow-400/40 bg-yellow-400/[0.10] px-6 py-4 text-sm font-bold uppercase tracking-wider text-yellow-300 transition-all duration-300 hover:scale-[1.02]"
-                    >
-                      <span className="relative flex items-center gap-2">
-                        <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" viewBox="0 0 24 24">
-                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                          <polyline points="7 10 12 15 17 10"/>
-                          <line x1="12" y1="15" x2="12" y2="3"/>
-                        </svg>
-                        {paidView.bump.label}
-                      </span>
+                      {paidView.bump.label}
                     </a>
                   )}
                 </>
@@ -661,689 +717,660 @@ function CheckoutPagamentoInner({
                   href={whatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center rounded-xl border border-brand/25 bg-brand/[0.08] px-6 py-3.5 text-sm font-semibold text-brandBright transition-all duration-300 hover:bg-brand/[0.14]"
+                  className="inline-flex w-full items-center justify-center rounded-xl border border-[#BBE5CD] bg-[#F0FBF5] px-6 py-3.5 text-sm font-semibold text-[#0B7A47] transition hover:bg-[#E3F6EB]"
                 >
                   {content.vip_cta}
                 </a>
-                <p className="text-center text-[10px] text-muted">{content.vip_context_confirmed}</p>
+                <p className="text-center text-[12px] text-[#64748B]">{content.vip_context_confirmed}</p>
               </div>
             </div>
           </div>
-        </GlassCard>
-      </FunnelShell>
+        </Card>
+      </CheckoutShell>
     );
   }
 
   return (
-    <FunnelShell>
+    <CheckoutShell>
       <ChatWidget quickReplies={content.quick_replies} />
-      <GlassCard>
-        <div className="space-y-6 text-center">
 
-          {/* Social proof topbar */}
-          <SocialProofBar />
+      {/* Social proof: barra discreta junto ao topo */}
+      <SocialProofBar variant="light" />
 
-          {/* Header */}
-          <div className="space-y-3">
+      {/* ── Resumo da compra ── */}
+      <Card>
+        <div className="space-y-1">
+          {product === "quiz" ? (
+            <>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B7A47]">ANÁLISE COMPLETA DESBLOQUEADA</p>
+              <h1 className="text-[22px] font-semibold leading-tight text-[#0F172A]">
+                {uiState === "select" ? "Desbloquear Análise" : "Finalizar Pagamento"}
+              </h1>
+              <p className="text-[13px] leading-relaxed text-[#64748B]">
+                O teu diagnóstico financeiro está pronto. Só precisas de confirmar o pagamento para ver tudo.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B7A47]">Passo 5 de 5</p>
+              <h1 className="text-[22px] font-semibold leading-tight text-[#0F172A]">
+                {uiState === "select" ? "Garantir acesso agora" : "Finalizar pagamento"}
+              </h1>
+              <p className="text-[13px] text-[#64748B]">Resumo da tua compra</p>
+            </>
+          )}
+        </div>
+
+        <div className="mt-4 flex items-center gap-3">
+          <div className="flex w-14 shrink-0 items-center justify-center">
             {product === "quiz" ? (
-              <>
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brandBright flex items-center justify-center gap-1.5">
-                  <span>ANÁLISE COMPLETA DESBLOQUEADA</span>
-                </p>
-                <h1 className="text-2xl font-bold leading-tight sm:text-3xl">
-                  {uiState === "select" ? "Desbloquear Análise" : "Finalizar Pagamento"}
-                </h1>
-                <p className="text-xs text-soft max-w-sm mx-auto leading-relaxed">
-                  O teu diagnóstico financeiro está pronto. Só precisas de confirmar o pagamento para ver tudo.
-                </p>
-              </>
+              <div className="h-10 w-10">
+                <Lottie animationData={animationData} loop={true} />
+              </div>
             ) : (
-              <>
-                <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-brandBright">Passo 5 de 5</p>
-                <h1 className="text-2xl font-semibold leading-tight sm:text-3xl">
-                  {uiState === "select" ? "Garantir acesso agora" : "Finalizar pagamento"}
-                </h1>
-              </>
+              <Image src={COVERS[copy.mainCover]} alt={copy.mainName} className="w-full rounded-md object-contain" />
             )}
           </div>
+          <p className="min-w-0 flex-1 text-[15px] font-semibold leading-snug text-[#0F172A]">
+            {product === "quiz" ? "Desbloqueio: Relatório Financeiro Completo" : copy.mainName}
+          </p>
+        </div>
 
-          {/* Resumo da compra */}
-          <div className="mx-auto flex w-full max-w-sm items-center gap-4 rounded-xl border border-white/[0.07] bg-black/20 p-3 text-left">
-            <div className="w-14 shrink-0 flex items-center justify-center">
-              {product === "quiz" ? (
-                <div className="w-10 h-10">
-                  <Lottie animationData={animationData} loop={true} />
-                </div>
-              ) : (
-                <Image src={COVERS[copy.mainCover]} alt={copy.mainName} className="w-full rounded-md object-contain" />
-              )}
-            </div>
-            <div className="flex-1">
-              <p className="text-xs font-medium text-soft">
-                {product === "quiz" ? "Desbloqueio: Relatório Financeiro Completo" : copy.mainName}
-              </p>
-              <div className="mt-0.5 flex items-center gap-2">
-                <span className="text-xs text-muted line-through">{formatPriceKz(prices.priceOriginal)}</span>
-                <span className="text-base font-semibold text-brand">{formatPriceKz(prices.pricePromo)}</span>
-              </div>
-            </div>
+        <dl className="mt-4 space-y-2 border-t border-[#E6E8EC] pt-3 text-[14px]">
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-[#64748B]">Subtotal</dt>
+            <dd className="flex items-center gap-2">
+              <span className="sr-only">Preço original </span>
+              <span className="text-[#94A3B8] line-through">{formatPriceKz(prices.priceOriginal)}</span>
+              <span className="text-[#0F172A]">{formatPriceKz(prices.pricePromo)}</span>
+            </dd>
           </div>
+          {orderBumpChecked && product !== "quiz" && (
+            <div className="flex items-center justify-between gap-3">
+              <dt className="min-w-0 truncate text-[#64748B]">{names.bump}</dt>
+              <dd className="shrink-0 text-[#0F172A]">+{formatPriceKz(ORDER_BUMP_PRICE)}</dd>
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-3 border-t border-[#E6E8EC] pt-3">
+            <dt className="text-[16px] font-semibold text-[#0F172A]">Total</dt>
+            <dd className="text-[18px] font-bold tabular-nums text-[#0F172A]">{formatPriceKz(totalPrice)}</dd>
+          </div>
+        </dl>
 
-          {/* FAQ Toggle */}
+        {/* FAQ Toggle */}
+        <button
+          type="button"
+          onClick={() => setIsFaqOpen(true)}
+          className="mt-3 flex items-center gap-1 text-[13px] font-medium text-[#0B7A47] transition hover:underline"
+        >
+          O que acontece depois de pagar?
+          <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </Card>
+
+      {/* ── Countdown: aviso âmbar discreto ── */}
+      {uiState !== "reference_active" && countdownSeconds > 0 && (
+        <div
+          role="timer"
+          className="flex items-center justify-between gap-3 rounded-[12px] border border-[#FED7AA] bg-[#FFF7ED] px-4 py-2.5 text-[#9A3412] animate-in fade-in duration-300"
+        >
+          <p className="text-[13px]">{c.countdown_text.replace(/:\s*$/, "")}</p>
+          <p className="text-[16px] font-bold tabular-nums">
+            {cdHh !== "00" ? `${cdHh}:` : ""}{cdMm}:{cdSs}
+          </p>
+        </div>
+      )}
+
+      {/* ── Order Bump (produto do bump do catálogo atual) ── */}
+      {uiState !== "reference_active" && product !== "quiz" && (
+        <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <label
+            htmlFor="order-bump"
+            className={`flex cursor-pointer items-start gap-3 rounded-[14px] border-2 border-dashed p-3.5 transition-colors ${
+              orderBumpChecked ? "border-[#0B7A47] bg-[#E6F7EE]" : "border-[#7CCBA0] bg-[#F0FBF5] hover:border-[#0B7A47]"
+            }`}
+          >
+            {/* Indicador (checkbox) */}
+            <div
+              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition ${
+                orderBumpChecked ? "border-[#0B7A47] bg-[#0B7A47] text-white" : "border-[#0B7A47]/60 bg-white"
+              }`}
+            >
+              {orderBumpChecked && <CheckSmallIcon className="h-4 w-4" />}
+            </div>
+            <input
+              id="order-bump"
+              type="checkbox"
+              checked={orderBumpChecked}
+              onChange={(e) => setOrderBumpChecked(e.target.checked)}
+              className="sr-only"
+            />
+
+            {/* Conteúdo */}
+            <div className="min-w-0 flex-1 text-left">
+              <span className="inline-flex items-center rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0B7A47]">
+                {c.order_bump_label} · +{formatPriceKz(ORDER_BUMP_PRICE)}
+              </span>
+              <p className="mt-1.5 text-[15px] font-semibold leading-snug text-[#0F172A]">
+                {copy.bumpTitle.replace("{preço}", formatPriceKz(ORDER_BUMP_PRICE))}
+              </p>
+              <p className="mt-0.5 text-[13px] leading-snug text-[#475569]">
+                {copy.bumpSubtitle.replace("{preço}", formatPriceKz(ORDER_BUMP_PRICE))}
+              </p>
+            </div>
+
+            {/* Capa do produto do bump */}
+            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-black/30">
+              <Image src={COVERS[copy.bumpCover]} alt={names.bump} className="h-full w-full object-contain" />
+            </div>
+          </label>
+          {orderBumpChecked && (
+            <p className="mt-1.5 text-center text-[12px] text-[#0B7A47]">Total: {formatPriceKz(totalPrice)}</p>
+          )}
+        </div>
+      )}
+
+      {/* ── Estado: Capturar dados ── */}
+      {uiState === "capture" && (
+        <Card className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="space-y-2">
+            <h2 className="text-[16px] font-semibold text-[#0F172A]">Preenche os teus dados para continuar</h2>
+            {hasStoredData && (
+              <div className="rounded-lg border border-[#BBE5CD] bg-[#F0FBF5] px-3 py-2">
+                <p className="text-[12px] text-[#0B7A47]">
+                  ✓ Recuperámos os teus dados do quiz. Verifica se estão correctos e continua.
+                </p>
+              </div>
+            )}
+          </div>
+          <form onSubmit={handleCaptureSubmit} className="mt-3 space-y-3 text-left">
+            <div>
+              <label className={LABEL_CLASS}>
+                Nome completo
+              </label>
+              <input
+                type="text"
+                value={captureName}
+                onChange={(e) => setCaptureName(e.target.value)}
+                placeholder="Como te chamas?"
+                className={INPUT_CLASS}
+                autoFocus
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLASS}>
+                WhatsApp / Telefone
+              </label>
+              <input
+                type="tel"
+                value={capturePhone}
+                onChange={(e) => setCapturePhone(e.target.value)}
+                placeholder="9XX XXX XXX"
+                className={INPUT_CLASS}
+              />
+              <p className="mt-1.5 text-[12px] text-[#64748B]">
+                Usamos para enviar a confirmação e acesso ao material.
+              </p>
+            </div>
+            {error ? <p className="text-sm text-[#B91C1C]">{error}</p> : null}
+            <PayButton type="submit">
+              CONTINUAR →
+            </PayButton>
+            <p className="flex items-center justify-center gap-2 text-[12px] text-[#64748B]">
+              <Image src={mcxLogo} alt="" className="h-5 w-auto" />
+              Multicaixa Express ou Referência
+            </p>
+          </form>
+        </Card>
+      )}
+
+      {/* ── Estado: pagamento por modal PayKB (fluxo "modal") ── */}
+      {uiState === "select" && flow === "modal" && (
+        <Card className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Image src={mcxLogo} alt="Multicaixa Express" className="h-7 w-auto" />
+            <Image src={mcLogo} alt="Referência Multicaixa" className="h-7 w-auto" />
+            <p className="text-[13px] text-[#64748B]">Express ou Referência</p>
+          </div>
+          <ModalPay
+            product={product}
+            contentName={product === "quiz" ? undefined : copy.mainName}
+            name={name}
+            phone={whatsapp}
+            orderBump={orderBumpChecked}
+            affiliateToken={affiliateToken}
+            resumeToken={resumeToken}
+            amount={totalPrice}
+            onPaid={reference => {
+              setPaymentReference(reference);
+              setPaymentStatus("paid");
+              if (product === "quiz") {
+                useFunnelStore.getState().setQuizPaid(true);
+              } else {
+                useFunnelStore.getState().setEbookPaid(true, CURRENT_CATALOG);
+              }
+              router.push(`/acesso?ref=${encodeURIComponent(reference)}`);
+            }}
+          />
+          <SecureLine>Pagamento 100% seguro</SecureLine>
+          <GuaranteeNote />
+        </Card>
+      )}
+
+      {/* ── Estado: Selecionar método ── */}
+      {uiState === "select" && flow !== "modal" && (
+        <Card className="space-y-3">
+          {/* Título de seleção */}
+          <h2 className="text-[16px] font-semibold text-[#0F172A]">
+            Escolhe o método de pagamento
+          </h2>
+
+          {/* Opção: Multicaixa Express */}
           <button
             type="button"
-            onClick={() => setIsFaqOpen(true)}
-            className="mx-auto flex items-center justify-center gap-1 text-[12px] font-medium text-soft hover:text-brand transition -mt-2"
+            onClick={() => setPaymentMethod("express")}
+            className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-all ${
+              paymentMethod === "express"
+                ? "border-[#0B7A47] bg-[#F0FBF5] ring-1 ring-[#0B7A47]"
+                : "border-[#E6E8EC] bg-white hover:border-[#CBD5E1]"
+            }`}
           >
-            O que acontece depois de pagar?
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-            </svg>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center">
+              <Image src={mcxLogo} alt="Multicaixa Express" className="w-full" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-[#0F172A]">Multicaixa Express</p>
+              <p className="mt-0.5 text-[12px] text-[#64748B]">Pagamento direto no teu telemóvel</p>
+            </div>
+            <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+              paymentMethod === "express" ? "bg-[#0B7A47] text-white" : "border border-[#CBD5E1]"
+            }`}>
+              {paymentMethod === "express" && <CheckSmallIcon className="h-4 w-4" />}
+            </div>
           </button>
 
-          {/* ── Countdown Vermelho de Urgência ── */}
-          {uiState !== "reference_active" && countdownSeconds > 0 && (
-            <div className="mx-auto w-full max-w-sm animate-in fade-in duration-300">
-              <div className="flex flex-col items-center gap-1 rounded-xl border border-red-500/30 bg-red-500/[0.08] px-4 py-3">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-red-400/80">{c.countdown_text}</p>
-                <p className="text-3xl font-bold tabular-nums text-red-400 drop-shadow-[0_0_12px_rgba(248,113,113,0.4)]">{cdHh}:{cdMm}:{cdSs}</p>
-              </div>
+          {/* Opção: Referência */}
+          <button
+            type="button"
+            onClick={() => setPaymentMethod("reference")}
+            className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-all ${
+              paymentMethod === "reference"
+                ? "border-[#0B7A47] bg-[#F0FBF5] ring-1 ring-[#0B7A47]"
+                : "border-[#E6E8EC] bg-white hover:border-[#CBD5E1]"
+            }`}
+          >
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center">
+              <Image src={mcLogo} alt="Pagamento por Referência" className="w-full" />
             </div>
-          )}
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-[#0F172A]">Referência Multicaixa</p>
+              <p className="mt-0.5 text-[12px] text-[#64748B]">ATM ou Internet Banking</p>
+            </div>
+            <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+              paymentMethod === "reference" ? "bg-[#0B7A47] text-white" : "border border-[#CBD5E1]"
+            }`}>
+              {paymentMethod === "reference" && <CheckSmallIcon className="h-4 w-4" />}
+            </div>
+          </button>
 
-          {/* ── Order Bump (produto do bump do catálogo atual) ── */}
-          {uiState !== "reference_active" && product !== "quiz" && (
-            <div className="mx-auto w-full max-w-sm animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <label
-                htmlFor="order-bump"
-                className={`flex items-center gap-3 rounded-xl border p-3 cursor-pointer transition-all duration-300 ${
-                  orderBumpChecked
-                    ? "border-yellow-400/60 bg-yellow-400/[0.08]"
-                    : "border-white/[0.1] bg-white/[0.02] hover:border-yellow-400/40"
-                }`}
-              >
-                {/* Capa do produto do bump */}
-                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-black/30">
-                  <Image src={COVERS[copy.bumpCover]} alt={names.bump} className="h-full w-full object-contain" />
-                </div>
-
-                {/* Conteúdo */}
-                <div className="min-w-0 flex-1 text-left">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full border border-yellow-400/30 bg-yellow-400/15 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-widest text-yellow-300">
-                      🎁 {c.order_bump_label}
-                    </span>
-                    <span className="text-sm font-black text-yellow-300">+{formatPriceKz(ORDER_BUMP_PRICE)}</span>
-                  </div>
-                  <p className="mt-1 text-[13px] font-bold leading-snug text-yellow-400">
-                    {copy.bumpTitle.replace("{preço}", formatPriceKz(ORDER_BUMP_PRICE))}
-                  </p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-soft/75">
-                    {copy.bumpSubtitle.replace("{preço}", formatPriceKz(ORDER_BUMP_PRICE))}
-                  </p>
-                </div>
-
-                {/* Indicador (checkbox) */}
-                <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition ${
-                  orderBumpChecked ? "border-yellow-400 bg-yellow-400 text-black" : "border-white/25"
-                }`}>
-                  {orderBumpChecked && <CheckSmallIcon className="h-4 w-4" />}
-                </div>
+          {/* Formulário Express */}
+          {paymentMethod === "express" && (
+            <div className="space-y-4 pt-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div>
+                <label className={`${LABEL_CLASS} text-left`}>
+                  Número do telemóvel (Multicaixa Express)
+                </label>
                 <input
-                  id="order-bump"
-                  type="checkbox"
-                  checked={orderBumpChecked}
-                  onChange={(e) => setOrderBumpChecked(e.target.checked)}
-                  className="sr-only"
+                  type="tel"
+                  value={expressPhone}
+                  onChange={(e) => setExpressPhone(e.target.value)}
+                  placeholder="9XX XXX XXX"
+                  className={INPUT_CLASS}
                 />
-              </label>
-              {orderBumpChecked && (
-                <p className="text-center text-[10px] text-yellow-400/70 mt-1.5">Total: {formatPriceKz(totalPrice)}</p>
-              )}
+                <p className="mt-1.5 text-left text-[12px] text-[#64748B]">
+                  Vais receber uma notificação no Multicaixa Express para aprovar o pagamento.
+                </p>
+              </div>
+
+              <PayButton
+                onClick={() => createSession("express")}
+                loading={loading}
+                loadingText={
+                  <span className="flex items-center justify-center gap-2">
+                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                    {loadingMessage || "A processar..."}
+                  </span>
+                }
+                disabled={!expressPhone || expressPhone.length < 9}
+              >
+                PAGAR COM EXPRESS
+              </PayButton>
+
+              {/* Selo de segurança */}
+              <div className="space-y-3 pt-2">
+                <SecureLine>Pagamento 100% seguro via Multicaixa Express</SecureLine>
+                <GuaranteeNote />
+              </div>
             </div>
           )}
 
-          {/* ── Estado: Capturar dados ── */}
-          {uiState === "capture" && (
-            <div className="mx-auto w-full max-w-sm space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          {/* Formulário Referência */}
+          {paymentMethod === "reference" && (
+            <div className="space-y-4 pt-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <PayButton
+                onClick={() => createSession("reference")}
+                loading={loading}
+                loadingText={loadingMessage || "A gerar referência..."}
+              >
+                GERAR REFERÊNCIA
+              </PayButton>
+
+              {/* Selo de segurança e garantia */}
+              <div className="space-y-3 pt-2">
+                <SecureLine>Pagamento 100% seguro via Multicaixa / Internet Banking</SecureLine>
+                <GuaranteeNote />
+              </div>
+            </div>
+          )}
+
+          {!paymentMethod && (
+            <div className="space-y-3 pt-2 animate-in fade-in duration-300">
+              {/* Escassez */}
+              {urgencyData ? (
+                <>
+                  <div className="flex items-center justify-center gap-2 rounded-lg border border-[#FED7AA] bg-[#FFF7ED] px-3 py-2 transition-all">
+                    <span className="text-[13px] text-[#9A3412]">Restam <strong className="tabular-nums">{urgencyData.spots} vagas</strong> ao preço promocional</span>
+                  </div>
+                  {/* Contador */}
+                  <p className="pb-2 text-center text-[12px] text-[#64748B] transition-all">
+                    <span className="font-bold tabular-nums text-[#0B7A47]">{urgencyData.people}+ pessoas</span> já garantiram o seu acesso
+                  </p>
+                </>
+              ) : (
+                <div className="h-[76px]"></div> // Placeholder height to prevent layout shift
+              )}
+
+              <SecureLine>Pagamento 100% seguro</SecureLine>
+
+              {/* Selo de garantia */}
+              <GuaranteeNote />
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* ── Estado: Pagamento activo ── */}
+      {uiState === "reference_active" && paymentData && (
+        <Card className="space-y-3 text-left">
+          {/* Valor */}
+          <div className="rounded-xl border border-[#E6E8EC] bg-[#F8FAFC] px-4 py-4 text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">Valor a pagar</p>
+            <p className="mt-1 text-4xl font-bold leading-none tabular-nums text-[#0F172A]">
+              {formatPriceKz(paymentData.payment.amount)}
+            </p>
+          </div>
+
+          {/* Multicaixa Express: Animacao de espera */}
+          {paymentData.method === "express" ? (
+            <div className="space-y-4 rounded-xl border border-[#E6E8EC] bg-white px-6 py-6 text-center">
+              <div className="flex items-center justify-center gap-2">
+                <Image src={mcxLogo} alt="Multicaixa Express" className="h-6 w-auto" />
+                <span className="text-sm font-semibold text-[#0F172A]">Multicaixa Express</span>
+              </div>
+
+              {/* Spinner animado */}
+              <div className="flex justify-center">
+                <div className="relative h-12 w-12">
+                  <div className="absolute inset-0 rounded-full border-2 border-[#0B7A47]/20" />
+                  <div className="absolute inset-0 animate-spin rounded-full border-2 border-[#0B7A47] border-t-transparent" />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-[#0F172A]">A aguardar confirmação...</p>
+                <p className="text-[13px] leading-relaxed text-[#64748B]">
+                  Abre a app do Multicaixa Express no teu telemóvel e confirma o pagamento.
+                </p>
+              </div>
+
               <div className="space-y-2">
-                <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-muted text-left">
-                  Preenche os teus dados para continuar
-                </p>
-                {hasStoredData && (
-                  <div className="rounded-lg border border-brand/20 bg-brand/[0.06] px-3 py-2">
-                    <p className="text-[11px] text-brand">
-                      ✓ Recuperámos os teus dados do quiz. Verifica se estão correctos e continua.
-                    </p>
-                  </div>
-                )}
-              </div>
-              <form onSubmit={handleCaptureSubmit} className="space-y-3 text-left">
-                <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-[0.1em] text-muted mb-1.5">
-                    Nome completo
-                  </label>
-                  <input
-                    type="text"
-                    value={captureName}
-                    onChange={(e) => setCaptureName(e.target.value)}
-                    placeholder="Como te chamas?"
-                    className="w-full rounded-xl border border-white/[0.1] bg-black/30 px-4 py-3 text-sm text-white placeholder:text-muted focus:border-brand focus:outline-none transition"
-                    autoFocus
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-[0.1em] text-muted mb-1.5">
-                    WhatsApp / Telefone
-                  </label>
-                  <input
-                    type="tel"
-                    value={capturePhone}
-                    onChange={(e) => setCapturePhone(e.target.value)}
-                    placeholder="9XX XXX XXX"
-                    className="w-full rounded-xl border border-white/[0.1] bg-black/30 px-4 py-3 text-sm text-white placeholder:text-muted focus:border-brand focus:outline-none transition"
-                  />
-                  <p className="text-[10px] text-muted mt-1.5">
-                    Usamos para enviar a confirmação e acesso ao material.
+                <div className="rounded-lg bg-[#F1F5F9] px-3 py-2">
+                  <p className="text-[12px] text-[#64748B]">
+                    Ref: <span className="font-mono text-[#0F172A]">{paymentData.payment.reference}</span>
                   </p>
                 </div>
-                {error ? <p className="text-sm text-red-400">{error}</p> : null}
-                <PrimaryButton type="submit">
-                  CONTINUAR →
-                </PrimaryButton>
-              </form>
-            </div>
-          )}
-
-          {/* ── Estado: pagamento por modal PayKB (fluxo "modal") ── */}
-          {uiState === "select" && flow === "modal" && (
-            <div className="mx-auto w-full max-w-sm space-y-3">
-              <ModalPay
-                product={product}
-                contentName={product === "quiz" ? undefined : copy.mainName}
-                name={name}
-                phone={whatsapp}
-                orderBump={orderBumpChecked}
-                affiliateToken={affiliateToken}
-                resumeToken={resumeToken}
-                amount={totalPrice}
-                onPaid={reference => {
-                  setPaymentReference(reference);
-                  setPaymentStatus("paid");
-                  if (product === "quiz") {
-                    useFunnelStore.getState().setQuizPaid(true);
-                  } else {
-                    useFunnelStore.getState().setEbookPaid(true, CURRENT_CATALOG);
-                  }
-                  router.push(`/acesso?ref=${encodeURIComponent(reference)}`);
-                }}
-              />
-              <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted">
-                <LockIcon className="h-3 w-3" />
-                Pagamento 100% seguro
-              </p>
-              <div className="flex items-start gap-2.5 rounded-xl border border-brand/20 bg-brand/[0.06] px-4 py-3">
-                <svg className="h-5 w-5 shrink-0 text-brand mt-0.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
-                <div className="text-left flex-1">
-                  <p className="text-xs font-semibold text-brand">Garantia de 7 dias</p>
-                  <p className="text-[10px] text-muted">Dinheiro de volta se não ficares satisfeito</p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ── Estado: Selecionar método ── */}
-          {uiState === "select" && flow !== "modal" && (
-            <div className="mx-auto w-full max-w-sm space-y-3">
-              {/* Título de seleção */}
-              <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-muted text-left">
-                Escolhe o método de pagamento
-              </p>
-
-              {/* Opção: Multicaixa Express */}
-              <button
-                type="button"
-                onClick={() => setPaymentMethod("express")}
-                className={`w-full flex items-center gap-4 rounded-xl border p-4 transition-all text-left ${
-                  paymentMethod === "express"
-                    ? "border-brand bg-brand/[0.08]"
-                    : "border-white/[0.08] bg-white/[0.02] hover:border-white/[0.15]"
-                }`}
-              >
-                <div className="h-10 w-10 flex shrink-0 items-center justify-center">
-                  <Image src={mcxLogo} alt="Multicaixa Express" className="w-full" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-ink">Multicaixa Express</p>
-                  <p className="text-[11px] mt-0.5 text-soft">Pagamento direto no teu telemóvel</p>
-                </div>
-                <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                  paymentMethod === "express" ? "bg-brand text-black" : "border border-white/[0.2]"
-                }`}>
-                  {paymentMethod === "express" && <CheckSmallIcon className="h-4 w-4" />}
-                </div>
-              </button>
-
-              {/* Opção: Referência */}
-              <button
-                type="button"
-                onClick={() => setPaymentMethod("reference")}
-                className={`w-full flex items-center gap-4 rounded-xl border p-4 transition-all text-left ${
-                  paymentMethod === "reference"
-                    ? "border-brand bg-brand/[0.08]"
-                    : "border-white/[0.08] bg-white/[0.02] hover:border-white/[0.15]"
-                }`}
-              >
-                <div className="h-10 w-10 flex shrink-0 items-center justify-center">
-                  <Image src={mcLogo} alt="Pagamento por Referência" className="w-full" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-ink">Referência Multicaixa</p>
-                  <p className="text-[11px] mt-0.5 text-soft">ATM ou Internet Banking</p>
-                </div>
-                <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                  paymentMethod === "reference" ? "bg-brand text-black" : "border border-white/[0.2]"
-                }`}>
-                  {paymentMethod === "reference" && <CheckSmallIcon className="h-4 w-4" />}
-                </div>
-              </button>
-
-              {/* Formulário Express */}
-              {paymentMethod === "express" && (
-                <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300 pt-2">
-                  <div>
-                    <label className="block text-[11px] font-medium uppercase tracking-[0.1em] text-muted mb-2 text-left">
-                      Número do telemóvel (Multicaixa Express)
-                    </label>
-                    <input
-                      type="tel"
-                      value={expressPhone}
-                      onChange={(e) => setExpressPhone(e.target.value)}
-                      placeholder="9XX XXX XXX"
-                      className="w-full rounded-xl border border-white/[0.1] bg-black/30 px-4 py-3 text-sm text-white placeholder:text-muted focus:border-brand focus:outline-none transition"
-                    />
-                    <p className="text-[10px] text-muted mt-1.5 text-left">
-                      Vais receber uma notificação no Multicaixa Express para aprovar o pagamento.
-                    </p>
-                  </div>
-
-                  <PrimaryButton 
-                    onClick={() => createSession("express")} 
-                    loading={loading}
-                    loadingText={
-                      <span className="flex items-center justify-center gap-2">
-                        <span className="inline-block w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-                        {loadingMessage || "A processar..."}
-                      </span>
-                    }
-                    disabled={!expressPhone || expressPhone.length < 9}
-                  >
-                    PAGAR COM EXPRESS
-                  </PrimaryButton>
-
-                  {/* Selo de segurança */}
-                  <div className="pt-2 space-y-3">
-                    <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted">
-                      <LockIcon className="h-3 w-3" />
-                      Pagamento 100% seguro via Multicaixa Express
-                    </p>
-
-                    <div className="flex items-start gap-2.5 rounded-xl border border-brand/20 bg-brand/[0.06] px-4 py-3">
-                      <svg className="h-5 w-5 shrink-0 text-brand mt-0.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
-                      <div className="text-left flex-1">
-                        <p className="text-xs font-semibold text-brand">Garantia de 7 dias</p>
-                        <p className="text-[10px] text-muted">Dinheiro de volta se não ficares satisfeito</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Formulário Referência */}
-              {paymentMethod === "reference" && (
-                <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300 pt-2">
-                  <PrimaryButton 
-                    onClick={() => createSession("reference")} 
-                    loading={loading}
-                    loadingText={loadingMessage || "A gerar referência..."}
-                  >
-                    GERAR REFERÊNCIA
-                  </PrimaryButton>
-
-                  {/* Selo de segurança e garantia */}
-                  <div className="pt-2 space-y-3">
-                    <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted">
-                      <LockIcon className="h-3 w-3" />
-                      Pagamento 100% seguro via Multicaixa / Internet Banking
-                    </p>
-
-                    <div className="flex items-start gap-2.5 rounded-xl border border-brand/20 bg-brand/[0.06] px-4 py-3">
-                      <svg className="h-5 w-5 shrink-0 text-brand mt-0.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
-                      <div className="text-left flex-1">
-                        <p className="text-xs font-semibold text-brand">Garantia de 7 dias</p>
-                        <p className="text-[10px] text-muted">Dinheiro de volta se não ficares satisfeito</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {!paymentMethod && (
-                <div className="pt-2 space-y-3 animate-in fade-in duration-300">
-                  {/* Escassez */}
-                  {urgencyData ? (
-                    <>
-                      <div className="flex items-center justify-center gap-2 rounded-lg border border-yellow-500/20 bg-yellow-500/[0.08] px-3 py-2 transition-all">
-                        <span className="text-sm text-yellow-400">Restam <strong className="tabular-nums">{urgencyData.spots} vagas</strong> ao preço promocional</span>
-                      </div>
-                      {/* Contador */}
-                      <p className="text-xs text-muted text-center pb-2 transition-all">
-                        <span className="font-bold text-brand tabular-nums">{urgencyData.people}+ pessoas</span> já garantiram o seu acesso
-                      </p>
-                    </>
-                  ) : (
-                    <div className="h-[76px]"></div> // Placeholder height to prevent layout shift
-                  )}
-
-                  <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted">
-                    <LockIcon className="h-3 w-3" />
-                    Pagamento 100% seguro
-                  </p>
-
-                  {/* Selo de garantia animado */}
-                  <div className="flex items-start gap-2.5 rounded-xl border border-brand/20 bg-brand/[0.06] px-4 py-3 animate-[pulse_3s_ease-in-out_infinite]">
-                    <svg className="h-5 w-5 shrink-0 text-brand mt-0.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
-                    <div className="text-left flex-1">
-                      <p className="text-xs font-semibold text-brand">Garantia de 7 dias</p>
-                      <p className="text-[10px] text-muted">Dinheiro de volta se não ficares satisfeito</p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ── Estado: Pagamento activo ── */}
-          {uiState === "reference_active" && paymentData && (
-            <div className="mx-auto w-full max-w-sm space-y-3 text-left">
-              {/* Valor */}
-              <div className="rounded-xl border border-brand/25 bg-brand/[0.07] px-4 py-4 text-center">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">Valor a pagar</p>
-                <p className="mt-1 text-4xl font-bold leading-none tabular-nums text-brand drop-shadow-[0_0_12px_rgba(32,230,126,0.35)]">
-                  {formatPriceKz(paymentData.payment.amount)}
+                <p className="text-[12px] font-medium text-[#0B7A47]">
+                  Tens até 5 minutos para confirmar
                 </p>
               </div>
 
-              {/* Multicaixa Express: Animacao de espera */}
-              {paymentData.method === "express" ? (
-                <div className="rounded-xl border border-brand/20 bg-brand/[0.06] px-6 py-6 text-center space-y-4">
-                  <div className="flex items-center justify-center gap-2">
-                    <Image src={mcxLogo} alt="Multicaixa Express" className="h-6 w-auto" />
-                    <span className="text-sm font-semibold text-brand">Multicaixa Express</span>
-                  </div>
-                  
-                  {/* Spinner animado */}
-                  <div className="flex justify-center">
-                    <div className="relative h-12 w-12">
-                      <div className="absolute inset-0 rounded-full border-2 border-brand/20" />
-                      <div className="absolute inset-0 rounded-full border-2 border-brand border-t-transparent animate-spin" />
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium text-ink">A aguardar confirmação...</p>
-                    <p className="text-[12px] text-soft leading-relaxed">
-                      Abre a app do Multicaixa Express no teu telemóvel e confirma o pagamento.
-                    </p>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <div className="rounded-lg bg-black/20 px-3 py-2">
-                      <p className="text-[10px] text-muted">
-                        Ref: <span className="font-mono text-soft">{paymentData.payment.reference}</span>
-                      </p>
-                    </div>
-                    <p className="text-[10px] text-brand/70">
-                      Tens até 5 minutos para confirmar
-                    </p>
-                  </div>
-
-                  {/* Escape se a notificação não chegar (push Express pode estar indisponível) */}
-                  {expressWaitSec >= 45 && (
-                    <div className="space-y-2 border-t border-white/[0.08] pt-3 mt-1 animate-in fade-in duration-300">
-                      <p className="text-[11px] text-soft/80 leading-relaxed">
-                        Não recebeste a notificação no telemóvel? O Multicaixa Express pode estar indisponível neste momento.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={resetMethod}
-                        className="inline-flex w-full items-center justify-center rounded-xl border border-brand/30 bg-brand/[0.08] px-4 py-2.5 text-xs font-semibold text-brandBright transition hover:bg-brand/[0.14]"
-                      >
-                        Pagar por Referência (ATM / Internet Banking) →
+              {/* Escape se a notificação não chegar (push Express pode estar indisponível) */}
+              {expressWaitSec >= 45 && (
+                <div className="mt-1 space-y-2 border-t border-[#E6E8EC] pt-3 animate-in fade-in duration-300">
+                  <p className="text-[12px] leading-relaxed text-[#475569]">
+                    Não recebeste a notificação no telemóvel? O Multicaixa Express pode estar indisponível neste momento.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={resetMethod}
+                    className="inline-flex w-full items-center justify-center rounded-xl border border-[#0B7A47] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#0B7A47] transition hover:bg-[#F0FBF5]"
+                  >
+                    Pagar por Referência (ATM / Internet Banking) →
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            /* Referência: mostrar entidade + referência */
+            <>
+              {paymentData.payment.paymentUrl ? (
+                <>
+                  <p className="text-center text-sm text-[#475569]">
+                    Clica no botão abaixo para pagar por ATM, Internet Banking ou Multicaixa Express.
+                  </p>
+                  <a href={paymentData.payment.paymentUrl} className={PAY_BUTTON_CLASS}>
+                    PROSSEGUIR PARA PAGAMENTO →
+                  </a>
+                </>
+              ) : (
+                /* Fallback: mostrar entidade + referência directamente */
+                <>
+                  {paymentData.payment.entity && (
+                    <div className="flex items-center justify-between rounded-xl border border-[#E6E8EC] bg-[#F8FAFC] px-4 py-3">
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">Entidade</p>
+                        <p className="mt-0.5 text-2xl font-semibold tabular-nums text-[#0F172A]">{paymentData.payment.entity}</p>
+                      </div>
+                      <button type="button" onClick={() => copyToClipboard(paymentData.payment.entity ?? "", "entity")} aria-label="Copiar entidade" className="ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E6E8EC] bg-white text-[#64748B] transition hover:border-[#0B7A47] hover:text-[#0B7A47]">
+                        {copied === "entity" ? <CheckSmallIcon className="h-4 w-4 text-[#0B7A47]" /> : <CopyIcon className="h-4 w-4" />}
                       </button>
                     </div>
                   )}
-                </div>
-              ) : (
-                /* Referência: mostrar entidade + referência */
-                <>
-                  {paymentData.payment.paymentUrl ? (
-                    <>
-                      <p className="text-center text-sm text-soft/70">
-                        Clica no botão abaixo para pagar por ATM, Internet Banking ou Multicaixa Express.
-                      </p>
-                      <a
-                        href={paymentData.payment.paymentUrl}
-                        className="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-6 py-4 text-sm font-bold uppercase tracking-wider text-[#04140c] transition-all duration-300 hover:scale-[1.02] hover:shadow-glow"
-                      >
-                        <span className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-[650ms] ease-in-out group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-                        <span className="relative">PROSSEGUIR PARA PAGAMENTO →</span>
-                      </a>
-                    </>
-                  ) : (
-                    /* Fallback: mostrar entidade + referência directamente */
-                    <>
-                      {paymentData.payment.entity && (
-                        <div className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-black/25 px-4 py-3">
-                          <div>
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">Entidade</p>
-                            <p className="mt-0.5 text-2xl font-semibold tabular-nums text-ink">{paymentData.payment.entity}</p>
-                          </div>
-                          <button type="button" onClick={() => copyToClipboard(paymentData.payment.entity ?? "", "entity")} aria-label="Copiar entidade" className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-muted transition hover:border-brand/30 hover:text-brand">
-                            {copied === "entity" ? <CheckSmallIcon className="h-4 w-4 text-brand" /> : <CopyIcon className="h-4 w-4" />}
-                          </button>
-                        </div>
-                      )}
-                      <div className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-black/25 px-4 py-3">
-                        <div>
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">Referência</p>
-                          <p className="mt-0.5 text-2xl font-semibold tracking-widest tabular-nums text-ink">{paymentData.payment.reference}</p>
-                        </div>
-                        <button type="button" onClick={() => copyToClipboard(paymentData.payment.reference, "reference")} aria-label="Copiar referência" className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-muted transition hover:border-brand/30 hover:text-brand">
-                          {copied === "reference" ? <CheckSmallIcon className="h-4 w-4 text-brand" /> : <CopyIcon className="h-4 w-4" />}
-                        </button>
-                      </div>
-                    </>
-                  )}
+                  <div className="flex items-center justify-between rounded-xl border border-[#E6E8EC] bg-[#F8FAFC] px-4 py-3">
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">Referência</p>
+                      <p className="mt-0.5 text-2xl font-semibold tracking-widest tabular-nums text-[#0F172A]">{paymentData.payment.reference}</p>
+                    </div>
+                    <button type="button" onClick={() => copyToClipboard(paymentData.payment.reference, "reference")} aria-label="Copiar referência" className="ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E6E8EC] bg-white text-[#64748B] transition hover:border-[#0B7A47] hover:text-[#0B7A47]">
+                      {copied === "reference" ? <CheckSmallIcon className="h-4 w-4 text-[#0B7A47]" /> : <CopyIcon className="h-4 w-4" />}
+                    </button>
+                  </div>
                 </>
               )}
-
-
-
-              {/* Deadline de 24h - só para Referência */}
-              {paymentData.method !== "express" && <ReferenceDeadline />}
-
-              {/* Botão Guardar no WhatsApp - só para Referência */}
-              {paymentData.method !== "express" && paymentData.payment.entity && (
-                <a
-                  href={`https://wa.me/?text=*Referência ${product === "quiz" ? "1M Em Uma Semana" : "Riqueza Oculta"}*%0A%0AEntidade: ${paymentData.payment.entity}%0AReferência: ${paymentData.payment.reference}%0AValor: ${paymentData.payment.amount} Kz%0A%0APaga no ATM ou Internet Banking.%0A%0ASite: ${typeof window !== 'undefined' ? window.location.origin : 'https://riquezaoculta.vercel.app'}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full rounded-xl bg-[#25D366]/10 border border-[#25D366]/30 px-4 py-3 text-sm text-[#25D366] hover:bg-[#25D366]/20 transition"
-                >
-                  <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-                  </svg>
-                  <span className="font-medium">Guardar referência no WhatsApp</span>
-                </a>
-              )}
-
-              {/* Como pagar? - só para Referência */}
-              {paymentData.method !== "express" && (
-                <button
-                  type="button"
-                  onClick={() => setIsHowToPayOpen(true)}
-                  className="flex items-center justify-center gap-1.5 text-[12px] font-medium text-soft hover:text-brand transition w-full"
-                >
-                  <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  Como pagar? Ver guia passo a passo
-                </button>
-              )}
-
-              {/* O que recebes */}
-              <div className="rounded-xl border border-white/[0.07] bg-black/20 px-4 py-3 space-y-2.5">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Após o pagamento recebes</p>
-                {(product === "quiz" ? benefits : benefits.slice(0, 3)).map(item => (
-                  <div key={item} className="flex items-center gap-2.5 text-left">
-                    <CheckSmallIcon className="h-3.5 w-3.5 shrink-0 text-brand" />
-                    <span className="text-[12px] text-soft">{item}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Testemunho rotativo */}
-              <div className="relative rounded-xl border border-white/[0.05] bg-black/20 px-4 py-3 min-h-[80px]">
-                {checkoutTestimonials.map((t, i) => (
-                  <div
-                    key={t.name}
-                    className={`transition-opacity duration-500 ${i === testimonialSlide ? "opacity-100" : "pointer-events-none absolute inset-0 opacity-0 px-4 py-3"}`}
-                  >
-                    <p className="text-[11px] text-soft/80 leading-relaxed italic">&ldquo;{t.text}&rdquo;</p>
-                    <p className="mt-1.5 text-[10px] font-semibold text-brand">— {t.name}</p>
-                  </div>
-                ))}
-              </div>
-
-              <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted">
-                <LockIcon className="h-3 w-3" />
-                Pagamento seguro via Multicaixa / Internet Banking
-              </p>
-              <button type="button" onClick={resetMethod} className="w-full text-center text-[11px] text-muted transition hover:text-soft">
-                ← Mudar método
-              </button>
-            </div>
+            </>
           )}
 
-          {error ? <p className="text-sm text-red-400">{error}</p> : null}
-        </div>
-      </GlassCard>
+          {/* Deadline de 24h - só para Referência */}
+          {paymentData.method !== "express" && <ReferenceDeadline />}
+
+          {/* Botão Guardar no WhatsApp - só para Referência */}
+          {paymentData.method !== "express" && paymentData.payment.entity && (
+            <a
+              href={`https://wa.me/?text=*Referência ${product === "quiz" ? "1M Em Uma Semana" : "Riqueza Oculta"}*%0A%0AEntidade: ${paymentData.payment.entity}%0AReferência: ${paymentData.payment.reference}%0AValor: ${paymentData.payment.amount} Kz%0A%0APaga no ATM ou Internet Banking.%0A%0ASite: ${typeof window !== 'undefined' ? window.location.origin : 'https://riquezaoculta.vercel.app'}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#25D366]/50 bg-[#25D366]/10 px-4 py-3 text-sm text-[#0E7A3E] transition hover:bg-[#25D366]/20"
+            >
+              <svg className="h-5 w-5 text-[#25D366]" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+              </svg>
+              <span className="font-medium">Guardar referência no WhatsApp</span>
+            </a>
+          )}
+
+          {/* Como pagar? - só para Referência */}
+          {paymentData.method !== "express" && (
+            <button
+              type="button"
+              onClick={() => setIsHowToPayOpen(true)}
+              className="flex w-full items-center justify-center gap-1.5 text-[13px] font-medium text-[#0B7A47] transition hover:underline"
+            >
+              <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Como pagar? Ver guia passo a passo
+            </button>
+          )}
+
+          {/* O que recebes */}
+          <div className="space-y-2.5 rounded-xl border border-[#E6E8EC] bg-[#F8FAFC] px-4 py-3">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#64748B]">Após o pagamento recebes</p>
+            {(product === "quiz" ? benefits : benefits.slice(0, 3)).map(item => (
+              <div key={item} className="flex items-center gap-2.5 text-left">
+                <CheckSmallIcon className="h-3.5 w-3.5 shrink-0 text-[#0B7A47]" />
+                <span className="text-[13px] text-[#334155]">{item}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Testemunho rotativo */}
+          <div className="relative min-h-[84px] rounded-xl border border-[#E6E8EC] bg-white px-4 py-3">
+            {checkoutTestimonials.map((t, i) => (
+              <div
+                key={t.name}
+                className={`transition-opacity duration-500 ${i === testimonialSlide ? "opacity-100" : "pointer-events-none absolute inset-0 px-4 py-3 opacity-0"}`}
+              >
+                <p className="text-[13px] italic leading-relaxed text-[#334155]">&ldquo;{t.text}&rdquo;</p>
+                <p className="mt-1.5 text-[12px] font-semibold text-[#0B7A47]">— {t.name}</p>
+              </div>
+            ))}
+          </div>
+
+          <SecureLine>Pagamento seguro via Multicaixa / Internet Banking</SecureLine>
+          <button type="button" onClick={resetMethod} className="w-full text-center text-[12px] text-[#64748B] transition hover:text-[#0F172A]">
+            ← Mudar método
+          </button>
+        </Card>
+      )}
+
+      {error && uiState !== "capture" ? <p className="text-center text-sm text-[#B91C1C]">{error}</p> : null}
 
       {/* FAQ Modal Content */}
       {isFaqOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-[24px] border border-white/[0.08] bg-[#0c0c0c]/95 p-6 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-sm rounded-[18px] border border-[#E6E8EC] bg-white p-6 text-[#0F172A] shadow-2xl">
             <button
               type="button"
               aria-label="Fechar FAQ"
               onClick={() => setIsFaqOpen(false)}
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-muted hover:bg-white/10 hover:text-white transition"
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F9] text-[#64748B] transition hover:bg-[#E2E8F0] hover:text-[#0F172A]"
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
 
-            <h3 className="text-lg font-bold text-white mb-6 pr-8">Como funciona?</h3>
+            <h3 className="mb-6 pr-8 text-lg font-bold text-[#0F172A]">Como funciona?</h3>
 
-            <ul className="space-y-5 text-left mb-6">
+            <ul className="mb-6 space-y-5 text-left">
               <li className="flex gap-4">
-                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand">
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-[#0B7A47]">
                   <span className="text-xs font-bold">1</span>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-white">Confirmação Mágica</p>
-                  <p className="text-[13px] text-soft mt-1 leading-relaxed">Assim que o pagamento for aprovado via Multicaixa ou Express, nós detectamos automaticamente.</p>
+                  <p className="text-sm font-semibold text-[#0F172A]">Confirmação Mágica</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[#64748B]">Assim que o pagamento for aprovado via Multicaixa ou Express, nós detectamos automaticamente.</p>
                 </div>
               </li>
               <li className="flex gap-4">
-                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand">
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-[#0B7A47]">
                   <span className="text-xs font-bold">2</span>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-white">Acesso Libertado</p>
-                  <p className="text-[13px] text-soft mt-1 leading-relaxed">O ecrã actualiza na hora e poderás fazer o download imediato do teu Guia Definitivo.</p>
+                  <p className="text-sm font-semibold text-[#0F172A]">Acesso Libertado</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[#64748B]">O ecrã actualiza na hora e poderás fazer o download imediato do teu Guia Definitivo.</p>
                 </div>
               </li>
               <li className="flex gap-4">
-                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand">
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-[#0B7A47]">
                   <span className="text-xs font-bold">3</span>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-white">Comunidade VIP</p>
-                  <p className="text-[13px] text-soft mt-1 leading-relaxed">Vais receber o link directo para o nosso grupo de alunos no WhatsApp.</p>
+                  <p className="text-sm font-semibold text-[#0F172A]">Comunidade VIP</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[#64748B]">Vais receber o link directo para o nosso grupo de alunos no WhatsApp.</p>
                 </div>
               </li>
             </ul>
 
-            <PrimaryButton onClick={() => setIsFaqOpen(false)}>
+            <PayButton onClick={() => setIsFaqOpen(false)}>
               ENTENDI
-            </PrimaryButton>
+            </PayButton>
           </div>
         </div>
       )}
 
       {/* Como Pagar Modal */}
       {isHowToPayOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-[24px] border border-white/[0.08] bg-[#0c0c0c]/95 p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-[18px] border border-[#E6E8EC] bg-white p-6 text-[#0F172A] shadow-2xl">
             <button
               type="button"
               aria-label="Fechar guia"
               onClick={() => setIsHowToPayOpen(false)}
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-muted hover:bg-white/10 hover:text-white transition"
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F9] text-[#64748B] transition hover:bg-[#E2E8F0] hover:text-[#0F172A]"
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
 
-            <h3 className="text-lg font-bold text-white mb-5 pr-8">Como pagar passo a passo</h3>
+            <h3 className="mb-5 pr-8 text-lg font-bold text-[#0F172A]">Como pagar passo a passo</h3>
 
-            <div className="space-y-5 mb-6 text-left">
+            <div className="mb-6 space-y-5 text-left">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-brand mb-3">Via ATM</p>
+                <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-[#0B7A47]">Via ATM</p>
                 <ol className="space-y-2">
                   {["Introduzir o cartão", "Pagamentos de Serviços", "Referências", "Introduzir Entidade", "Introduzir Referência", "Confirmar valor e aprovação"].map((step, i) => (
                     <li key={step} className="flex items-start gap-2.5">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-[10px] font-bold text-muted mt-0.5">{i + 1}</span>
-                      <span className="text-[12px] text-soft">{step}</span>
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F1F5F9] text-[10px] font-bold text-[#64748B]">{i + 1}</span>
+                      <span className="text-[13px] text-[#334155]">{step}</span>
                     </li>
                   ))}
                 </ol>
               </div>
 
-              <div className="border-t border-white/[0.05] pt-4">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-brand mb-3">Via Internet Banking</p>
+              <div className="border-t border-[#E6E8EC] pt-4">
+                <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-[#0B7A47]">Via Internet Banking</p>
                 <ol className="space-y-2">
                   {["Aceder ao teu banco online", "Transferências / Pagamentos", "Pagar por Referência", "Introduzir Entidade + Referência + Valor", "Confirmar operação"].map((step, i) => (
                     <li key={step} className="flex items-start gap-2.5">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-[10px] font-bold text-muted mt-0.5">{i + 1}</span>
-                      <span className="text-[12px] text-soft">{step}</span>
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F1F5F9] text-[10px] font-bold text-[#64748B]">{i + 1}</span>
+                      <span className="text-[13px] text-[#334155]">{step}</span>
                     </li>
                   ))}
                 </ol>
               </div>
             </div>
 
-            <PrimaryButton onClick={() => setIsHowToPayOpen(false)}>
+            <PayButton onClick={() => setIsHowToPayOpen(false)}>
               ENTENDI
-            </PrimaryButton>
+            </PayButton>
           </div>
         </div>
       )}
-    </FunnelShell>
+    </CheckoutShell>
   );
 }
 

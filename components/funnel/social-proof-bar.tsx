@@ -27,7 +27,8 @@ function minutesFor(i: number) {
   return ((i * 7 + 2) % 14) + 1;
 }
 
-export function SocialProofBar() {
+/** `light`: versão discreta para o checkout claro (sem caixa, texto escuro). */
+export function SocialProofBar({ variant = "dark" }: { variant?: "dark" | "light" } = {}) {
   // Seed inicial único (variação realista entre visitantes); a partir daí é determinístico.
   const [index, setIndex] = useState(() => Math.floor(Math.random() * BUYERS.length));
   const [visible, setVisible] = useState(true);
@@ -45,6 +46,24 @@ export function SocialProofBar() {
 
   const buyer = BUYERS[index];
   const minutes = minutesFor(index);
+
+  if (variant === "light") {
+    return (
+      <div
+        className={`flex items-center justify-center gap-2 text-[12px] leading-tight transition-all duration-400 ${
+          visible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1"
+        }`}
+      >
+        <span className="relative flex h-2 w-2 shrink-0">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#22C55E] opacity-60" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#16A34A]" />
+        </span>
+        <span className="text-[#64748B]">
+          <strong className="font-semibold text-[#0F172A]">{buyer.name}</strong> de {buyer.city} comprou há {minutes} min
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full rounded-lg bg-brand/[0.08] border border-brand/15 px-3 py-2 mb-4">

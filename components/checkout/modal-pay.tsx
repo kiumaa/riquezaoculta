@@ -42,8 +42,9 @@ function sendFunnelEvent(event: FunnelEvent, reference?: string) {
   }
 }
 
+// Tema claro do checkout: verde escuro da marca com texto branco (contraste em fundo branco).
 const BUTTON_CLASS =
-  "group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-5 py-3.5 text-sm font-semibold text-[#04140c] shadow-hero transition-all duration-300 hover:scale-[1.02] hover:shadow-glow active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:text-base";
+  "inline-flex min-h-[52px] w-full items-center justify-center rounded-xl bg-[#0B7A47] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition hover:bg-[#096A3D] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B7A47] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
 
 export function ModalPay({ product, name, phone, orderBump, affiliateToken, resumeToken, amount, contentName: mainName, onPaid }: ModalPayProps) {
   const [loading, setLoading] = useState(false);
@@ -262,30 +263,27 @@ export function ModalPay({ product, name, phone, orderBump, affiliateToken, resu
         onClick={rescue ? handleRetryClick : handlePayClick}
         disabled={loading}
       >
-        <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-[650ms] ease-in-out group-hover:translate-x-full" />
-        <span className="relative">
-          {loading ? "A preparar o pagamento..." : rescue ? "Tentar outra vez" : "Pagar com Multicaixa"}
-        </span>
+        {loading ? "A preparar o pagamento..." : rescue ? "Tentar outra vez" : "Pagar com Multicaixa"}
       </button>
 
       {error && (
-        <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/[0.08] px-3 py-2 text-center text-xs text-red-300">
+        <p role="alert" className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-center text-[13px] text-[#B91C1C]">
           {error}
         </p>
       )}
 
       {rescue && !open && (
-        <div className="space-y-3 rounded-xl border border-white/[0.12] bg-white/[0.04] px-4 py-4 text-left">
-          <p className="text-sm font-semibold text-white">Tiveste algum problema?</p>
-          <ul className="space-y-1.5 text-xs leading-relaxed text-soft">
+        <div className="space-y-3 rounded-xl border border-[#E6E8EC] bg-[#F8FAFC] px-4 py-4 text-left">
+          <p className="text-sm font-semibold text-[#0F172A]">Tiveste algum problema?</p>
+          <ul className="space-y-1.5 text-[13px] leading-relaxed text-[#475569]">
             <li>
-              <strong className="text-white">Express:</strong> abre a app Multicaixa Express e aceita
+              <strong className="text-[#0F172A]">Express:</strong> abre a app Multicaixa Express e aceita
             </li>
             <li>
-              <strong className="text-white">Referência:</strong> paga no ATM ou na app do teu banco
+              <strong className="text-[#0F172A]">Referência:</strong> paga no ATM ou na app do teu banco
             </li>
           </ul>
-          <button type="button" onClick={openSofia} className="w-full text-center text-xs font-medium text-brandBright underline underline-offset-4">
+          <button type="button" onClick={openSofia} className="w-full text-center text-[13px] font-medium text-[#0B7A47] underline underline-offset-4">
             Falar com a Sofia
           </button>
         </div>
@@ -299,10 +297,10 @@ export function ModalPay({ product, name, phone, orderBump, affiliateToken, resu
             e.preventDefault();
             closeModal();
           }}
-          className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden bg-[#0c130e] p-0 text-white backdrop:bg-black/80 sm:m-auto sm:h-[min(760px,92dvh)] sm:max-w-md sm:rounded-2xl sm:border sm:border-white/10"
+          className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden bg-white p-0 text-[#0F172A] backdrop:bg-[#0F172A]/60 sm:m-auto sm:h-[min(760px,92dvh)] sm:max-w-md sm:rounded-2xl sm:border sm:border-[#E6E8EC]"
         >
           <div className="flex h-full flex-col">
-            <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 px-4">
+            <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#E6E8EC] bg-white px-4">
               <h2 id="modal-pay-title" className="text-sm font-semibold">
                 Pagamento Multicaixa
               </h2>
@@ -310,7 +308,7 @@ export function ModalPay({ product, name, phone, orderBump, affiliateToken, resu
                 type="button"
                 aria-label="Fechar"
                 onClick={closeModal}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-xl leading-none text-soft hover:bg-white/10 hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-xl leading-none text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
               >
                 <span aria-hidden="true">×</span>
               </button>
