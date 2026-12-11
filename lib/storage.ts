@@ -610,6 +610,74 @@ export async function hasPaidCheckoutSince(phone: string, since: Date): Promise<
   }
 }
 
+function isModalPayload(p: unknown): p is { flow: "modal"; product?: unknown; orderBump?: unknown; modalUrl?: unknown } {
+  return !!p && typeof p === "object" && (p as { flow?: unknown }).flow === "modal";
+}
+
+/**
+ * Checkout modal `pending` mais recente do mesmo telefone/produto/bump, criado há menos de `sinceMs`,
+ * com `modalUrl` guardado (permite reutilizar a cobrança em vez de criar outra).
+ * Em erro devolve null: no pior caso cria-se uma segunda cobrança, o que é seguro.
+ */
+export async function findRecentPendingModalCheckout(q: {
+  phone: string;
+  product: string;
+  orderBump: boolean;
+  sinceMs: number;
+}): Promise<CheckoutRecord | null> {
+  try {
+    const p = normalizePhone(q.phone);
+    const variants = phoneVariants(p);
+    const since = new Date(Date.now() - q.sinceMs);
+    const matches = (c: CheckoutRecord) => {
+      const payload = c.providerPayload;
+      return (
+        c.status === "pending" &&
+        isModalPayload(payload) &&
+        payload.product === q.product &&
+        payload.orderBump === q.orderBump &&
+        typeof payload.modalUrl === "string" &&
+        payload.modalUrl.length > 0
+      );
+    };
+
+    if (db) {
+      const rows = await db
+        .select()
+        .from(checkouts)
+        .where(and(inArray(checkouts.phone, variants), eq(checkouts.status, "pending"), gte(checkouts.createdAt, since)))
+        .orderBy(desc(checkouts.createdAt))
+        .limit(20);
+      for (const row of rows) {
+        const rec: CheckoutRecord = {
+          reference: row.reference,
+          name: row.name,
+          phone: row.phone,
+          entity: row.entity,
+          paymentReference: row.paymentReference,
+          amount: row.amount,
+          status: row.status,
+          providerPayload: row.providerPayload,
+          affiliateToken: row.affiliateToken ?? null,
+          createdAt: row.createdAt.toISOString(),
+          updatedAt: row.updatedAt.toISOString()
+        };
+        if (matches(rec)) return rec;
+      }
+      return null;
+    }
+
+    const data = await readFallback();
+    const found = data.checkouts
+      .filter(c => variants.includes(c.phone) && new Date(c.createdAt).getTime() >= since.getTime() && matches(c))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return found[0] ?? null;
+  } catch (err) {
+    logError("Checkout", "Falha ao procurar checkout modal pendente (cria nova cobrança)", err);
+    return null;
+  }
+}
+
 export async function getCommunicationLogs(filter: { reference?: string; phone?: string; limit?: number }): Promise<CommunicationLog[]> {
   const limit = filter.limit ?? 50;
   try {
