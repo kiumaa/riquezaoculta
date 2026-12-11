@@ -56,7 +56,7 @@ type PagedCheckouts = {
 
 function ProductBadge({ amount, providerPayload }: { amount: number; providerPayload: unknown }) {
   const payload = providerPayload as Record<string, unknown> | null;
-  const isQuiz = payload?.product === "quiz" || amount === 1000;
+  const isQuiz = payload?.product === "quiz";
   const isUpsell = payload?.product === "ebook_upsell";
 
   if (isQuiz) {

@@ -22,9 +22,9 @@ type Settings = {
 
 const SETTINGS_DEFAULTS: Settings = { priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999 };
 
-// In-memory cache for settings (60 seconds TTL)
-let settingsCache: { data: Settings; expires: number } | null = null;
-const SETTINGS_CACHE_TTL = 60000;
+// Sem cache em memória: cada instância lia o seu valor durante 60 s e uma alteração no admin
+// demorava a chegar ao funil. A leitura é uma query pequena; as páginas ISR são renovadas
+// por revalidatePath quando o admin grava (lib/revalidate-funnel.ts).
 
 type RuntimeData = {
   leads: LeadPayload[];
@@ -787,11 +787,6 @@ export async function getCommunicationLogs(filter: { reference?: string; phone?:
 }
 
 export async function getSettings(): Promise<Settings> {
-  // Check cache first
-  if (settingsCache && Date.now() < settingsCache.expires) {
-    return settingsCache.data;
-  }
-
   let result: Settings;
 
   if (db) {
@@ -814,14 +809,7 @@ export async function getSettings(): Promise<Settings> {
     result = { ...SETTINGS_DEFAULTS, ...(data.settings ?? {}) };
   }
 
-  // Update cache
-  settingsCache = { data: result, expires: Date.now() + SETTINGS_CACHE_TTL };
   return result;
-}
-
-export function invalidateSettingsCache(): void {
-  settingsCache = null;
-  console.log("[Settings] Cache invalidated");
 }
 
 export async function updateSettings(patch: Partial<Settings>): Promise<void> {
@@ -837,8 +825,6 @@ export async function updateSettings(patch: Partial<Settings>): Promise<void> {
     data.settings = { ...SETTINGS_DEFAULTS, ...(data.settings ?? {}), ...patch };
     await writeFallback(data);
   }
-  // Invalidate cache so new settings are immediately available
-  invalidateSettingsCache();
 }
 
 export async function clearAllLeads(): Promise<number> {
@@ -1159,7 +1145,7 @@ export const FUNNEL_CONTENT_DEFAULTS: Record<string, Record<string, string>> = {
     quick_reply_1: "É seguro pagar aqui?",
     quick_reply_2: "O que recebo exactamente?",
     quick_reply_3: "Como pago no ATM?",
-    quick_reply_4: "2499 Kz é muito caro?",
+    quick_reply_4: "{preço} é muito caro?",
     vip_cta: "Aceder ao Grupo VIP →",
     vip_context_payment: "Ainda estás a confirmar o pagamento. O grupo fica disponível após confirmação.",
     vip_context_confirmed: "Pagamento confirmado! Entra na comunidade.",

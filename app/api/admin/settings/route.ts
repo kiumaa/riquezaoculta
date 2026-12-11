@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
 import { getPaymentFlowSettings, getSettings, getWhatsAppGroupLink, updateSettings, upsertSetting } from "@/lib/storage";
 import { z } from "zod";
+import { revalidateFunnel } from "@/lib/revalidate-funnel";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   if (!(await isAdmin())) {
@@ -43,6 +46,7 @@ export async function PATCH(req: NextRequest) {
     paymentFlow !== undefined ? upsertSetting("payment_flow", paymentFlow) : Promise.resolve(),
     humanCloseEnabled !== undefined ? upsertSetting("human_close_enabled", String(humanCloseEnabled)) : Promise.resolve(),
   ]);
+  revalidateFunnel();
 
   const [s, waLink, pf] = await Promise.all([getSettings(), getWhatsAppGroupLink(), getPaymentFlowSettings()]);
   return NextResponse.json({ ...s, whatsappGroupLink: waLink, ...pf });

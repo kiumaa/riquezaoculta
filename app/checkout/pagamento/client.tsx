@@ -22,6 +22,7 @@ import { formatPriceKz } from "@/lib/format";
 import { SocialProofBar } from "@/components/funnel/social-proof-bar";
 import { ChatWidget } from "@/components/funnel/chat-widget";
 import { ModalPay } from "@/components/checkout/modal-pay";
+import { AccessLoader } from "@/components/funnel/access-loader";
 import { CURRENT_CATALOG, checkoutCopy, isPaidForCurrentCatalog, paidCheckoutView, productNames } from "@/lib/catalog";
 import dynamic from "next/dynamic";
 import animationData from "@/assets/Future tech Ui.json";
@@ -209,7 +210,7 @@ function CheckoutPagamentoInner({
   prefill,
   resumeToken,
 }: {
-  initialPrices: { priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump?: number };
+  initialPrices: { priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump: number };
   whatsappLink: string;
   content: PaymentContent;
   produto: Record<string, string>;
@@ -277,6 +278,13 @@ function CheckoutPagamentoInner({
     return () => { cancelled = true; };
   }, [isProductPaid, product, paymentReference]);
   const paidView = paidCheckoutView(paidVerify);
+
+  // A entrega é só uma: o /acesso. Com o pagamento confirmado, o checkout passa para lá
+  // (mostra o mesmo ecrã de passagem) em vez de desenhar a sua própria entrega.
+  const goToAccess = product !== "quiz" && isProductPaid && !!paymentReference;
+  useEffect(() => {
+    if (goToAccess && paymentReference) router.replace(`/acesso?ref=${encodeURIComponent(paymentReference)}`);
+  }, [goToAccess, paymentReference, router]);
 
   useEffect(() => {
     if (!isProductPaid && paymentStatus === "paid") {
@@ -367,7 +375,7 @@ function CheckoutPagamentoInner({
   const cdMm = String(Math.floor((countdownSeconds % 3600) / 60)).padStart(2, "0");
   const cdSs = String(countdownSeconds % 60).padStart(2, "0");
 
-  const ORDER_BUMP_PRICE = initialPrices.priceOrderBump ?? 999;
+  const ORDER_BUMP_PRICE = initialPrices.priceOrderBump;
   const totalPrice = prices.pricePromo + (orderBumpChecked ? ORDER_BUMP_PRICE : 0);
 
   const checkoutTestimonials = [
@@ -624,6 +632,7 @@ function CheckoutPagamentoInner({
   }
 
   /* ── Estado: pagamento confirmado ── */
+  if (goToAccess) return <AccessLoader />;
   if (isProductPaid) {
     const isQuiz = product === "quiz";
     return (
@@ -712,7 +721,7 @@ function CheckoutPagamentoInner({
 
   return (
     <CheckoutShell>
-      <ChatWidget quickReplies={content.quick_replies} />
+      <ChatWidget quickReplies={content.quick_replies} pricePromo={prices.pricePromo} />
 
       {/* Social proof: barra discreta junto ao topo */}
       <SocialProofBar variant="light" />
@@ -934,7 +943,7 @@ function CheckoutPagamentoInner({
               } else {
                 useFunnelStore.getState().setEbookPaid(true, CURRENT_CATALOG);
               }
-              router.push(`/acesso?ref=${encodeURIComponent(reference)}`);
+              // O efeito goToAccess leva ao /acesso; o quiz mostra o seu ecrã aqui.
             }}
           />
           <TrustSeals />
@@ -1336,7 +1345,7 @@ export default function CheckoutPagamentoClient({
   prefill,
   resumeToken,
 }: {
-  initialPrices: { priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump?: number };
+  initialPrices: { priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump: number };
   whatsappLink: string;
   content: PaymentContent;
   produto: Record<string, string>;

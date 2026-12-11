@@ -8,17 +8,21 @@ import sofiaAvatar from "@/public/ChatGPT Image 11_03_2026, 17_06_24.png";
 
 type Message = { role: "user" | "assistant"; content: string };
 
+import { withPrice } from "@/lib/chat-quick-replies";
+
 const DEFAULT_QUICK_REPLIES = [
   "É seguro pagar aqui?",
   "O que recebo exactamente?",
   "Como pago no ATM?",
-  "2499 Kz é muito caro?",
+  "{preço} é muito caro?",
 ];
 
 export function ChatWidget({
   quickReplies = DEFAULT_QUICK_REPLIES,
+  pricePromo,
 }: {
   quickReplies?: string[];
+  pricePromo?: number;
 } = {}) {
   const name = useFunnelStore(state => state.name);
   const [isOpen, setIsOpen] = useState(false);
@@ -234,7 +238,7 @@ export function ChatWidget({
             {/* Quick replies — only before first message */}
             {messages.length === 0 && (
               <div className="flex flex-wrap gap-2 pl-11">
-                {quickReplies.map((q: string) => (
+                {quickReplies.filter(Boolean).map(raw => withPrice(raw, pricePromo)).map((q: string) => (
                   <button
                     key={q}
                     type="button"

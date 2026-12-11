@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { GlassCard } from "@/components/funnel/glass-card";
@@ -9,8 +8,12 @@ import { UpsellModal } from "@/components/funnel/upsell-modal";
 import { useFunnelStore } from "@/lib/store/funnel-store";
 import { trackEvent } from "@/lib/pixel";
 import { bumpDeliverableId, productNames, type Catalog } from "@/lib/catalog";
+import { AccessLoader } from "@/components/funnel/access-loader";
 
-const WHATSAPP_GROUP_LINK = "https://chat.whatsapp.com/EY84u93L1uy3CSOFF6mBl7?mode=gi_t";
+// Só se usa se /api/settings falhar; o link certo vem do admin (Definições do funil).
+const FALLBACK_WHATSAPP_GROUP_LINK = "https://chat.whatsapp.com/EY84u93L1uy3CSOFF6mBl7";
+// Se a verificação demorar, a entrega aparece na mesma, com um botão genérico.
+const DETAILS_TIMEOUT_MS = 6000;
 
 export default function AcessoPage() {
   const router = useRouter();
@@ -28,6 +31,10 @@ export default function AcessoPage() {
   const [items, setItems] = useState<{ id: string; title: string }[]>([]);
   // Catálogo do checkout pago (vem do /api/payment/verify); null enquanto carrega.
   const [catalog, setCatalog] = useState<Catalog | null>(null);
+  // A entrega só aparece com tudo pronto (entregáveis, catálogo e link do grupo): sem isto
+  // o ecrã mudava de texto e de botões à frente do cliente.
+  const [detailsLoaded, setDetailsLoaded] = useState(false);
+  const [whatsappLink, setWhatsappLink] = useState<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -42,7 +49,7 @@ export default function AcessoPage() {
     // Check if we've already shown upsell this session
     const hasSeenUpsell = sessionStorage.getItem("ro_upsell_shown");
     
-    if (ebookPaid && !hasSeenUpsell && !upsellDeclined) {
+    if (ebookPaid && detailsLoaded && !hasSeenUpsell && !upsellDeclined) {
       // Small delay for better UX
       const timer = setTimeout(() => {
         setShowUpsell(true);
@@ -52,7 +59,7 @@ export default function AcessoPage() {
       
       return () => clearTimeout(timer);
     }
-  }, [mounted, ebookPaid, upsellDeclined]);
+  }, [mounted, ebookPaid, detailsLoaded, upsellDeclined]);
 
   // Verifica uma referência vinda no URL (?ref=) — permite aceder a partir do
   // link do WhatsApp em QUALQUER dispositivo, sem depender do estado do browser.
@@ -80,15 +87,46 @@ export default function AcessoPage() {
     if (!mounted) return;
     const ref = paymentReference || verifiedRef;
     const okPaid = (ebookPaid && !!paymentReference) || !!verifiedRef;
-    if (!ref || !okPaid || items.length > 0) return;
+    if (!ref || !okPaid) return;
+    if (items.length > 0) {
+      setDetailsLoaded(true);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(() => setDetailsLoaded(true), DETAILS_TIMEOUT_MS);
     fetch(`/api/payment/verify/${encodeURIComponent(ref)}`)
       .then(r => (r.ok ? r.json() : null))
       .then(d => {
+        if (cancelled) return;
         if (Array.isArray(d?.items) && d.items.length > 0) setItems(d.items);
         if (d?.catalog === "v1" || d?.catalog === "v2") setCatalog(d.catalog);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setDetailsLoaded(true);
+        clearTimeout(timer);
+      });
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [mounted, paymentReference, verifiedRef, ebookPaid, items.length]);
+
+  // Link do grupo VIP: o que está no admin.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/settings", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (!cancelled) setWhatsappLink(typeof d?.whatsappLink === "string" && d.whatsappLink ? d.whatsappLink : FALLBACK_WHATSAPP_GROUP_LINK);
+      })
+      .catch(() => {
+        if (!cancelled) setWhatsappLink(FALLBACK_WHATSAPP_GROUP_LINK);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Sem acesso válido (nem store nem ?ref pago) → volta ao funil.
   useEffect(() => {
@@ -126,14 +164,8 @@ export default function AcessoPage() {
 
   // Enquanto monta/verifica, ou se ainda não há acesso válido, mostra loader
   // (o efeito de redirect trata dos casos sem acesso possível).
-  if (!mounted || verifying || !effectivePaid || !effectiveRef) {
-    return (
-      <FunnelShell>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
-        </div>
-      </FunnelShell>
-    );
+  if (!mounted || verifying || !effectivePaid || !effectiveRef || !detailsLoaded || !whatsappLink) {
+    return <AccessLoader />;
   }
 
   // Um botão por entregável. Enquanto a lista carrega, um botão sem `item`: o servidor
@@ -198,14 +230,14 @@ export default function AcessoPage() {
             <div className="space-y-3">
               {downloadButtons}
 
-              <Link
-                href={WHATSAPP_GROUP_LINK}
+              <a
+                href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex w-full items-center justify-center rounded-xl border border-brand/25 bg-brand/[0.08] px-6 py-3.5 text-sm font-semibold text-brandBright transition-all duration-300 hover:bg-brand/[0.14]"
               >
                 Aceder ao Grupo VIP →
-              </Link>
+              </a>
             </div>
           </div>
         </GlassCard>
@@ -264,8 +296,8 @@ export default function AcessoPage() {
             <div className="space-y-3">
               {downloadButtons}
 
-              <Link
-                href={WHATSAPP_GROUP_LINK}
+              <a
+                href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex w-full items-center justify-center rounded-xl border border-[#25D366]/30 bg-[#25D366]/10 px-6 py-3.5 text-sm font-semibold text-[#25D366] transition-all duration-300 hover:bg-[#25D366]/20"
@@ -274,7 +306,7 @@ export default function AcessoPage() {
                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
                 </svg>
                 Aceder ao Grupo VIP →
-              </Link>
+              </a>
             </div>
 
             {/* Trust indicators */}

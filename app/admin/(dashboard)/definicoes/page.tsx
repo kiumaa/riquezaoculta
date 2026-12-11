@@ -1,6 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
+import { formatPriceKz } from "@/lib/format";
+
+type SettingsForm = {
+  priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump: number;
+  paymentFlow: "modal" | "legacy"; humanCloseEnabled: boolean;
+};
+// Sem valores inventados: até a API responder os campos ficam vazios e não se pode gravar.
+const EMPTY: SettingsForm = { priceOriginal: 0, pricePromo: 0, priceQuiz: 0, priceOrderBump: 0, paymentFlow: "modal", humanCloseEnabled: false };
+const NAMES = productNames(CURRENT_CATALOG);
 
 // Icons
 const SettingsIcon = <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>;
@@ -8,8 +18,9 @@ const WarningIcon = <svg className="w-5 h-5" fill="none" stroke="currentColor" v
 const CheckIcon = <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>;
 
 export default function DefinicoesPage() {
-  const [prices, setPrices] = useState({ priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999, paymentFlow: "modal" as "modal" | "legacy", humanCloseEnabled: false });
-  const [form, setForm] = useState({ priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999, paymentFlow: "modal" as "modal" | "legacy", humanCloseEnabled: false });
+  const [prices, setPrices] = useState<SettingsForm>(EMPTY);
+  const [form, setForm] = useState<SettingsForm>(EMPTY);
+  const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<"saved" | "error" | null>(null);
   const [confirm, setConfirm] = useState<{ leads: boolean; checkouts: boolean }>({ leads: false, checkouts: false });
@@ -19,13 +30,14 @@ export default function DefinicoesPage() {
   const [testBusy, setTestBusy] = useState(false);
 
   const fetchSettings = useCallback(async () => {
-    const res = await fetch("/api/admin/settings");
-    if (res.ok) { const s = await res.json(); setPrices(s); setForm(s); }
+    const res = await fetch("/api/admin/settings", { cache: "no-store" });
+    if (res.ok) { const s = await res.json(); setPrices(s); setForm(s); setLoaded(true); }
   }, []);
 
   useEffect(() => { fetchSettings(); }, [fetchSettings]);
 
   async function saveSettings() {
+    if (!loaded) return;
     setSaving(true); setFeedback(null);
     try {
       const res = await fetch("/api/admin/settings", {
@@ -81,19 +93,19 @@ export default function DefinicoesPage() {
           <span className="text-brand">{SettingsIcon}</span>
           <div>
             <h2 className="text-sm font-bold text-ink">Configuração de Preços</h2>
-            <p className="text-[11px] text-muted">Altera os preços exibidos no funil de vendas</p>
+            <p className="text-[11px] text-muted">{NAMES.main}. Ao gravar, o funil e o checkout mudam logo.</p>
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label htmlFor="price-original" className="text-[10px] font-bold uppercase tracking-widest text-muted">Preço Original Ebook (Kz)</label>
-            <input id="price-original" type="number" min={1} value={form.priceOriginal}
+            <label htmlFor="price-original" className="text-[10px] font-bold uppercase tracking-widest text-muted">Preço riscado (Kz)</label>
+            <input id="price-original" type="number" min={1} value={loaded ? form.priceOriginal : ""} disabled={!loaded}
               onChange={e => setForm(f => ({ ...f, priceOriginal: Number(e.target.value) }))}
               className="w-full rounded-xl border border-white/[0.08] bg-black/30 px-4 py-2.5 text-base font-semibold text-ink focus:border-brand/50 focus:outline-none" />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="price-promo" className="text-[10px] font-bold uppercase tracking-widest text-muted">Preço Promocional Ebook (Kz)</label>
-            <input id="price-promo" type="number" min={1} value={form.pricePromo}
+            <label htmlFor="price-promo" className="text-[10px] font-bold uppercase tracking-widest text-muted">Preço de venda (Kz)</label>
+            <input id="price-promo" type="number" min={1} value={loaded ? form.pricePromo : ""} disabled={!loaded}
               onChange={e => setForm(f => ({ ...f, pricePromo: Number(e.target.value) }))}
               className="w-full rounded-xl border border-white/[0.08] bg-black/30 px-4 py-2.5 text-base font-semibold text-ink focus:border-brand/50 focus:outline-none" />
           </div>
@@ -106,42 +118,53 @@ export default function DefinicoesPage() {
           </div>
           <div className="max-w-xs space-y-1.5">
             <label htmlFor="price-quiz" className="text-[10px] font-bold uppercase tracking-widest text-muted">Preço da Análise do Quiz (Kz)</label>
-            <input id="price-quiz" type="number" min={1} value={form.priceQuiz}
+            <input id="price-quiz" type="number" min={1} value={loaded ? form.priceQuiz : ""} disabled={!loaded}
               onChange={e => setForm(f => ({ ...f, priceQuiz: Number(e.target.value) }))}
               className="w-full rounded-xl border border-accent/30 bg-accent/5 px-4 py-2.5 text-base font-semibold text-ink focus:border-accent/60 focus:outline-none" />
-            <p className="text-[10px] text-muted">Atual: <strong className="text-accent">{prices.priceQuiz.toLocaleString("pt-AO")} Kz</strong></p>
+            <p className="text-[10px] text-muted">Atual: <strong className="text-accent">{loaded ? formatPriceKz(prices.priceQuiz) : "—"}</strong></p>
           </div>
         </div>
         {/* Preço do Order Bump */}
         <div className="border-t border-white/[0.05] pt-4">
           <div className="flex items-center gap-2 mb-3">
             <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 border border-brand/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-brand">📦 Order Bump</span>
-            <span className="text-[11px] text-muted">Upsell no momento de checkout (Guia Riqueza Oculta)</span>
+            <span className="text-[11px] text-muted">Extra no checkout: {NAMES.bump}</span>
           </div>
           <div className="max-w-xs space-y-1.5">
             <label htmlFor="price-order-bump" className="text-[10px] font-bold uppercase tracking-widest text-muted">Preço do Order Bump (Kz)</label>
-            <input id="price-order-bump" type="number" min={1} value={form.priceOrderBump}
+            <input id="price-order-bump" type="number" min={1} value={loaded ? form.priceOrderBump : ""} disabled={!loaded}
               onChange={e => setForm(f => ({ ...f, priceOrderBump: Number(e.target.value) }))}
               className="w-full rounded-xl border border-brand/30 bg-brand/5 px-4 py-2.5 text-base font-semibold text-ink focus:border-brand/60 focus:outline-none" />
-            <p className="text-[10px] text-muted">Atual: <strong className="text-brand">{prices.priceOrderBump?.toLocaleString("pt-AO") ?? "999"} Kz</strong></p>
+            <p className="text-[10px] text-muted">Atual: <strong className="text-brand">{loaded ? formatPriceKz(prices.priceOrderBump) : "—"}</strong></p>
           </div>
         </div>
         <div className="flex items-center gap-4 flex-wrap">
-          <button type="button" onClick={saveSettings} disabled={saving}
+          <button type="button" onClick={saveSettings} disabled={saving || !loaded}
             className="rounded-xl bg-gradient-to-r from-brandDark to-brand px-5 py-2.5 text-sm font-bold text-[#04140c] transition hover:opacity-90 disabled:opacity-50">
             {saving ? "A guardar..." : "Guardar Preços"}
           </button>
           {feedback === "saved" && (
             <p className="text-xs font-semibold text-brand flex items-center gap-1">
               <span className="w-4 h-4">{CheckIcon}</span>
-              Guardado com sucesso
+              Guardado. Já está no site.
             </p>
           )}
           {feedback === "error"  && <p className="text-xs font-semibold text-red-400">Erro ao guardar</p>}
           <p className="text-xs text-muted ml-auto">
-            Desconto Ebook: <strong className="text-ink">{prices.priceOriginal > 0 ? Math.round((1 - prices.pricePromo / prices.priceOriginal) * 100) : 0}%</strong>
+            Desconto: <strong className="text-ink">{loaded && prices.priceOriginal > 0 ? `${Math.round((1 - prices.pricePromo / prices.priceOriginal) * 100)}%` : "—"}</strong>
           </p>
         </div>
+        {loaded && (
+          <div className="rounded-xl border border-white/[0.06] bg-black/20 px-4 py-3 text-[12px] text-muted space-y-1">
+            <p className="text-[10px] font-bold uppercase tracking-widest">O que o cliente vê agora</p>
+            <p>
+              <span className="line-through">{formatPriceKz(prices.priceOriginal)}</span>{" "}
+              <strong className="text-ink">{formatPriceKz(prices.pricePromo)}</strong>
+              {" · com o extra: "}
+              <strong className="text-ink">{formatPriceKz(prices.pricePromo + prices.priceOrderBump)}</strong>
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Pagamento */}
@@ -175,11 +198,11 @@ export default function DefinicoesPage() {
           </button>
         </div>
         <div className="flex items-center gap-4 flex-wrap">
-          <button type="button" onClick={saveSettings} disabled={saving}
+          <button type="button" onClick={saveSettings} disabled={saving || !loaded}
             className="rounded-xl bg-gradient-to-r from-brandDark to-brand px-5 py-2.5 text-sm font-bold text-[#04140c] transition hover:opacity-90 disabled:opacity-50">
             {saving ? "A guardar..." : "Guardar"}
           </button>
-          <p className="text-[11px] text-muted">Estado: <strong className="text-brand">{prices.paymentFlow === "modal" ? "Modal" : "Legado"}</strong></p>
+          <p className="text-[11px] text-muted">Estado: <strong className="text-brand">{!loaded ? "—" : prices.paymentFlow === "modal" ? "Modal" : "Legado"}</strong></p>
         </div>
         <div className="border-t border-white/[0.05] pt-4 flex items-center gap-3 flex-wrap">
           <button type="button" onClick={() => setPaymentTest("modal")} disabled={testBusy}
