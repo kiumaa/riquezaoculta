@@ -141,7 +141,7 @@ export function ChatWidget({
           </button>
           <button type="button" onClick={openChat} className="block text-left">
             <p className="text-[12px] leading-snug text-soft">
-              {firstName ? `${firstName}, ` : ""}tens alguma dúvida antes de avançar? Pergunta-me 👋
+              {firstName ? `${firstName}, precisas de ajuda?` : "Precisas de ajuda?"}
             </p>
           </button>
         </div>
@@ -158,7 +158,7 @@ export function ChatWidget({
         >
           {/* Label */}
           <span className="max-sm:hidden whitespace-nowrap rounded-full bg-[#0c130e]/90 border border-white/[0.10] px-2.5 py-1 text-[11px] font-medium text-soft shadow-md backdrop-blur-sm">
-            Precisa de ajuda?
+            Precisas de ajuda?
           </span>
           {/* Avatar + dot */}
           <div className="relative shrink-0">
