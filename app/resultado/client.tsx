@@ -6,6 +6,8 @@ import { ChatWidget } from "@/components/funnel/chat-widget";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { GlassCard } from "@/components/funnel/glass-card";
 import { PrimaryButton } from "@/components/funnel/primary-button";
+import { ProvasLeitores } from "@/components/funnel/provas-leitores";
+import { SocialProofBar } from "@/components/funnel/social-proof-bar";
 import { getFuga } from "@/lib/diagnostico/engine";
 import { FUGAS } from "@/lib/diagnostico/fugas";
 import { formatPriceKz } from "@/lib/format";
@@ -154,12 +156,18 @@ export default function ResultadoClient({
               {content.guarantee_text}
             </p>
 
+            <SocialProofBar />
+
             <PrimaryButton type="button" onClick={onCta} className="min-h-[56px] text-base focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg">
               {content.cta_text}
             </PrimaryButton>
 
             <p className="text-center text-sm text-soft">{content.closing_text}</p>
           </section>
+        </GlassCard>
+
+        <GlassCard>
+          <ProvasLeitores />
         </GlassCard>
       </div>
     </FunnelShell>
