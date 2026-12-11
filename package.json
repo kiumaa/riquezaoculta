@@ -12,7 +12,6 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
-    "@fontsource/space-grotesk": "^5.2.10",
     "@neondatabase/serverless": "^1.0.2",
     "drizzle-orm": "^0.44.5",
     "jose": "^6.2.1",

@@ -21,7 +21,7 @@ body {
     radial-gradient(640px 400px at -6% 106%, rgba(21, 182, 99, 0.10), transparent),
     radial-gradient(400px 300px at 50% 115%, rgba(74, 245, 154, 0.06), transparent),
     linear-gradient(180deg, rgba(255, 255, 255, 0.015) 0%, rgba(0, 0, 0, 0) 30%);
-  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;

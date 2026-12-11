@@ -1,12 +1,13 @@
 import Script from "next/script";
 import type { Metadata, Viewport } from "next";
-import "@fontsource/space-grotesk/300.css";
-import "@fontsource/space-grotesk/400.css";
-import "@fontsource/space-grotesk/500.css";
-import "@fontsource/space-grotesk/600.css";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { JourneyTracker } from "@/components/JourneyTracker";
 import { AffiliateTracker } from "@/components/affiliate/AffiliateTracker";
+
+// Geist (a fonte da Vercel), auto-hospedada pelo next/font; as variáveis ligam-se no tailwind.config.ts.
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 const SITE_TITLE = "Riqueza Oculta: O Método";
 // A promessa aprovada (texto exato), em português de Angola, com "tu".
@@ -46,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || process.env.FACEBOOK_PIXEL_ID || "1657596105292926";
 
   return (
-    <html lang="pt">
+    <html lang="pt" className={`${geist.variable} ${geistMono.variable}`}>
       <head>
         <Script id="meta-pixel" strategy="afterInteractive">
           {`

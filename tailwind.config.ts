@@ -29,7 +29,8 @@ const config: Config = {
         glow: "0 0 28px rgba(32, 230, 126, 0.32)",
       },
       fontFamily: {
-        sans: ["Space Grotesk", "ui-sans-serif", "system-ui", "sans-serif"]
+        sans: ["var(--font-geist)", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "monospace"]
       },
       animation: {
         "aurora-1": "aurora-1 14s ease-in-out infinite",
