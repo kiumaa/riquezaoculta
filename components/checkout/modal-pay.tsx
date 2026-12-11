@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { trackEvent, getFbp, getFbc } from "@/lib/pixel";
 import { getActiveVariants } from "@/lib/use-ab";
 import { isValidPhone } from "@/lib/phone";
+import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
 
 type Product = "ebook" | "quiz" | "ebook_upsell";
 type FunnelEvent = "checkout_view" | "modal_open" | "modal_close_unpaid" | "rescue_retry_click";
@@ -19,6 +20,8 @@ type ModalPayProps = {
   resumeToken?: string;
   /** Valor total mostrado ao cliente — usado apenas no evento de pixel (o servidor calcula o preço real). */
   amount: number;
+  /** Nome do produto para o pixel (o principal do catálogo atual). Ignorado no quiz. */
+  contentName?: string;
   onPaid: (reference: string) => void;
 };
 
@@ -42,7 +45,7 @@ function sendFunnelEvent(event: FunnelEvent, reference?: string) {
 const BUTTON_CLASS =
   "group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-5 py-3.5 text-sm font-semibold text-[#04140c] shadow-hero transition-all duration-300 hover:scale-[1.02] hover:shadow-glow active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:text-base";
 
-export function ModalPay({ product, name, phone, orderBump, affiliateToken, resumeToken, amount, onPaid }: ModalPayProps) {
+export function ModalPay({ product, name, phone, orderBump, affiliateToken, resumeToken, amount, contentName: mainName, onPaid }: ModalPayProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [reference, setReference] = useState<string | null>(null);
@@ -65,7 +68,8 @@ export function ModalPay({ product, name, phone, orderBump, affiliateToken, resu
     onPaidRef.current = onPaid;
   }, [onPaid]);
 
-  const contentName = product === "quiz" ? "1M Em Uma Semana - Relatório Quiz" : "Guia 1M Em Uma Semana";
+  const contentName =
+    product === "quiz" ? "1M Em Uma Semana - Relatório Quiz" : (mainName ?? productNames(CURRENT_CATALOG).main);
 
   useEffect(() => {
     if (viewSentRef.current) return;

@@ -11,6 +11,9 @@ import mcLogo from "@/assets/mc.png";
 import mcxLogo from "@/assets/mcx.png";
 import ebookCover from "@/public/capa_1m_v1.jpg";
 import riquezaCover from "@/assets/ebook_cover_3d.webp";
+
+const COVERS = { guia1m: ebookCover, riqueza: riquezaCover } as const;
+const QUIZ_CONTENT_NAME = "1M Em Uma Semana Relatório Quiz";
 import { trackEvent, trackCustomEvent, getFbp, getFbc } from "@/lib/pixel";
 import { getActiveVariants, useABVariant } from "@/lib/use-ab";
 import { AB_COPY } from "@/lib/ab-copy";
@@ -18,6 +21,7 @@ import { formatPriceKz } from "@/lib/format";
 import { SocialProofBar } from "@/components/funnel/social-proof-bar";
 import { ChatWidget } from "@/components/funnel/chat-widget";
 import { ModalPay } from "@/components/checkout/modal-pay";
+import { CURRENT_CATALOG, checkoutCopy, productNames } from "@/lib/catalog";
 import dynamic from "next/dynamic";
 import animationData from "@/assets/Future tech Ui.json";
 import Link from "next/link";
@@ -123,6 +127,7 @@ function CheckoutPagamentoInner({
   initialPrices,
   whatsappLink,
   content,
+  produto,
   flow,
   prefill,
   resumeToken,
@@ -130,6 +135,7 @@ function CheckoutPagamentoInner({
   initialPrices: { priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump?: number };
   whatsappLink: string;
   content: PaymentContent;
+  produto: Record<string, string>;
   flow: "modal" | "legacy";
   prefill?: CheckoutPrefill;
   resumeToken?: string;
@@ -169,6 +175,12 @@ function CheckoutPagamentoInner({
   const copyVariant = useABVariant("checkout_copy");
   const c = copyVariant === "B" ? { ...content, ...AB_COPY.checkout } : content;
 
+  // Textos do produto (nome, bump, 1.º benefício) vêm do catálogo atual e de `produto`,
+  // nunca de `payment` nem da variante B, que ainda falam do 1M como principal.
+  const copy = checkoutCopy(CURRENT_CATALOG, produto);
+  const names = productNames(CURRENT_CATALOG);
+  const contentName = product === "quiz" ? QUIZ_CONTENT_NAME : copy.mainName;
+
   const isProductPaid = product === "quiz" ? quizPaid : ebookPaid;
 
   useEffect(() => {
@@ -194,7 +206,7 @@ function CheckoutPagamentoInner({
         "7 dias de garantia total ou devolução do valor"
       ]
     : [
-        c.benefit_1,
+        copy.benefit1,
         c.benefit_2,
         c.benefit_3,
         "Audiobook para ouvir em qualquer lugar",
@@ -266,7 +278,7 @@ function CheckoutPagamentoInner({
   useEffect(() => {
     // Visualização do checkout (custom) — o InitiateCheckout passou para o clique real de pagamento
     trackCustomEvent("ViewCheckout", {
-      content_name: product === "quiz" ? "1M Em Uma Semana Relatório Quiz" : "Guia 1M Em Uma Semana",
+      content_name: contentName,
       value: prices.pricePromo,
       currency: "AOA"
     });
@@ -367,7 +379,7 @@ function CheckoutPagamentoInner({
           trackEvent("Purchase", {
             value: data.amount || prices.pricePromo,
             currency: "AOA",
-            content_name: product === "quiz" ? "1M Em Uma Semana - Relatório Quiz" : "Guia 1M Em Uma Semana",
+            content_name: product === "quiz" ? "1M Em Uma Semana - Relatório Quiz" : copy.mainName,
             content_category: "Educação Financeira"
           }, {
             eventID: `purchase_${paymentReference}`
@@ -424,7 +436,7 @@ function CheckoutPagamentoInner({
 
     // Intenção real de pagamento — InitiateCheckout dispara no clique, não no pageview
     trackEvent("InitiateCheckout", {
-      content_name: product === "quiz" ? "1M Em Uma Semana Relatório Quiz" : "Guia 1M Em Uma Semana",
+      content_name: contentName,
       value: totalPrice,
       currency: "AOA",
       payment_method: method
@@ -484,7 +496,7 @@ function CheckoutPagamentoInner({
       // Fire AddPaymentInfo event to pixel
       trackEvent("AddPaymentInfo", { 
         payment_method: method, 
-        content_name: product === "quiz" ? "1M Em Uma Semana Relatório Quiz" : "Guia 1M Em Uma Semana" 
+        content_name: contentName
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro inesperado");
@@ -561,7 +573,7 @@ function CheckoutPagamentoInner({
                 {isQuiz ? "Análise Desbloqueada" : "Acesso libertado"}
               </p>
               <h1 className="text-2xl font-semibold leading-tight sm:text-3xl">
-                {isQuiz ? "Relatório Desbloqueado!" : "Bem-vindo ao 1M Em Uma Semana!"}
+                {isQuiz ? "Relatório Desbloqueado!" : `Bem-vindo ao ${copy.mainName}!`}
               </h1>
               <p className="text-sm leading-relaxed text-soft">
                 {isQuiz 
@@ -576,7 +588,7 @@ function CheckoutPagamentoInner({
                   <Lottie animationData={animationData} loop={true} />
                 </div>
               ) : (
-                <Image src={ebookCover} alt="Guia 1M em Uma Semana" className="w-full rounded-lg object-contain" />
+                <Image src={COVERS[copy.mainCover]} alt={copy.mainName} className="w-full rounded-lg object-contain" />
               )}
             </div>
 
@@ -594,7 +606,7 @@ function CheckoutPagamentoInner({
               ) : (
                 <>
                   <a
-                    href={`/api/download/${paymentReference}?item=guia1m`}
+                    href={`/api/download/${paymentReference}`}
                     className="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-6 py-4 text-sm font-bold uppercase tracking-wider text-[#04140c] transition-all duration-300 hover:scale-[1.02] hover:shadow-glow"
                   >
                     <span className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-[650ms] ease-in-out group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent" />
@@ -604,12 +616,12 @@ function CheckoutPagamentoInner({
                         <polyline points="7 10 12 15 17 10"/>
                         <line x1="12" y1="15" x2="12" y2="3"/>
                       </svg>
-                      DESCARREGAR GUIA 1M
+                      DESCARREGAR {copy.mainName.toUpperCase()}
                     </span>
                   </a>
                   {orderBumpChecked && (
                     <a
-                      href={`/api/download/${paymentReference}?item=bonus`}
+                      href={`/api/download/${paymentReference}?item=${copy.bumpCover}`}
                       className="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl border border-yellow-400/40 bg-yellow-400/[0.10] px-6 py-4 text-sm font-bold uppercase tracking-wider text-yellow-300 transition-all duration-300 hover:scale-[1.02]"
                     >
                       <span className="relative flex items-center gap-2">
@@ -618,7 +630,7 @@ function CheckoutPagamentoInner({
                           <polyline points="7 10 12 15 17 10"/>
                           <line x1="12" y1="15" x2="12" y2="3"/>
                         </svg>
-                        DESCARREGAR BÓNUS: RIQUEZA OCULTA
+                        DESCARREGAR BÓNUS: {names.bump.toUpperCase()}
                       </span>
                     </a>
                   )}
@@ -684,12 +696,12 @@ function CheckoutPagamentoInner({
                   <Lottie animationData={animationData} loop={true} />
                 </div>
               ) : (
-                <Image src={ebookCover} alt="Guia 1M em Uma Semana" className="w-full rounded-md object-contain" />
+                <Image src={COVERS[copy.mainCover]} alt={copy.mainName} className="w-full rounded-md object-contain" />
               )}
             </div>
             <div className="flex-1">
               <p className="text-xs font-medium text-soft">
-                {product === "quiz" ? "Desbloqueio: Relatório Financeiro Completo" : "1M em Uma Semana: Guia Definitivo"}
+                {product === "quiz" ? "Desbloqueio: Relatório Financeiro Completo" : copy.mainName}
               </p>
               <div className="mt-0.5 flex items-center gap-2">
                 <span className="text-xs text-muted line-through">{formatPriceKz(prices.priceOriginal)}</span>
@@ -720,7 +732,7 @@ function CheckoutPagamentoInner({
             </div>
           )}
 
-          {/* ── Order Bump: Guia Riqueza Oculta ── */}
+          {/* ── Order Bump (produto do bump do catálogo atual) ── */}
           {uiState !== "reference_active" && product !== "quiz" && (
             <div className="mx-auto w-full max-w-sm animate-in fade-in slide-in-from-bottom-2 duration-300">
               <label
@@ -731,9 +743,9 @@ function CheckoutPagamentoInner({
                     : "border-white/[0.1] bg-white/[0.02] hover:border-yellow-400/40"
                 }`}
               >
-                {/* Capa do Guia Riqueza Oculta */}
+                {/* Capa do produto do bump */}
                 <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-black/30">
-                  <Image src={riquezaCover} alt="Guia Riqueza Oculta" className="h-full w-full object-contain" />
+                  <Image src={COVERS[copy.bumpCover]} alt={names.bump} className="h-full w-full object-contain" />
                 </div>
 
                 {/* Conteúdo */}
@@ -745,10 +757,10 @@ function CheckoutPagamentoInner({
                     <span className="text-sm font-black text-yellow-300">+{formatPriceKz(ORDER_BUMP_PRICE)}</span>
                   </div>
                   <p className="mt-1 text-[13px] font-bold leading-snug text-yellow-400">
-                    {c.order_bump_title}
+                    {copy.bumpTitle.replace("{preço}", formatPriceKz(ORDER_BUMP_PRICE))}
                   </p>
                   <p className="mt-0.5 text-[11px] leading-snug text-soft/75">
-                    {c.order_bump_subtitle.replace("{preço}", formatPriceKz(ORDER_BUMP_PRICE))}
+                    {copy.bumpSubtitle.replace("{preço}", formatPriceKz(ORDER_BUMP_PRICE))}
                   </p>
                 </div>
 
@@ -829,6 +841,7 @@ function CheckoutPagamentoInner({
             <div className="mx-auto w-full max-w-sm space-y-3">
               <ModalPay
                 product={product}
+                contentName={product === "quiz" ? undefined : copy.mainName}
                 name={name}
                 phone={whatsapp}
                 orderBump={orderBumpChecked}
@@ -1144,7 +1157,7 @@ function CheckoutPagamentoInner({
               {/* Botão Guardar no WhatsApp - só para Referência */}
               {paymentData.method !== "express" && paymentData.payment.entity && (
                 <a
-                  href={`https://wa.me/?text=*Referência 1M Em Uma Semana*%0A%0AEntidade: ${paymentData.payment.entity}%0AReferência: ${paymentData.payment.reference}%0AValor: ${paymentData.payment.amount} Kz%0A%0APaga no ATM ou Internet Banking.%0A%0ASite: ${typeof window !== 'undefined' ? window.location.origin : 'https://riquezaoculta.vercel.app'}`}
+                  href={`https://wa.me/?text=*Referência ${product === "quiz" ? "1M Em Uma Semana" : "Riqueza Oculta"}*%0A%0AEntidade: ${paymentData.payment.entity}%0AReferência: ${paymentData.payment.reference}%0AValor: ${paymentData.payment.amount} Kz%0A%0APaga no ATM ou Internet Banking.%0A%0ASite: ${typeof window !== 'undefined' ? window.location.origin : 'https://riquezaoculta.vercel.app'}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 w-full rounded-xl bg-[#25D366]/10 border border-[#25D366]/30 px-4 py-3 text-sm text-[#25D366] hover:bg-[#25D366]/20 transition"
@@ -1319,13 +1332,15 @@ export default function CheckoutPagamentoClient({
   initialPrices,
   whatsappLink,
   content,
+  produto,
   flow = "legacy",
   prefill,
   resumeToken,
 }: {
-  initialPrices: { priceOriginal: number; pricePromo: number; priceQuiz: number };
+  initialPrices: { priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump?: number };
   whatsappLink: string;
   content: PaymentContent;
+  produto: Record<string, string>;
   flow?: "modal" | "legacy";
   prefill?: CheckoutPrefill;
   resumeToken?: string;
@@ -1336,6 +1351,7 @@ export default function CheckoutPagamentoClient({
         initialPrices={initialPrices}
         whatsappLink={whatsappLink}
         content={content}
+        produto={produto}
         flow={flow}
         prefill={prefill}
         resumeToken={resumeToken}

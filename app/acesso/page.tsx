@@ -8,6 +8,7 @@ import { GlassCard } from "@/components/funnel/glass-card";
 import { UpsellModal } from "@/components/funnel/upsell-modal";
 import { useFunnelStore } from "@/lib/store/funnel-store";
 import { trackEvent } from "@/lib/pixel";
+import { bumpDeliverableId, productNames, type Catalog } from "@/lib/catalog";
 
 const WHATSAPP_GROUP_LINK = "https://chat.whatsapp.com/EY84u93L1uy3CSOFF6mBl7?mode=gi_t";
 
@@ -25,6 +26,8 @@ export default function AcessoPage() {
   const [verifying, setVerifying] = useState(false);
   const [verifyFailed, setVerifyFailed] = useState(false);
   const [items, setItems] = useState<{ id: string; title: string }[]>([]);
+  // Catálogo do checkout pago (vem do /api/payment/verify); null enquanto carrega.
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -64,6 +67,7 @@ export default function AcessoPage() {
         if (d?.paid && Array.isArray(d.items) && d.items.length > 0) {
           setVerifiedRef(urlRef);
           setItems(d.items);
+          if (d.catalog === "v1" || d.catalog === "v2") setCatalog(d.catalog);
         } else setVerifyFailed(true);
       })
       .catch(() => setVerifyFailed(true))
@@ -79,7 +83,10 @@ export default function AcessoPage() {
     if (!ref || !okPaid || items.length > 0) return;
     fetch(`/api/payment/verify/${encodeURIComponent(ref)}`)
       .then(r => (r.ok ? r.json() : null))
-      .then(d => { if (Array.isArray(d?.items) && d.items.length > 0) setItems(d.items); })
+      .then(d => {
+        if (Array.isArray(d?.items) && d.items.length > 0) setItems(d.items);
+        if (d?.catalog === "v1" || d?.catalog === "v2") setCatalog(d.catalog);
+      })
       .catch(() => {});
   }, [mounted, paymentReference, verifiedRef, ebookPaid, items.length]);
 
@@ -89,7 +96,7 @@ export default function AcessoPage() {
     if (ebookPaid && paymentReference) return;
     if (verifiedRef) return;
     if (urlRef && !verifyFailed) return; // a verificar ou prestes a verificar
-    router.push("/simulador/resultado");
+    router.push("/resultado");
   }, [mounted, ebookPaid, paymentReference, urlRef, verifiedRef, verifyFailed, router]);
 
   const handleUpsellAccept = () => {
@@ -129,14 +136,19 @@ export default function AcessoPage() {
     );
   }
 
-  // Um botão por entregável. Fallback para o guia 1M enquanto a lista carrega.
-  const deliverables = items.length > 0 ? items : [{ id: "guia1m", title: "Guia 1M em Uma Semana" }];
+  // Um botão por entregável. Enquanto a lista carrega, um botão sem `item`: o servidor
+  // serve o principal do catálogo do checkout (riqueza em v2, guia1m em v1).
+  const deliverables: { id: string | null; title: string }[] =
+    items.length > 0 ? items : [{ id: null, title: "o teu guia" }];
+  // O estilo de bónus segue o catálogo do checkout, não um id fixo.
+  const bumpId = catalog ? bumpDeliverableId(catalog) : null;
+  const names = catalog ? productNames(catalog) : null;
   const downloadButtons = deliverables.map(it => (
     <a
-      key={it.id}
-      href={`/api/download/${effectiveRef}?item=${it.id}`}
+      key={it.id ?? "main"}
+      href={it.id ? `/api/download/${effectiveRef}?item=${it.id}` : `/api/download/${effectiveRef}`}
       className={
-        it.id === "bonus"
+        it.id !== null && it.id === bumpId
           ? "group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl border border-yellow-400/40 bg-yellow-400/[0.10] px-6 py-4 text-sm font-bold uppercase tracking-wider text-yellow-300 transition-all duration-300 hover:scale-[1.02]"
           : "group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-6 py-4 text-sm font-bold uppercase tracking-wider text-[#04140c] transition-all duration-300 hover:scale-[1.02] hover:shadow-glow"
       }
@@ -219,21 +231,27 @@ export default function AcessoPage() {
               Acesso libertado com sucesso
             </h1>
             <p className="text-sm leading-relaxed text-soft">
-              O teu acesso está confirmado. A próxima etapa é receber o conteúdo e iniciar a execução do plano.
+              {names
+                ? `Bem-vindo ao ${names.main}. O teu acesso está confirmado: descarrega o conteúdo e começa hoje.`
+                : "O teu acesso está confirmado. A próxima etapa é receber o conteúdo e iniciar a execução do plano."}
             </p>
 
             <div className="rounded-xl border border-white/[0.08] bg-black/20 p-4 text-sm text-soft/80 space-y-2 text-left">
               <p className="flex items-center gap-2">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand text-xs font-bold">1</span>
-                Descarrega o teu Guia Definitivo em formato PDF.
+                {names ? `Descarrega o ${names.main} em formato PDF.` : "Descarrega o teu guia em formato PDF."}
               </p>
               <p className="flex items-center gap-2">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand text-xs font-bold">2</span>
-                Inicia pelo módulo 1 do ebook no mesmo dia.
+                {catalog === "v2"
+                  ? "Começa pela Parte 1: descobrir para onde o dinheiro foge."
+                  : "Inicia pelo módulo 1 do ebook no mesmo dia."}
               </p>
               <p className="flex items-center gap-2">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand text-xs font-bold">3</span>
-                Executa a checklist de 7 dias sem interrupção.
+                {catalog === "v2"
+                  ? "Segue o método durante 30 dias, com o salário que tens hoje."
+                  : "Executa a checklist de 7 dias sem interrupção."}
               </p>
             </div>
 

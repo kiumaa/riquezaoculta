@@ -28,9 +28,10 @@ export default async function CheckoutPagamentoPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const [prices, c, whatsappLink, flowSettings, cookieStore, query] = await Promise.all([
+  const [prices, c, produto, whatsappLink, flowSettings, cookieStore, query] = await Promise.all([
     getSettings(),
     getFunnelContentMap("payment"),
+    getFunnelContentMap("produto"),
     getWhatsAppGroupLink(),
     getPaymentFlowSettings(),
     cookies(),
@@ -49,6 +50,7 @@ export default async function CheckoutPagamentoPage({
       resumeToken={prefill ? token : undefined}
       initialPrices={prices}
       whatsappLink={whatsappLink}
+      produto={produto}
       content={{
         support_label:         c.support_label         ?? "Precisas de ajuda para pagar? Tem alguma dúvida?",
         support_cta:           c.support_cta           ?? "Falar com a equipa no WhatsApp",
