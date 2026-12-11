@@ -43,8 +43,19 @@ const config: Config = {
         // Pulso subtil dos botões de conversão: escala ligeira + anel que se expande e desaparece.
         // A cor do anel vem de --cta-pulse e a sombra base do botão de --cta-shadow (o box-shadow animado substitui-a).
         "cta-pulse": "cta-pulse 2s ease-in-out infinite",
+        // Entrada do título da landing: cada palavra sobe e aparece (o atraso vai inline, por palavra).
+        "word-rise": "word-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "fade-in": "fade-in 0.6s ease-out both",
       },
       keyframes: {
+        "word-rise": {
+          from: { opacity: "0", transform: "translateY(0.45em)", filter: "blur(4px)" },
+          to: { opacity: "1", transform: "translateY(0)", filter: "blur(0)" },
+        },
+        "fade-in": {
+          from: { opacity: "0", transform: "translateY(8px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
         "cta-pulse": {
           "0%": {
             transform: "scale(1)",

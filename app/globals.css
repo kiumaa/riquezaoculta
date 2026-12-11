@@ -68,10 +68,13 @@ select {
 /* Movimento reduzido: o fade-up mostra o conteúdo já no estado final (visível, sem deslocação)
    e as animações decorativas de movimento param. */
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-up {
+  .animate-fade-up,
+  .animate-word-rise,
+  .animate-fade-in {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
   }
 
   .animate-aurora-1,

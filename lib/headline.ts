@@ -30,3 +30,25 @@ export function splitHeadline(text: string): HeadlinePart[] {
     { text: tail, highlight: true }
   ];
 }
+
+export type HeadlineWord = { word: string; highlight: boolean; space: boolean };
+
+/**
+ * Palavras do título para a entrada animada palavra a palavra.
+ * `space` diz se vem um espaço depois da palavra (as partes podem cortar a meio de uma frase).
+ */
+export function headlineWords(text: string): HeadlineWord[] {
+  const words: HeadlineWord[] = [];
+  for (const part of splitHeadline(text)) {
+    const tokens = part.text.split(/(\s+)/);
+    for (const tok of tokens) {
+      if (!tok) continue;
+      if (/^\s+$/.test(tok)) {
+        if (words.length) words[words.length - 1].space = true;
+        continue;
+      }
+      words.push({ word: tok, highlight: part.highlight, space: false });
+    }
+  }
+  return words;
+}

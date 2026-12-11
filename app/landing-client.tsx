@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { trackFunnel } from "@/lib/funnel-tracking";
 import { CTA_PULSE_DARK } from "@/lib/cta-pulse";
-import { splitHeadline } from "@/lib/headline";
+import { headlineWords } from "@/lib/headline";
 import { stripEmoji } from "@/lib/no-emoji";
 import { CheckIcon, PlayIcon } from "@/components/ui/icons";
 
@@ -24,47 +24,56 @@ export default function LandingClient({ content }: { content: GanchoContent }) {
     trackFunnel("hook_view");
   }, []);
 
+  const words = headlineWords(content.headline);
+  // Palavras a cada 70 ms; o subtítulo entra quando a última palavra está quase assente, e o CTA logo a seguir.
+  const WORD_STEP = 70;
+  const WORDS_START = 120;
+  const subDelay = WORDS_START + words.length * WORD_STEP + 250;
+  const ctaDelay = subDelay + 180;
+
   return (
     <FunnelShell>
-      <section className="relative space-y-9 py-4 text-center sm:space-y-11 sm:py-8">
+      <section className="relative -mt-[4vh] space-y-6 text-center sm:space-y-8">
         {/* Brilho verde suave atrás do título (só CSS) */}
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-[18%] -z-0 h-[340px] w-[340px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(32,230,126,0.22)_0%,rgba(32,230,126,0.08)_45%,transparent_70%)] blur-2xl sm:h-[460px] sm:w-[460px]"
+          className="pointer-events-none absolute left-1/2 top-[22%] -z-0 h-[340px] w-[340px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(32,230,126,0.22)_0%,rgba(32,230,126,0.08)_45%,transparent_70%)] blur-2xl sm:h-[460px] sm:w-[460px]"
         />
 
-        {/* Selo com ponto a pulsar */}
-        <div className="animate-fade-up relative mx-auto inline-flex items-center gap-2.5 rounded-full border border-brand/25 bg-brand/[0.08] px-4 py-2">
+        {/* Selo com ponto a pulsar: sempre numa linha */}
+        <div className="animate-fade-in relative mx-auto inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-brand/25 bg-brand/[0.08] px-3.5 py-1.5">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand animate-glow-pulse motion-reduce:animate-none" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brandBright">
-            {stripEmoji(content.badge_text)}
-          </span>
+          <span className="text-[12px] font-medium tracking-[-0.01em] text-brandBright">{stripEmoji(content.badge_text)}</span>
         </div>
 
-        {/* Título */}
-        {/* Destaque: o texto entre *asteriscos* no admin, ou a última frase (ver lib/headline.ts). */}
-        <h1 className="animate-fade-up relative text-balance text-[2.6rem] font-bold leading-[1.04] tracking-tight [animation-delay:0.1s] sm:text-5xl md:text-6xl">
-          {splitHeadline(content.headline).map((part, i) =>
-            part.highlight ? (
+        {/* Título: o ponto focal. Destaque = texto entre *asteriscos* no admin, ou a última frase (lib/headline.ts).
+            Cada palavra sobe e aparece em cascata; em movimento reduzido aparece tudo de uma vez. */}
+        <h1 className="relative text-balance text-[clamp(2.75rem,12.6vw,3.5rem)] font-extrabold leading-[0.95] tracking-[-0.045em] sm:text-7xl">
+          {words.map((w, i) => (
+            <span key={i}>
               <span
-                key={i}
-                className="bg-gradient-to-r from-brand via-accent to-brandBright bg-clip-text text-transparent [-webkit-box-decoration-break:clone] [box-decoration-break:clone]"
+                className={`animate-word-rise inline-block pb-[0.06em] ${
+                  w.highlight ? "bg-gradient-to-r from-brand via-accent to-brandBright bg-clip-text text-transparent" : ""
+                }`}
+                style={{ animationDelay: `${WORDS_START + i * WORD_STEP}ms` }}
               >
-                {part.text}
+                {w.word}
               </span>
-            ) : (
-              <span key={i}>{part.text}</span>
-            )
-          )}
+              {w.space ? " " : null}
+            </span>
+          ))}
         </h1>
 
         {/* Subtítulo */}
-        <p className="animate-fade-up relative mx-auto max-w-xl text-pretty text-base leading-relaxed text-soft [animation-delay:0.2s] sm:text-lg">
+        <p
+          className="animate-fade-in relative mx-auto max-w-xl text-pretty text-base leading-relaxed text-soft sm:text-lg"
+          style={{ animationDelay: `${subDelay}ms` }}
+        >
           {content.subtitle}
         </p>
 
         {/* CTA */}
-        <div className="animate-fade-up relative mx-auto max-w-sm space-y-3 [animation-delay:0.3s]">
+        <div className="animate-fade-in relative mx-auto max-w-sm space-y-3 pt-2" style={{ animationDelay: `${ctaDelay}ms` }}>
           <Link
             href="/mensagem"
             className={`group relative inline-flex min-h-[56px] w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-6 py-4 text-base font-semibold text-[#04140c] shadow-hero transition-all duration-300 hover:scale-[1.02] hover:shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg motion-reduce:transition-none motion-reduce:hover:scale-100 sm:text-lg ${CTA_PULSE_DARK}`}
@@ -79,7 +88,10 @@ export default function LandingClient({ content }: { content: GanchoContent }) {
         </div>
 
         {/* Selos de confiança */}
-        <div className="animate-fade-up relative mx-auto flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-soft [animation-delay:0.4s]">
+        <div
+          className="animate-fade-in relative mx-auto flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-soft"
+          style={{ animationDelay: `${ctaDelay + 150}ms` }}
+        >
           {[content.trust_badge_1, content.trust_badge_2].map((t, i) => (
             <span key={i} className="inline-flex items-center gap-1.5">
               <CheckIcon className="h-3.5 w-3.5 text-brand" />
