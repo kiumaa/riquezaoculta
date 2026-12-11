@@ -1,5 +1,7 @@
 "use client";
 
+import { evaluateDiagnostico } from "@/lib/diagnostico/engine";
+import type { DiagnosticoResult } from "@/lib/diagnostico/types";
 import { buildQuizOrder, evaluateQuiz } from "@/lib/quiz/engine";
 import type { QuizResult, JourneyStep } from "@/lib/types";
 import { create } from "zustand";
@@ -13,6 +15,8 @@ type FunnelState = {
   quizOrder: string[];
   answers: Record<string, string>;
   result: QuizResult | null;
+  diagAnswers: Record<string, string>;
+  diagnostico: DiagnosticoResult | null;
   journey: JourneyStep[];
   paymentReference: string | null;
   paymentStatus: "idle" | "pending" | "paid" | "failed";
@@ -26,6 +30,9 @@ type FunnelState = {
   trackStep: (page: string, url: string) => void;
   answerQuestion: (questionId: string, optionId: string) => void;
   finalizeResult: () => QuizResult;
+  answerDiag: (questionId: string, optionId: string) => void;
+  finalizeDiagnostico: () => DiagnosticoResult;
+  resetDiagnostico: () => void;
   setPaymentReference: (reference: string | null) => void;
   setPaymentStatus: (status: FunnelState["paymentStatus"]) => void;
   setPaymentMethod: (method: FunnelState["paymentMethod"]) => void;
@@ -46,6 +53,8 @@ export const useFunnelStore = create<FunnelState>()(
       quizOrder: [],
       answers: {},
       result: null,
+      diagAnswers: {},
+      diagnostico: null,
       journey: [],
       paymentReference: null,
       paymentStatus: "idle",
@@ -100,6 +109,15 @@ export const useFunnelStore = create<FunnelState>()(
         set({ result });
         return result;
       },
+      answerDiag: (questionId, optionId) => {
+        set(state => ({ diagAnswers: { ...state.diagAnswers, [questionId]: optionId } }));
+      },
+      finalizeDiagnostico: () => {
+        const diagnostico = evaluateDiagnostico(get().diagAnswers);
+        set({ diagnostico });
+        return diagnostico;
+      },
+      resetDiagnostico: () => set({ diagAnswers: {}, diagnostico: null }),
       setPaymentReference: reference => set({ paymentReference: reference }),
       setPaymentStatus: status => set({ paymentStatus: status }),
       setPaymentMethod: method => set({ paymentMethod: method }),
@@ -114,6 +132,8 @@ export const useFunnelStore = create<FunnelState>()(
           quizOrder: [],
           answers: {},
           result: null,
+          diagAnswers: {},
+          diagnostico: null,
           journey: [],
           paymentReference: null,
           paymentStatus: "idle",

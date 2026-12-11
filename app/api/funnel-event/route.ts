@@ -9,8 +9,26 @@ export const dynamic = "force-dynamic";
 
 const bodySchema = z
   .object({
-    event: z.enum(["checkout_view", "modal_open", "modal_close_unpaid", "rescue_retry_click"]),
-    reference: z.string().min(1).max(64).optional()
+    event: z.enum([
+      "checkout_view",
+      "modal_open",
+      "modal_close_unpaid",
+      "rescue_retry_click",
+      "hook_view",
+      "vsl_play",
+      "vsl_25",
+      "vsl_50",
+      "vsl_75",
+      "vsl_complete",
+      "vsl_cta_click",
+      "quiz_start",
+      "quiz_complete",
+      "lead_submit",
+      "result_view",
+      "offer_click"
+    ]),
+    reference: z.string().min(1).max(64).optional(),
+    visitorId: z.string().regex(/^[a-z0-9-]{8,64}$/).optional()
   })
   .strict();
 
@@ -31,14 +49,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Dados inválidos." }, { status: 400 });
   }
 
-  const { event, reference } = parsed.data;
+  const { event, reference, visitorId } = parsed.data;
 
   try {
     const checkout = reference ? await findCheckout(reference) : null;
     await insertFunnelEvent({
       event,
       reference: checkout ? checkout.reference : undefined,
-      phone: checkout?.phone
+      phone: checkout?.phone,
+      meta: visitorId ? { visitorId } : undefined
     });
 
     // O helper confirma interruptor, fluxo modal, `pending` e dedupe (1 alerta por checkout).

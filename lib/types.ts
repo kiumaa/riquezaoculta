@@ -131,7 +131,19 @@ export type FunnelEventName =
   | "recovery_link_open"
   | "recovery_paid"
   | "human_alert_sent"
-  | "channel_down_alert";
+  | "channel_down_alert"
+  | "hook_view"
+  | "vsl_play"
+  | "vsl_25"
+  | "vsl_50"
+  | "vsl_75"
+  | "vsl_complete"
+  | "vsl_cta_click"
+  | "quiz_start"
+  | "quiz_complete"
+  | "lead_submit"
+  | "result_view"
+  | "offer_click";
 
 export type FunnelEventRecord = {
   id: number;

@@ -1,0 +1,64 @@
+import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const insertFunnelEvent = vi.fn();
+const findCheckout = vi.fn();
+
+vi.mock("@/lib/storage", () => ({
+  insertFunnelEvent: (...a: unknown[]) => insertFunnelEvent(...a),
+  findCheckout: (...a: unknown[]) => findCheckout(...a)
+}));
+vi.mock("@/lib/recovery/alerts", () => ({ sendHumanCloseAlert: vi.fn() }));
+
+import { POST } from "@/app/api/funnel-event/route";
+
+let ipSeq = 0;
+const req = (body: unknown) =>
+  new NextRequest("http://localhost/api/funnel-event", {
+    method: "POST",
+    headers: { "x-forwarded-for": `10.0.0.${++ipSeq}` },
+    body: JSON.stringify(body)
+  });
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  insertFunnelEvent.mockResolvedValue(undefined);
+  findCheckout.mockResolvedValue(null);
+});
+
+describe("/api/funnel-event", () => {
+  it("204 e grava meta.visitorId num evento novo", async () => {
+    const res = await POST(req({ event: "vsl_50", visitorId: "abc12345-x" }));
+    expect(res.status).toBe(204);
+    expect(insertFunnelEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ event: "vsl_50", meta: { visitorId: "abc12345-x" } })
+    );
+  });
+
+  it("aceita os 12 eventos novos", async () => {
+    for (const event of [
+      "hook_view", "vsl_play", "vsl_25", "vsl_50", "vsl_75", "vsl_complete",
+      "vsl_cta_click", "quiz_start", "quiz_complete", "lead_submit", "result_view", "offer_click"
+    ]) {
+      expect((await POST(req({ event }))).status).toBe(204);
+    }
+    expect(insertFunnelEvent).toHaveBeenCalledTimes(12);
+  });
+
+  it("continua a aceitar eventos antigos sem visitorId", async () => {
+    expect((await POST(req({ event: "checkout_view" }))).status).toBe(204);
+  });
+
+  it("400 com evento desconhecido", async () => {
+    expect((await POST(req({ event: "nao_existe" }))).status).toBe(400);
+    expect(insertFunnelEvent).not.toHaveBeenCalled();
+  });
+
+  it("400 com campo a mais", async () => {
+    expect((await POST(req({ event: "vsl_50", extra: 1 }))).status).toBe(400);
+  });
+
+  it("400 com visitorId inválido", async () => {
+    expect((await POST(req({ event: "vsl_50", visitorId: "CURTO" }))).status).toBe(400);
+  });
+});
