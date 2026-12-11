@@ -2,6 +2,9 @@ import { env } from "@/lib/env";
 import { resolveProductType } from "@/lib/product";
 import crypto from "crypto";
 
+// Timeout próprio: o Purchase corre dentro do orçamento de 30 s das rotas e do cron.
+const CAPI_TIMEOUT_MS = 8_000;
+
 function sha256(value: string): string {
   return crypto.createHash("sha256").update(value.trim().toLowerCase()).digest("hex");
 }
@@ -88,7 +91,8 @@ export async function sendFBConversionLead(
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(CAPI_TIMEOUT_MS)
       }
     );
     const data = await res.json();
@@ -147,7 +151,8 @@ export async function sendFBConversionPurchase(
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(CAPI_TIMEOUT_MS)
       }
     );
     const data = await res.json();

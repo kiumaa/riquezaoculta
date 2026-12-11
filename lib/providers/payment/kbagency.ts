@@ -201,6 +201,8 @@ export async function createExpressCharge(input: ExpressChargeInput): Promise<Ex
 
 // Status unificado da API Ultra. Indexa pela NOSSA reference (a que enviámos no charge),
 // para ambos os métodos (Express e Referência usam o mesmo endpoint).
+const STATUS_TIMEOUT_MS = 8_000;
+
 export async function getChargeStatus(reference: string) {
   const key = ultraKey();
 
@@ -212,13 +214,18 @@ export async function getChargeStatus(reference: string) {
     };
   }
 
+  // Timeout próprio: o cron (30 s) e a rota de estado não podem ficar presos numa KB lenta.
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), STATUS_TIMEOUT_MS);
+
   try {
     const res = await fetch(`${ULTRA_BASE}/status/${encodeURIComponent(reference)}`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${key}`,
         Accept: "application/json"
-      }
+      },
+      signal: controller.signal
     });
 
     const text = await res.text();
@@ -260,6 +267,8 @@ export async function getChargeStatus(reference: string) {
       status: "pending" as const,
       raw: { error: msg }
     };
+  } finally {
+    clearTimeout(timeout);
   }
 }
 

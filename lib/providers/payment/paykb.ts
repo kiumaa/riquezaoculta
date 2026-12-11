@@ -135,7 +135,10 @@ export async function createModalCharge(input: ModalChargeInput): Promise<ModalC
   }
 }
 
-export async function getPaykbStatus(reference: string): Promise<{
+const STATUS_TIMEOUT_MS = 12_000;
+
+/** `timeoutMs` (por defeito 12 s): o cron usa menos para caber no orçamento de 30 s. */
+export async function getPaykbStatus(reference: string, opts: { timeoutMs?: number } = {}): Promise<{
   mode: "live" | "simulated";
   status: PaykbStatus;
   amount: number | null;
@@ -148,7 +151,7 @@ export async function getPaykbStatus(reference: string): Promise<{
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12_000);
+  const timeout = setTimeout(() => controller.abort(), opts.timeoutMs ?? STATUS_TIMEOUT_MS);
 
   try {
     const res = await fetch(`${PAYKB_BASE}/status/${encodeURIComponent(reference)}`, {

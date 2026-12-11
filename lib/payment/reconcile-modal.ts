@@ -48,10 +48,13 @@ export function isRecheckableFailedModal(c: CheckoutRecord, now: number): boolea
 
 export async function reconcileModalCheckout(
   c: CheckoutRecord,
-  opts: { now?: number } = {}
+  opts: { now?: number; timeoutMs?: number } = {}
 ): Promise<ModalReconcileOutcome> {
   const now = opts.now ?? Date.now();
-  const provider = await getPaykbStatus(c.reference);
+  const provider =
+    opts.timeoutMs === undefined
+      ? await getPaykbStatus(c.reference)
+      : await getPaykbStatus(c.reference, { timeoutMs: opts.timeoutMs });
 
   if (provider.status === "paid") return `paid:${await finalizePaidCheckout(c, provider.raw)}`;
   if (provider.status !== "failed") return "pending";

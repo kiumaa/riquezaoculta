@@ -1,6 +1,9 @@
 import { logError } from "./logger";
 import { safeFirstName } from "@/lib/messaging/names";
 
+// Cada chamada ao OpenWA tem timeout próprio: o cron e as rotas têm 30 s no total.
+const OPENWA_TIMEOUT_MS = 8_000;
+
 export interface WhatsAppMessageOptions {
   quotedMessageId?: string;
   mentionedIds?: string[];
@@ -33,7 +36,8 @@ export async function checkWhatsAppNumber(phone: string): Promise<boolean | null
 
   try {
     const res = await fetch(`${apiUrl}/sessions/${sessionId}/contacts/check/${cleanPhone}`, {
-      headers: { "X-API-Key": apiKey, "Accept": "application/json" }
+      headers: { "X-API-Key": apiKey, "Accept": "application/json" },
+      signal: AbortSignal.timeout(OPENWA_TIMEOUT_MS)
     });
     if (!res.ok) return null;
     const data = await res.json().catch(() => null);
@@ -89,7 +93,8 @@ export async function sendWhatsAppMessage(
         chatId,
         text,
         options
-      })
+      }),
+      signal: AbortSignal.timeout(OPENWA_TIMEOUT_MS)
     });
 
     const data = await response.json().catch(() => ({}));
@@ -125,7 +130,8 @@ export async function getWhatsAppSessionStatus(): Promise<{ connected: boolean; 
 
   try {
     const res = await fetch(`${apiUrl}/sessions/${sessionId}`, {
-      headers: { "X-API-Key": apiKey, "Accept": "application/json" }
+      headers: { "X-API-Key": apiKey, "Accept": "application/json" },
+      signal: AbortSignal.timeout(OPENWA_TIMEOUT_MS)
     });
     if (!res.ok) return { connected: false, status: `http_${res.status}` };
     const data = await res.json().catch(() => ({}));

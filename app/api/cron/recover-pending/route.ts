@@ -15,11 +15,13 @@ import type { CheckoutRecord } from "@/lib/types";
 // status na KB, por isso é fixado à região cpt1 (Cape Town).
 export const preferredRegion = "cpt1";
 export const dynamic = "force-dynamic";
+// vercel.json já limita app/api/** a 30 s; explícito aqui porque o orçamento abaixo depende disso.
+export const maxDuration = 30;
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 
-// Orçamento de tempo (maxDuration 30 s; cada chamada KB/PayKB pode levar até 12 s):
+// Orçamento de tempo (maxDuration 30 s; cada chamada KB/PayKB do cron tem timeout de 8 s):
 // reconcilia em paralelo no máximo 15 checkouts das últimas 24 h (pendentes + modais `failed`
 // que ainda podem ser pagos), com prioridade para os que vão receber recuperação nesta execução
 // (ver rankForReconcile).
@@ -34,8 +36,11 @@ const EXPRESS_GRACE_MS = 10 * MIN;
 // Alerta humano: modal `pending` há ≥ 3 min. O tecto evita alertas de checkouts antigos ao ligar o interruptor.
 const HUMAN_ALERT_MIN_AGE_MS = 3 * MIN;
 const HUMAN_ALERT_MAX_AGE_MS = HOUR;
-// Reenvio de confirmações só enquanto houver tempo.
-const CONFIRMATION_BUDGET_MS = 25_000;
+// Status PayKB a partir do cron: timeout mais curto do que o das rotas (12 s).
+const PAYKB_STATUS_TIMEOUT_MS = 8_000;
+// Reenvio de confirmações: não começa envios novos passados ~20 s desde o início (um envio pode
+// levar até ~8 s por canal).
+const CONFIRMATION_BUDGET_MS = 20_000;
 // O finalize envia a confirmação sem esperar; um pagamento mais recente do que isto pode ter
 // o envio original ainda em curso — reenviar agora daria mensagem dupla (o OpenWA não deduplica).
 const CONFIRMATION_RESEND_MIN_AGE_MS = 5 * MIN;
@@ -48,7 +53,7 @@ async function reconcileOne(c: CheckoutRecord, now: number): Promise<string> {
   const reference = c.reference;
 
   // Modal: um `failed` da PayKB não é final (o cliente pode repetir na mesma cobrança).
-  if (isModalFlow(c)) return reconcileModalCheckout(c, { now });
+  if (isModalFlow(c)) return reconcileModalCheckout(c, { now, timeoutMs: PAYKB_STATUS_TIMEOUT_MS });
 
   // API Ultra indexa o status pela NOSSA reference, para ambos os métodos.
   const provider = await getChargeStatus(reference);

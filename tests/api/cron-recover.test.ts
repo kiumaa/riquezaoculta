@@ -87,7 +87,8 @@ describe("cron recover-pending", () => {
 
     const res = await call("POST", "Bearer cron_test");
     expect(res.status).toBe(200);
-    expect(paykb.getPaykbStatus).toHaveBeenCalledWith("R1");
+    // I3: o cron consulta a PayKB com timeout curto (8 s) para caber nos 30 s.
+    expect(paykb.getPaykbStatus).toHaveBeenCalledWith("R1", { timeoutMs: 8000 });
     expect(kb.getChargeStatus).not.toHaveBeenCalled();
     expect(finalize.finalizePaidCheckout).toHaveBeenCalledTimes(1);
     expect(finalize.finalizePaidCheckout).toHaveBeenCalledWith(c, { status: "paid" });
@@ -131,7 +132,7 @@ describe("cron recover-pending", () => {
       storage.listCheckoutsSince.mockImplementation(async (q: { statuses: string[] }) => (q.statuses.length === 1 ? list : []));
       await call("POST", "Bearer cron_test");
       expect(paykb.getPaykbStatus.mock.calls.length + kb.getChargeStatus.mock.calls.length).toBe(15);
-      expect(paykb.getPaykbStatus).toHaveBeenCalledWith("DUE");
+      expect(paykb.getPaykbStatus).toHaveBeenCalledWith("DUE", { timeoutMs: 8000 });
       expect(kb.getChargeStatus).toHaveBeenCalledWith("LEG");
     } finally {
       vi.useRealTimers();
@@ -246,6 +247,35 @@ describe("cron recover-pending", () => {
       await call("POST", "Bearer cron_test");
       expect(paykb.getPaykbStatus).toHaveBeenCalledTimes(15);
       expect(paykb.getPaykbStatus.mock.calls[0][0]).toBe("FM");
+    });
+  });
+
+  describe("orçamento de 30 s (I3)", () => {
+    it("exporta maxDuration = 30", async () => {
+      vi.resetModules();
+      const mod = await import("@/app/api/cron/recover-pending/route");
+      expect(mod.maxDuration).toBe(30);
+    });
+
+    it("reenvio de confirmações: não começa envios novos depois de ~20 s desde o início", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-11T10:00:00+01:00"));
+      try {
+        storage.getPaidCheckoutsNeedingConfirmation.mockResolvedValue([
+          mk({ reference: "P1", status: "paid" }, 10),
+          mk({ reference: "P2", status: "paid" }, 10),
+          mk({ reference: "P3", status: "paid" }, 10)
+        ]);
+        // Cada envio "demora" 11 s: P1 (t=0) e P2 (t=11 s) começam; P3 (t=22 s) já não.
+        comm.sendOrderConfirmation.mockImplementation(async () => {
+          vi.setSystemTime(new Date(Date.now() + 11_000));
+          return true;
+        });
+        await call("POST", "Bearer cron_test");
+        expect(comm.sendOrderConfirmation.mock.calls.map(c => c[2].reference)).toEqual(["P1", "P2"]);
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 });

@@ -19,7 +19,9 @@ async function sendSms(phone: string, text: string) {
   const res = await fetch(BULKGATE_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    // Timeout próprio: o cron e as rotas têm 30 s no total.
+    signal: AbortSignal.timeout(8_000)
   });
 
   const data = await res.json();
