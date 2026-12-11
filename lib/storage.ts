@@ -1089,6 +1089,51 @@ export async function getProfileConversion(): Promise<{ profile: string; leads: 
 export const DEFAULT_WHATSAPP_GROUP_LINK = "https://chat.whatsapp.com/EY84u93L1uy3CSOFF6mBl7";
 
 export const FUNNEL_CONTENT_DEFAULTS: Record<string, Record<string, string>> = {
+  // ── Funil novo (pageTypes novos, para não herdar textos antigos da BD) ──
+  gancho: {
+    badge_text: "Para quem ganha e não vê o dinheiro ficar",
+    headline: "Ganhas dinheiro todos os meses… e no fim não sobra nada?",
+    subtitle: "Ouve esta mensagem curta e descobre, em poucos minutos, para onde o teu dinheiro costuma fugir.",
+    cta_text: "▶ Ouvir a mensagem",
+    cta_hint: "3 min · com som",
+    trust_badge_1: "✓ Gratuito",
+    trust_badge_2: "✓ Sem compromisso",
+  },
+  mensagem: {
+    headline: "Antes de continuares, ouve isto com atenção",
+    cta_text: "Descobrir a minha fuga de dinheiro →",
+    cta_second: "120",
+    video_720: "/vsl/vsl-720.mp4",
+    video_480: "/vsl/vsl-480.mp4",
+    poster: "/vsl/poster.jpg",
+  },
+  contacto: {
+    step_label: "Diagnóstico pronto ✓",
+    headline: "Para onde enviamos o teu resultado?",
+    subtitle: "Diz-nos o teu nome e o teu WhatsApp e mostramos-te já a tua fuga principal.",
+    cta_text: "Ver o meu resultado",
+    privacy_text: "Sem spam. Só o teu diagnóstico.",
+  },
+  resultado_v2: {
+    eyebrow: "a tua fuga principal é",
+    offer_headline: "Riqueza Oculta: o método definitivo para parar de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje.",
+    offer_subheading: "Um método simples, em 3 partes, pensado para quem ganha todos os meses e quer finalmente ver o dinheiro ficar.",
+    bullet_1: "Parte 1 — Descobrir para onde o dinheiro foge",
+    bullet_2: "Parte 2 — Prender o dinheiro",
+    bullet_3: "Parte 3 — Multiplicá-lo",
+    bullet_4: "Acesso imediato depois do pagamento",
+    bullet_5: "Entrada no grupo VIP no WhatsApp",
+    bullet_6: "Garantia de 7 dias: se não fizer sentido para ti, devolvemos o teu dinheiro",
+    guarantee_text: "Tens 7 dias para experimentar. Se não ficares satisfeito, devolvemos o valor pago, sem perguntas.",
+    cta_text: "Quero fechar a minha fuga →",
+    closing_text: "A tua fuga já tem nome. Falta só decidires fechá-la.",
+  },
+  produto: {
+    main_name: "Riqueza Oculta: o método",
+    bump_title: "+999 Kz · 1M em Uma Semana",
+    bump_subtitle: "Acelera: lança uma renda extra em 7 dias.",
+    benefit_1: "Acesso imediato ao método Riqueza Oculta",
+  },
   landing: {
     badge_text: "⚡ 2.847 pessoas já descobriram",
     headline: "O dinheiro passa pelas tuas mãos mas nunca fica.",

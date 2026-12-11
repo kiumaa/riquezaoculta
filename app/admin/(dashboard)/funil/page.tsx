@@ -3,15 +3,69 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FunnelContentRecord } from "@/lib/types";
 
-type PageType = "landing" | "simulador" | "oferta" | "provasSociais" | "resultado" | "payment";
+type PageType = "gancho" | "mensagem" | "contacto" | "resultado_v2" | "produto" | "landing" | "simulador" | "oferta" | "provasSociais" | "resultado" | "payment";
 
 const PAGES: { id: PageType; label: string }[] = [
+  { id: "gancho",        label: "Gancho" },
+  { id: "mensagem",      label: "Mensagem" },
+  { id: "contacto",      label: "Contacto" },
+  { id: "resultado_v2",  label: "Resultado e oferta" },
+  { id: "produto",       label: "Produto" },
   { id: "landing",       label: "Landing Page" },
   { id: "simulador",     label: "Simulador (Início)" },
   { id: "oferta",        label: "Página de Oferta" },
   { id: "provasSociais", label: "Provas Sociais" },
   { id: "resultado",     label: "Resultado do Quiz" },
   { id: "payment",       label: "Pagamento" },
+];
+
+const GANCHO_FIELDS = [
+  { key: "badge_text",    label: "Texto do Badge",       rows: 1 },
+  { key: "headline",      label: "Título Principal",     rows: 2 },
+  { key: "subtitle",      label: "Subtítulo / Corpo",    rows: 3 },
+  { key: "cta_text",      label: "Texto do Botão CTA",   rows: 1 },
+  { key: "cta_hint",      label: "Nota junto ao botão",  rows: 1 },
+  { key: "trust_badge_1", label: "Badge de Confiança 1", rows: 1 },
+  { key: "trust_badge_2", label: "Badge de Confiança 2", rows: 1 },
+];
+
+const MENSAGEM_FIELDS = [
+  { key: "headline",   label: "Título",                                  rows: 2 },
+  { key: "cta_text",   label: "Texto do Botão CTA",                      rows: 1 },
+  { key: "cta_second", label: "Segundo em que o botão aparece",          rows: 1 },
+  { key: "video_720",  label: "Vídeo 720p (caminho)",                    rows: 1 },
+  { key: "video_480",  label: "Vídeo 480p (caminho)",                    rows: 1 },
+  { key: "poster",     label: "Imagem de capa (caminho)",                rows: 1 },
+];
+
+const CONTACTO_FIELDS = [
+  { key: "step_label",   label: "Label do Passo",         rows: 1 },
+  { key: "headline",     label: "Título Principal",       rows: 2 },
+  { key: "subtitle",     label: "Subtítulo / Corpo",      rows: 2 },
+  { key: "cta_text",     label: "Texto do Botão CTA",     rows: 1 },
+  { key: "privacy_text", label: "Texto de Privacidade",   rows: 1 },
+];
+
+const RESULTADO_V2_FIELDS = [
+  { key: "eyebrow",          label: "Linha acima da fuga",        rows: 1 },
+  { key: "offer_headline",   label: "Promessa (título da oferta)", rows: 3 },
+  { key: "offer_subheading", label: "Subtítulo da oferta",        rows: 2 },
+  { key: "bullet_1",         label: "Bullet 1",                   rows: 1 },
+  { key: "bullet_2",         label: "Bullet 2",                   rows: 1 },
+  { key: "bullet_3",         label: "Bullet 3",                   rows: 1 },
+  { key: "bullet_4",         label: "Bullet 4",                   rows: 1 },
+  { key: "bullet_5",         label: "Bullet 5",                   rows: 1 },
+  { key: "bullet_6",         label: "Bullet 6",                   rows: 1 },
+  { key: "guarantee_text",   label: "Texto da Garantia",          rows: 2 },
+  { key: "cta_text",         label: "Texto do Botão CTA",         rows: 1 },
+  { key: "closing_text",     label: "Texto de Fecho",             rows: 2 },
+];
+
+const PRODUTO_FIELDS = [
+  { key: "main_name",     label: "Nome do produto principal",  rows: 1 },
+  { key: "bump_title",    label: "Título do Bump",             rows: 1 },
+  { key: "bump_subtitle", label: "Descrição do Bump",          rows: 2 },
+  { key: "benefit_1",     label: "Benefício 1",                rows: 1 },
 ];
 
 const SIMULADOR_FIELDS = [
@@ -187,7 +241,7 @@ function WhatsAppLinkField() {
 }
 
 export default function FunilPage() {
-  const [activePage, setActivePage] = useState<PageType>("landing");
+  const [activePage, setActivePage] = useState<PageType>("gancho");
   const [content, setContent] = useState<FunnelContentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedProfile, setSelectedProfile] = useState(RESULTADO_PROFILES[0]);
@@ -215,6 +269,11 @@ export default function FunilPage() {
   }
 
   const activeFields =
+    activePage === "gancho"        ? GANCHO_FIELDS     :
+    activePage === "mensagem"      ? MENSAGEM_FIELDS   :
+    activePage === "contacto"      ? CONTACTO_FIELDS   :
+    activePage === "resultado_v2"  ? RESULTADO_V2_FIELDS :
+    activePage === "produto"       ? PRODUTO_FIELDS    :
     activePage === "landing"       ? LANDING_FIELDS   :
     activePage === "simulador"     ? SIMULADOR_FIELDS  :
     activePage === "oferta"        ? OFERTA_FIELDS     :
