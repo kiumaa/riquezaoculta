@@ -21,7 +21,7 @@ import { formatPriceKz } from "@/lib/format";
 import { SocialProofBar } from "@/components/funnel/social-proof-bar";
 import { ChatWidget } from "@/components/funnel/chat-widget";
 import { ModalPay } from "@/components/checkout/modal-pay";
-import { CURRENT_CATALOG, checkoutCopy, paidCheckoutView, productNames } from "@/lib/catalog";
+import { CURRENT_CATALOG, checkoutCopy, isPaidForCurrentCatalog, paidCheckoutView, productNames } from "@/lib/catalog";
 import dynamic from "next/dynamic";
 import animationData from "@/assets/Future tech Ui.json";
 import Link from "next/link";
@@ -148,6 +148,7 @@ function CheckoutPagamentoInner({
   const setPaymentStatus = useFunnelStore(state => state.setPaymentStatus);
   const quizPaid = useFunnelStore(state => state.quizPaid);
   const ebookPaid = useFunnelStore(state => state.ebookPaid);
+  const ebookPaidCatalog = useFunnelStore(state => state.ebookPaidCatalog);
 
   const [uiState, setUiState] = useState<UIState>("select");
   const [paymentMethod, setPaymentMethod] = useState<"express" | "reference" | null>(null);
@@ -178,7 +179,8 @@ function CheckoutPagamentoInner({
   const names = productNames(CURRENT_CATALOG);
   const contentName = product === "quiz" ? QUIZ_CONTENT_NAME : copy.mainName;
 
-  const isProductPaid = product === "quiz" ? quizPaid : ebookPaid;
+  // `ebookPaid` só conta para o catálogo atual: um comprador v1 neste browser pode comprar o v2.
+  const isProductPaid = product === "quiz" ? quizPaid : isPaidForCurrentCatalog(ebookPaid, ebookPaidCatalog);
 
   // Ecrã de sucesso: nomes, capa e botões seguem o catálogo da COMPRA (verify), não o atual.
   // `ebookPaid` é persistido e pode ser de uma compra v1 antiga; até o verify responder, texto neutro.
@@ -388,7 +390,7 @@ function CheckoutPagamentoInner({
           if (product === "quiz") {
             useFunnelStore.getState().setQuizPaid(true);
           } else {
-            useFunnelStore.getState().setEbookPaid(true);
+            useFunnelStore.getState().setEbookPaid(true, CURRENT_CATALOG);
           }
           trackEvent("Purchase", {
             value: data.amount || prices.pricePromo,
@@ -871,7 +873,7 @@ function CheckoutPagamentoInner({
                   if (product === "quiz") {
                     useFunnelStore.getState().setQuizPaid(true);
                   } else {
-                    useFunnelStore.getState().setEbookPaid(true);
+                    useFunnelStore.getState().setEbookPaid(true, CURRENT_CATALOG);
                   }
                   router.push(`/acesso?ref=${encodeURIComponent(reference)}`);
                 }}

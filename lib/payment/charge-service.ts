@@ -61,7 +61,8 @@ function samePhone(a: string, b: string): boolean {
 }
 
 /**
- * Uma reference deste browser (cookie assinado — NUNCA o telefone) já paga para o mesmo produto.
+ * Uma reference deste browser (cookie assinado — NUNCA o telefone) já paga para o mesmo produto
+ * e do catálogo atual.
  * Erro de leitura → ignora essa reference (no pior caso cria-se uma cobrança, como antes).
  */
 async function findOwnedPaidReference(ownedRefs: string[], product: ChargeBody["product"]): Promise<string | null> {
@@ -76,7 +77,8 @@ async function findOwnedPaidReference(ownedRefs: string[], product: ChargeBody["
   // A mais recente primeiro (o cookie acrescenta no fim).
   for (const c of rows.reverse()) {
     const p = (c?.providerPayload ?? {}) as { product?: unknown };
-    if (c && c.status === "paid" && p.product === product) return c.reference;
+    // Só conta uma compra do catálogo atual: um comprador v1 pode comprar o v2.
+    if (c && c.status === "paid" && p.product === product && catalogOf(c.providerPayload) === CURRENT_CATALOG) return c.reference;
   }
   return null;
 }

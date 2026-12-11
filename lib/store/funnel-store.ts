@@ -1,6 +1,7 @@
 "use client";
 
 import { evaluateDiagnostico } from "@/lib/diagnostico/engine";
+import type { Catalog } from "@/lib/catalog";
 import type { DiagnosticoResult } from "@/lib/diagnostico/types";
 import type { JourneyStep } from "@/lib/types";
 import { create } from "zustand";
@@ -18,6 +19,8 @@ type FunnelState = {
   paymentMethod: "express" | "reference" | null;
   quizPaid: boolean;
   ebookPaid: boolean;
+  /** Catálogo da compra que pôs `ebookPaid` a true; ausente/null = compra v1 antiga. */
+  ebookPaidCatalog: Catalog | null;
   setName: (name: string) => void;
   setWhatsapp: (whatsapp: string) => void;
   setAffiliateToken: (token: string | null) => void;
@@ -29,7 +32,7 @@ type FunnelState = {
   setPaymentStatus: (status: FunnelState["paymentStatus"]) => void;
   setPaymentMethod: (method: FunnelState["paymentMethod"]) => void;
   setQuizPaid: (paid: boolean) => void;
-  setEbookPaid: (paid: boolean) => void;
+  setEbookPaid: (paid: boolean, catalog?: Catalog) => void;
   resetFunnel: () => void;
 };
 
@@ -47,6 +50,7 @@ export const useFunnelStore = create<FunnelState>()(
       paymentMethod: null,
       quizPaid: true,
       ebookPaid: false,
+      ebookPaidCatalog: null,
       setName: name => set({ name }),
       setWhatsapp: whatsapp => set({ whatsapp }),
       setAffiliateToken: token => set({ affiliateToken: token }),
@@ -82,7 +86,7 @@ export const useFunnelStore = create<FunnelState>()(
       setPaymentStatus: status => set({ paymentStatus: status }),
       setPaymentMethod: method => set({ paymentMethod: method }),
       setQuizPaid: quizPaid => set({ quizPaid }),
-      setEbookPaid: ebookPaid => set({ ebookPaid }),
+      setEbookPaid: (ebookPaid, catalog) => set({ ebookPaid, ebookPaidCatalog: ebookPaid ? catalog ?? null : null }),
       resetFunnel: () => {
         set({
           name: "",
@@ -95,7 +99,8 @@ export const useFunnelStore = create<FunnelState>()(
           paymentStatus: "idle",
           paymentMethod: null,
           quizPaid: true,
-          ebookPaid: false
+          ebookPaid: false,
+          ebookPaidCatalog: null
         });
       }
     }),

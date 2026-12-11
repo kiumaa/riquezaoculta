@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CURRENT_CATALOG, catalogOf, productNames } from "@/lib/catalog";
+import { CURRENT_CATALOG, catalogOf, isPaidForCurrentCatalog, productNames } from "@/lib/catalog";
 
 describe("catalogOf", () => {
   it("devolve v2 só quando o payload diz catalog: v2", () => {
@@ -26,5 +26,21 @@ describe("productNames", () => {
 
   it("v1: mantém os nomes antigos", () => {
     expect(productNames("v1")).toEqual({ main: "Guia 1M em Uma Semana", bump: "Guia Riqueza Oculta" });
+  });
+});
+
+describe("isPaidForCurrentCatalog", () => {
+  it("só conta como pago se o catálogo gravado for o atual", () => {
+    expect(isPaidForCurrentCatalog(true, CURRENT_CATALOG)).toBe(true);
+    expect(isPaidForCurrentCatalog(true, "v1")).toBe(false);
+  });
+
+  it("ebookPaid antigo sem catálogo (compra v1) não conta como pago", () => {
+    expect(isPaidForCurrentCatalog(true, undefined)).toBe(false);
+    expect(isPaidForCurrentCatalog(true, null)).toBe(false);
+  });
+
+  it("não pago nunca conta", () => {
+    expect(isPaidForCurrentCatalog(false, CURRENT_CATALOG)).toBe(false);
   });
 });

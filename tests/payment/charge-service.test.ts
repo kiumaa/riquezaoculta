@@ -192,6 +192,16 @@ describe("createOrReuseModalCharge", () => {
     expect(r).toEqual({ paidReference: "ROV2-OLD" });
   });
 
+  it("ref possuída paga do catálogo v1 (sem catalog) → nova cobrança v2, não reutiliza a compra antiga", async () => {
+    storage.findCheckout.mockResolvedValue(
+      pending({ status: "paid", providerPayload: { flow: "modal", product: "ebook", orderBump: false } })
+    );
+    const r = await createOrReuseModalCharge(base, { ownedRefs: ["ROV2-OLD"] });
+    expect("paidReference" in r).toBe(false);
+    expect(paykb.createModalCharge).toHaveBeenCalledTimes(1);
+    expect(storage.insertCheckout.mock.calls[0][0].providerPayload.catalog).toBe("v2");
+  });
+
   it("ref possuída paga mas de OUTRO produto → nova cobrança", async () => {
     storage.findCheckout.mockResolvedValue(pending({ status: "paid", providerPayload: { flow: "modal", product: "quiz", orderBump: false } }));
     const r = await createOrReuseModalCharge(base, { ownedRefs: ["ROV2-OLD"] });

@@ -15,6 +15,15 @@ export function catalogOf(providerPayload: unknown): Catalog {
   return (providerPayload as Record<string, unknown>).catalog === "v2" ? "v2" : "v1";
 }
 
+/**
+ * O `ebookPaid` persistido no browser só conta como pago para o catálogo atual.
+ * Um `ebookPaid: true` antigo sem catálogo é de uma compra v1: não desbloqueia o v2
+ * (o comprador v1 continua a aceder pela /acesso?ref=).
+ */
+export function isPaidForCurrentCatalog(paid: boolean, paidCatalog: unknown): boolean {
+  return paid === true && paidCatalog === CURRENT_CATALOG;
+}
+
 const NAMES: Record<Catalog, { main: string; bump: string }> = {
   v1: { main: "Guia 1M em Uma Semana", bump: "Guia Riqueza Oculta" },
   v2: { main: "Riqueza Oculta: o método", bump: "1M em Uma Semana" }
