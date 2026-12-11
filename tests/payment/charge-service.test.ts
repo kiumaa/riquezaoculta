@@ -30,7 +30,7 @@ function pending(over: Partial<CheckoutRecord> = {}): CheckoutRecord {
     entity: "modal",
     paymentReference: "ROV2-OLD",
     status: "pending",
-    providerPayload: { flow: "modal", product: "ebook", orderBump: false, modalUrl: "https://pay.kbagency.me/m/old?token=secret" },
+    providerPayload: { flow: "modal", catalog: "v2", product: "ebook", orderBump: false, modalUrl: "https://pay.kbagency.me/m/old?token=secret" },
     createdAt: new Date(Date.now() - 5 * 60_000).toISOString(),
     updatedAt: new Date().toISOString(),
     ...over
@@ -108,6 +108,27 @@ describe("createOrReuseModalCharge", () => {
     expect(r.reused).toBe(false);
     expect(r.reference).not.toBe("ROV2-OLD");
     expect(paykb.createModalCharge).toHaveBeenCalledTimes(1);
+  });
+
+  // Pending v1 (sem `catalog`, criado antes do deploy do funil novo): reutilizá-lo daria ao
+  // comprador v2 os entregáveis v1. Tem de criar uma cobrança nova, nos dois caminhos.
+  const v1Payload = { flow: "modal", product: "ebook", orderBump: false, modalUrl: "https://pay.kbagency.me/m/old?token=secret" };
+
+  it("pending recente v1 (sem catalog) possuído → não reutiliza, nova cobrança v2", async () => {
+    storage.findRecentPendingModalCheckout.mockResolvedValue(pending({ providerPayload: v1Payload }));
+    const r = await createOrReuseModalCharge(base, { ownedRefs: ["ROV2-OLD"] });
+    expect(r.reused).toBe(false);
+    expect(r.reference).not.toBe("ROV2-OLD");
+    expect(paykb.createModalCharge).toHaveBeenCalledTimes(1);
+    expect(storage.insertCheckout.mock.calls[0][0].providerPayload.catalog).toBe("v2");
+  });
+
+  it("retryReference v1 (sem catalog) possuída → não reutiliza, nova cobrança v2", async () => {
+    storage.findCheckout.mockResolvedValue(pending({ providerPayload: v1Payload }));
+    const r = await createOrReuseModalCharge({ ...base, retryReference: "ROV2-OLD" }, { ownedRefs: ["ROV2-OLD"] });
+    expect(r.reused).toBe(false);
+    expect(paykb.createModalCharge).toHaveBeenCalledTimes(1);
+    expect(storage.insertCheckout.mock.calls[0][0].providerPayload.catalog).toBe("v2");
   });
 
   it("retryReference não possuída → nova cobrança", async () => {

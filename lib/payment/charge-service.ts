@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { createModalCharge } from "@/lib/providers/payment/paykb";
 import { computeCharge } from "@/lib/payment/pricing";
-import { CURRENT_CATALOG } from "@/lib/catalog";
+import { CURRENT_CATALOG, catalogOf } from "@/lib/catalog";
 import { isAllowedModalUrl } from "@/lib/payment/modal-url";
 import { verifyResumeToken } from "@/lib/recovery/resume-token";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
@@ -101,6 +101,7 @@ export async function createOrReuseModalCharge(
     const p = (prev?.providerPayload ?? {}) as { product?: unknown; orderBump?: unknown };
     if (
       prev && url && prev.status === "pending" && samePhone(prev.phone, phone) &&
+      catalogOf(prev.providerPayload) === CURRENT_CATALOG &&
       p.product === input.product && p.orderBump === input.orderBump
     ) {
       return { reference: prev.reference, modalUrl: url, reused: true };
@@ -114,7 +115,8 @@ export async function createOrReuseModalCharge(
     sinceMs: REUSE_WINDOW_MS
   });
   const recentUrl = recent ? storedModalUrl(recent) : null;
-  if (recent && recentUrl && owns(recent.reference)) {
+  // O catálogo também é verificado aqui: um pending v1 nunca é reutilizado para um comprador v2.
+  if (recent && recentUrl && owns(recent.reference) && catalogOf(recent.providerPayload) === CURRENT_CATALOG) {
     return { reference: recent.reference, modalUrl: recentUrl, reused: true };
   }
 

@@ -5,6 +5,7 @@ import type { AffiliateInsert, FunnelContentInsert, MemberContentInsert, PayoutR
 import { db } from "@/lib/db";
 import { logError } from "@/lib/logger";
 import { normalizePhone } from "@/lib/phone";
+import { CURRENT_CATALOG, catalogOf } from "@/lib/catalog";
 import type { AffiliateRecord, AffiliateStatus, CheckoutRecord, CheckoutStatus, CommunicationLog, FunnelContentRecord, FunnelEventName, FunnelEventRecord, LeadPayload, LeadStatus, MemberContentRecord, OptOutRecord, PayoutRequestRecord, PayoutStatus, QuizSubmissionRecord } from "@/lib/types";
 import { and, asc, desc, eq, gt, gte, inArray, ne, sql } from "drizzle-orm";
 
@@ -688,6 +689,8 @@ export async function findRecentPendingModalCheckout(q: {
       return (
         c.status === "pending" &&
         isModalPayload(payload) &&
+        // Um pending de outro catálogo (p.ex. v1 de antes do deploy) daria os entregáveis errados.
+        catalogOf(payload) === CURRENT_CATALOG &&
         payload.product === q.product &&
         payload.orderBump === q.orderBump &&
         typeof payload.modalUrl === "string" &&
