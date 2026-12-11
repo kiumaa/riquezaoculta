@@ -1116,7 +1116,7 @@ export const FUNNEL_CONTENT_DEFAULTS: Record<string, Record<string, string>> = {
   mensagem: {
     headline: "Antes de continuares, ouve isto com atenção",
     cta_text: "Descobrir a minha fuga de dinheiro →",
-    cta_second: "120",
+    cta_second: "153",
     video_720: "/vsl/vsl-720.mp4",
     video_480: "/vsl/vsl-480.mp4",
     poster: "/vsl/poster.jpg",

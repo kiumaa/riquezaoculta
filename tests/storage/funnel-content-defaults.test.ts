@@ -33,7 +33,7 @@ describe("textos do funil novo (defaults)", () => {
   it("mensagem tem os vídeos e o segundo do botão", async () => {
     const { getFunnelContentMap } = await import("@/lib/storage");
     const m = await getFunnelContentMap("mensagem");
-    expect(Number(m.cta_second)).toBe(120);
+    expect(Number(m.cta_second)).toBe(153);
     expect(m.video_720).toBe("/vsl/vsl-720.mp4");
     expect(m.video_480).toBe("/vsl/vsl-480.mp4");
     expect(m.poster).toBe("/vsl/poster.jpg");
