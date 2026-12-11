@@ -1103,6 +1103,23 @@ export async function getSocialProofEnabled(): Promise<boolean> {
   }
 }
 
+export async function getPaymentFlowSettings(): Promise<{ paymentFlow: "modal" | "legacy"; humanCloseEnabled: boolean }> {
+  // Fail-safe: em erro (ou sem BD) o fluxo legado, conhecido e a funcionar, e alerta humano desligado.
+  const defaults = { paymentFlow: "legacy" as const, humanCloseEnabled: false };
+  if (!db) return defaults;
+  try {
+    const rows = await db.select().from(settings).where(inArray(settings.key, ["payment_flow", "human_close_enabled"]));
+    const map = Object.fromEntries(rows.map(r => [r.key, r.value]));
+    return {
+      paymentFlow: map.payment_flow === "modal" ? "modal" : "legacy",
+      humanCloseEnabled: map.human_close_enabled === "true",
+    };
+  } catch (err) {
+    logError("Settings", "Falha ao ler fluxo de pagamento (fallback: legacy / alerta humano desligado)", err);
+    return defaults;
+  }
+}
+
 export async function upsertSetting(key: string, value: string): Promise<void> {
   if (!db) return;
   await db

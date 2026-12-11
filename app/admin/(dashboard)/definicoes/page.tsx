@@ -8,13 +8,15 @@ const WarningIcon = <svg className="w-5 h-5" fill="none" stroke="currentColor" v
 const CheckIcon = <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>;
 
 export default function DefinicoesPage() {
-  const [prices, setPrices] = useState({ priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999, socialProofEnabled: true });
-  const [form, setForm] = useState({ priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999, socialProofEnabled: true });
+  const [prices, setPrices] = useState({ priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999, socialProofEnabled: true, paymentFlow: "legacy" as "modal" | "legacy", humanCloseEnabled: false });
+  const [form, setForm] = useState({ priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999, socialProofEnabled: true, paymentFlow: "legacy" as "modal" | "legacy", humanCloseEnabled: false });
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<"saved" | "error" | null>(null);
   const [confirm, setConfirm] = useState<{ leads: boolean; checkouts: boolean }>({ leads: false, checkouts: false });
   const [clearing, setClearing] = useState<{ leads: boolean; checkouts: boolean }>({ leads: false, checkouts: false });
   const [clearError, setClearError] = useState<{ leads?: string; checkouts?: string }>({});
+  const [testMsg, setTestMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [testBusy, setTestBusy] = useState(false);
 
   const fetchSettings = useCallback(async () => {
     const res = await fetch("/api/admin/settings");
@@ -35,6 +37,19 @@ export default function DefinicoesPage() {
       setPrices(updated); setForm(updated); setFeedback("saved");
     } catch { setFeedback("error"); }
     finally { setSaving(false); setTimeout(() => setFeedback(null), 3000); }
+  }
+
+  async function setPaymentTest(flow: "modal" | "off") {
+    setTestBusy(true); setTestMsg(null);
+    try {
+      const res = await fetch("/api/admin/payment-test", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ flow })
+      });
+      if (!res.ok) throw new Error();
+      setTestMsg({ kind: "ok", text: flow === "modal" ? "Teste activo neste browser durante 2 h" : "Teste desligado" });
+    } catch { setTestMsg({ kind: "error", text: "Erro ao alterar o teste" }); }
+    finally { setTestBusy(false); }
   }
 
   function requestConfirm(target: keyof typeof confirm) {
@@ -155,6 +170,56 @@ export default function DefinicoesPage() {
             {saving ? "A guardar..." : "Guardar"}
           </button>
           <p className="text-[11px] text-muted">Estado: <strong className={prices.socialProofEnabled ? "text-brand" : "text-muted"}>{prices.socialProofEnabled ? "Ligada" : "Desligada"}</strong></p>
+        </div>
+      </div>
+
+      {/* Pagamento */}
+      <div className="bg-black/20 border border-white/5 rounded-2xl p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <span className="text-brand">{SettingsIcon}</span>
+          <div>
+            <h2 className="text-sm font-bold text-ink">Pagamento</h2>
+            <p className="text-[11px] text-muted">Escolhe o fluxo de pagamento e o alerta humano</p>
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="payment-flow" className="text-[10px] font-bold uppercase tracking-widest text-muted">Fluxo de pagamento</label>
+          <select id="payment-flow" value={form.paymentFlow}
+            onChange={e => setForm(f => ({ ...f, paymentFlow: e.target.value === "modal" ? "modal" : "legacy" }))}
+            className="w-full max-w-xs rounded-xl border border-white/[0.08] bg-black/30 px-4 py-2.5 text-base font-semibold text-ink focus:border-brand/50 focus:outline-none">
+            <option value="legacy">Legado</option>
+            <option value="modal">Modal</option>
+          </select>
+          <p className="text-[11px] text-muted">&quot;Legado&quot; é o fluxo actual; &quot;Modal&quot; é o novo modal PayKB.</p>
+        </div>
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-white/[0.05] bg-black/20 px-4 py-3">
+          <div>
+            <p className="text-sm font-semibold text-ink">Alerta humano (Pushcut)</p>
+            <p className="text-[11px] text-muted">Ligado: és avisado para fechar a venda à mão.</p>
+          </div>
+          <button type="button" role="switch" aria-checked={form.humanCloseEnabled} aria-label="Ativar alerta humano"
+            onClick={() => setForm(f => ({ ...f, humanCloseEnabled: !f.humanCloseEnabled }))}
+            className={`relative h-6 w-11 shrink-0 rounded-full transition ${form.humanCloseEnabled ? "bg-brand" : "bg-white/15"}`}>
+            <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${form.humanCloseEnabled ? "left-[22px]" : "left-0.5"}`} />
+          </button>
+        </div>
+        <div className="flex items-center gap-4 flex-wrap">
+          <button type="button" onClick={saveSettings} disabled={saving}
+            className="rounded-xl bg-gradient-to-r from-brandDark to-brand px-5 py-2.5 text-sm font-bold text-[#04140c] transition hover:opacity-90 disabled:opacity-50">
+            {saving ? "A guardar..." : "Guardar"}
+          </button>
+          <p className="text-[11px] text-muted">Estado: <strong className="text-brand">{prices.paymentFlow === "modal" ? "Modal" : "Legado"}</strong></p>
+        </div>
+        <div className="border-t border-white/[0.05] pt-4 flex items-center gap-3 flex-wrap">
+          <button type="button" onClick={() => setPaymentTest("modal")} disabled={testBusy}
+            className="rounded-lg border border-brand/30 px-4 py-2 text-xs font-bold text-brand transition hover:bg-brand/10 disabled:opacity-50">
+            Testar pagamento novo neste browser
+          </button>
+          <button type="button" onClick={() => setPaymentTest("off")} disabled={testBusy}
+            className="rounded-lg px-4 py-2 text-xs font-medium text-muted transition hover:text-ink disabled:opacity-50">
+            Sair do teste
+          </button>
+          {testMsg && <p className={`text-xs font-semibold ${testMsg.kind === "ok" ? "text-brand" : "text-red-400"}`}>{testMsg.text}</p>}
         </div>
       </div>
 
