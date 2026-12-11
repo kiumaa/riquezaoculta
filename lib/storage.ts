@@ -48,8 +48,11 @@ async function readFallback(): Promise<RuntimeData> {
   return JSON.parse(raw) as RuntimeData;
 }
 
+// Escrita atómica (ficheiro temporário + rename): leituras concorrentes nunca vêem um JSON a meio.
 async function writeFallback(data: RuntimeData) {
-  await fs.writeFile(fallbackPath, JSON.stringify(data, null, 2), "utf8");
+  const tmp = `${fallbackPath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
+  await fs.writeFile(tmp, JSON.stringify(data, null, 2), "utf8");
+  await fs.rename(tmp, fallbackPath);
 }
 
 export async function insertLead(payload: LeadPayload) {
@@ -485,19 +488,27 @@ export async function hasFunnelEvent(q: { event: FunnelEventName; reference?: st
   }
 }
 
-export async function isPhoneOptedOut(phone: string): Promise<boolean> {
+export type OptOutStatus = "opted_out" | "not_opted_out" | "unknown";
+
+/** "unknown" quando a consulta falha: cada caller decide (recuperação bloqueia; confirmação de compra envia). */
+export async function getOptOutStatus(phone: string): Promise<OptOutStatus> {
   try {
     const p = normalizePhone(phone);
     if (db) {
       const rows = await db.select({ phone: messagingOptouts.phone }).from(messagingOptouts).where(eq(messagingOptouts.phone, p)).limit(1);
-      return rows.length > 0;
+      return rows.length > 0 ? "opted_out" : "not_opted_out";
     }
     const data = await readFallback();
-    return (data.optOuts ?? []).some(o => o.phone === p);
+    return (data.optOuts ?? []).some(o => o.phone === p) ? "opted_out" : "not_opted_out";
   } catch (err) {
-    logError("OptOut", "Falha ao consultar opt-out (fail-closed: tratado como opt-out)", err);
-    return true;
+    logError("OptOut", "Falha ao consultar opt-out", err);
+    return "unknown";
   }
+}
+
+/** Fail-closed: em erro trata o número como bloqueado. */
+export async function isPhoneOptedOut(phone: string): Promise<boolean> {
+  return (await getOptOutStatus(phone)) !== "not_opted_out";
 }
 
 /** Devolve true se o opt-out ficou gravado, false se a gravação falhou. */
@@ -607,6 +618,45 @@ export async function hasPaidCheckoutSince(phone: string, since: Date): Promise<
   } catch (err) {
     logError("Checkout", "Falha ao consultar pagamento recente (fail-closed: tratado como pago)", err);
     return true;
+  }
+}
+
+/**
+ * Checkouts com um dos `statuses`, criados desde `since`, do mais recente para o mais antigo.
+ * Usado pelo cron (reconciliação, recuperação, alerta humano). Em erro devolve [] — nada é enviado.
+ */
+export async function listCheckoutsSince(q: { since: Date; statuses: CheckoutStatus[]; limit: number }): Promise<CheckoutRecord[]> {
+  try {
+    if (db) {
+      const rows = await db
+        .select()
+        .from(checkouts)
+        .where(and(inArray(checkouts.status, q.statuses), gte(checkouts.createdAt, q.since)))
+        .orderBy(desc(checkouts.createdAt))
+        .limit(q.limit);
+      return rows.map(row => ({
+        reference: row.reference,
+        name: row.name,
+        phone: row.phone,
+        entity: row.entity,
+        paymentReference: row.paymentReference,
+        amount: row.amount,
+        status: row.status,
+        providerPayload: row.providerPayload,
+        affiliateToken: row.affiliateToken ?? null,
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString()
+      }));
+    }
+
+    const data = await readFallback();
+    return data.checkouts
+      .filter(c => q.statuses.includes(c.status) && new Date(c.createdAt).getTime() >= q.since.getTime())
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, q.limit);
+  } catch (err) {
+    logError("Checkout", "Falha ao listar checkouts recentes (nenhuma acção nesta execução)", err);
+    return [];
   }
 }
 

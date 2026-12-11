@@ -1,0 +1,83 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const storage = vi.hoisted(() => ({
+  getOptOutStatus: vi.fn(),
+  insertCommunicationLog: vi.fn(),
+  getWhatsAppGroupLink: vi.fn(),
+  markConfirmationSent: vi.fn()
+}));
+const channel = vi.hoisted(() => ({ sendMessage: vi.fn() }));
+const sms = vi.hoisted(() => ({
+  sendOrderConfirmationSms: vi.fn(),
+  sendRecoveryMessage: vi.fn()
+}));
+vi.mock("@/lib/storage", () => storage);
+vi.mock("@/lib/messaging/recovery-channel", () => channel);
+vi.mock("@/lib/providers/sms/bulkgate", () => sms);
+
+import { sendOrderConfirmation } from "@/lib/communication-service";
+import { orderConfirmationText } from "@/lib/whatsapp";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  storage.getOptOutStatus.mockResolvedValue("not_opted_out");
+  storage.insertCommunicationLog.mockResolvedValue(undefined);
+  storage.getWhatsAppGroupLink.mockResolvedValue("https://chat.whatsapp.com/VIP");
+  storage.markConfirmationSent.mockResolvedValue(undefined);
+  channel.sendMessage.mockResolvedValue({ ok: true, channel: "baileys", queued: true });
+  sms.sendOrderConfirmationSms.mockResolvedValue({ success: true });
+});
+
+describe("orderConfirmationText", () => {
+  it("inclui nome, link de acesso e VIP opcional", () => {
+    const t = orderConfirmationText("Ana", "https://x.test/acesso?ref=R1", "https://chat.whatsapp.com/VIP");
+    expect(t).toContain("Olá *Ana*!");
+    expect(t).toContain("👉 https://x.test/acesso?ref=R1");
+    expect(t).toContain("*Grupo VIP*");
+    expect(orderConfirmationText("Ana", "https://x.test/acesso")).not.toContain("Grupo VIP");
+  });
+});
+
+describe("sendOrderConfirmation pelo canal", () => {
+  it("envia pelo canal com dedupeKey <ref>:confirmation e regista queued", async () => {
+    expect(await sendOrderConfirmation("923000111", "Ana", { reference: "R1" })).toBe(true);
+    const msg = channel.sendMessage.mock.calls[0][0];
+    expect(msg.dedupeKey).toBe("R1:confirmation");
+    expect(msg.phone).toBe("923000111");
+    expect(msg.text).toContain("/acesso?ref=R1");
+    expect(storage.insertCommunicationLog).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "confirmation", channel: "whatsapp", status: "queued", reference: "R1" })
+    );
+    expect(storage.markConfirmationSent).toHaveBeenCalledWith("R1");
+    expect(sms.sendOrderConfirmationSms).not.toHaveBeenCalled();
+  });
+
+  it("estado de opt-out desconhecido (erro) NÃO bloqueia a confirmação", async () => {
+    storage.getOptOutStatus.mockResolvedValue("unknown");
+    expect(await sendOrderConfirmation("923000111", "Ana", { reference: "R1" })).toBe(true);
+    expect(channel.sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("número bloqueado → nada é enviado (nem SMS)", async () => {
+    storage.getOptOutStatus.mockResolvedValue("opted_out");
+    expect(await sendOrderConfirmation("923000111", "Ana", { reference: "R1" })).toBe(false);
+    expect(channel.sendMessage).not.toHaveBeenCalled();
+    expect(sms.sendOrderConfirmationSms).not.toHaveBeenCalled();
+    expect(storage.markConfirmationSent).not.toHaveBeenCalled();
+  });
+
+  it("falha do canal → fallback SMS com o mesmo link", async () => {
+    channel.sendMessage.mockResolvedValue({ ok: false, channel: "baileys", queued: false, error: "HTTP 500" });
+    expect(await sendOrderConfirmation("923000111", "Ana", { reference: "R1" })).toBe(true);
+    expect(sms.sendOrderConfirmationSms).toHaveBeenCalledWith("923000111", "Ana", expect.stringContaining("/acesso?ref=R1"));
+    expect(storage.insertCommunicationLog).toHaveBeenCalledWith(expect.objectContaining({ channel: "whatsapp", status: "failed" }));
+    expect(storage.insertCommunicationLog).toHaveBeenCalledWith(expect.objectContaining({ channel: "sms", status: "sent" }));
+  });
+
+  it("reenvio manual usa uma dedupeKey nova (não é descartado pelo Baileys)", async () => {
+    await sendOrderConfirmation("923000111", "Ana", { reference: "R1", trigger: "manual" });
+    const key = channel.sendMessage.mock.calls[0][0].dedupeKey as string;
+    expect(key.startsWith("R1:confirmation:manual:")).toBe(true);
+  });
+});

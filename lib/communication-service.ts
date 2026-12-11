@@ -1,10 +1,11 @@
 import {
-  sendOrderConfirmationWhatsApp,
+  orderConfirmationText,
   sendReferenceReminderWhatsApp,
   sendAbandonedCartWhatsApp
 } from "@/lib/whatsapp";
-import { sendRecoveryMessage, sendReferenceReminderSms, sendOrderConfirmationSms } from "@/lib/providers/sms/bulkgate";
-import { insertCommunicationLog, getWhatsAppGroupLink, markConfirmationSent } from "@/lib/storage";
+import { sendMessage } from "@/lib/messaging/recovery-channel";
+import { sendRecoveryMessage, sendOrderConfirmationSms } from "@/lib/providers/sms/bulkgate";
+import { insertCommunicationLog, getWhatsAppGroupLink, getOptOutStatus, markConfirmationSent } from "@/lib/storage";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import type { CommunicationChannel, CommunicationTrigger, CommunicationType } from "@/lib/types";
 
@@ -61,7 +62,8 @@ async function record(
   ok: boolean,
   ctx: CommunicationContext,
   channel: CommunicationChannel = "whatsapp",
-  reason?: string
+  reason?: string,
+  queued = false
 ) {
   await insertCommunicationLog({
     reference: ctx.reference ?? null,
@@ -69,7 +71,7 @@ async function record(
     phone,
     type,
     channel,
-    status: ok ? "sent" : "failed",
+    status: ok ? (queued ? "queued" : "sent") : "failed",
     trigger: ctx.trigger ?? "auto",
     messageText: LABELS[type],
     failureReason: ok ? null : (reason ?? "Envio devolveu falha")
@@ -83,7 +85,9 @@ function smsReason(res: { success: boolean; reason?: string }): string | undefin
 
 /**
  * Confirmação de pagamento — entrega resiliente:
- * 1) tenta WhatsApp (com o link de acesso);
+ * 0) nunca escreve para um número bloqueado (SAIR). Um erro a consultar o opt-out NÃO bloqueia:
+ *    o cliente pagou e precisa do acesso;
+ * 1) tenta WhatsApp pelo canal (Baileys se configurado, senão OpenWA), com o link de acesso;
  * 2) se o WhatsApp falha, faz fallback para SMS com o MESMO link de acesso (?ref=),
  *    para que o cliente que pagou consiga sempre chegar ao download;
  * 3) se entregou (qualquer canal) e temos reference, marca `confirmationSent` no
@@ -96,14 +100,25 @@ export async function sendOrderConfirmation(
   name: string,
   ctx: CommunicationContext = {}
 ): Promise<boolean> {
+  if ((await getOptOutStatus(phone)) === "opted_out") {
+    console.warn("[Comm] Confirmação não enviada: número bloqueado", { reference: ctx.reference ?? null });
+    return false;
+  }
+
   const base = process.env.NEXT_PUBLIC_APP_URL || "https://www.riquezaoculta.click";
   const accessUrl = ctx.reference
     ? `${base}/acesso?ref=${encodeURIComponent(ctx.reference)}`
     : `${base}/acesso`;
   const vipLink = await getWhatsAppGroupLink().catch(() => undefined);
 
-  const wa = await sendOrderConfirmationWhatsApp(phone, name, { accessUrl, vipLink: vipLink || undefined });
-  await record(phone, "confirmation", wa.ok, ctx, "whatsapp", wa.reason);
+  // O Baileys ignora uma dedupeKey repetida: o envio automático é idempotente por checkout,
+  // mas um reenvio manual do admin (ou sem reference) precisa de uma chave nova.
+  const dedupeKey = ctx.reference && ctx.trigger !== "manual"
+    ? `${ctx.reference}:confirmation`
+    : `${ctx.reference ?? "sem-ref"}:confirmation:${ctx.trigger ?? "auto"}:${Date.now()}`;
+
+  const wa = await sendMessage({ phone, text: orderConfirmationText(name, accessUrl, vipLink || undefined), dedupeKey });
+  await record(phone, "confirmation", wa.ok, ctx, "whatsapp", wa.error, wa.queued);
 
   let delivered = wa.ok;
   if (!wa.ok) {
@@ -151,20 +166,5 @@ export async function sendRecoverySms(
 ): Promise<boolean> {
   const res = await sendRecoveryMessage(phone, name, offerUrl);
   await record(phone, "recovery", res.success, ctx, "sms", smsReason(res));
-  return res.success;
-}
-
-/** Lembrete de referência por SMS (BulkGate) — registado como channel "sms". */
-export async function sendReferenceReminderSmsLogged(
-  phone: string,
-  name: string,
-  entity: string,
-  reference: string,
-  amount: number,
-  timeframe: "1h" | "6h",
-  ctx: CommunicationContext = {}
-): Promise<boolean> {
-  const res = await sendReferenceReminderSms(phone, name, entity, reference, amount, timeframe);
-  await record(phone, timeframe === "1h" ? "reminder_1h" : "reminder_6h", res.success, ctx, "sms", smsReason(res));
   return res.success;
 }

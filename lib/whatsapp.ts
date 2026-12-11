@@ -135,21 +135,13 @@ export async function getWhatsAppSessionStatus(): Promise<{ connected: boolean; 
   }
 }
 
-/**
- * Envia mensagem de confirmação de encomenda (Pagamento Concluído)
- */
-export async function sendOrderConfirmationWhatsApp(
-  phone: string,
-  name: string,
-  opts?: { accessUrl?: string; vipLink?: string }
-): Promise<{ ok: boolean; reason?: string }> {
-  const base = process.env.NEXT_PUBLIC_APP_URL || "https://www.riquezaoculta.click";
-  const accessUrl = opts?.accessUrl || `${base}/acesso`;
-  const vipPart = opts?.vipLink
-    ? `\n\nEntra também no nosso *Grupo VIP* no WhatsApp:\n👉 ${opts.vipLink}`
+/** Texto da confirmação de encomenda (Pagamento Concluído). Puro: o envio passa pelo canal. */
+export function orderConfirmationText(name: string, accessUrl: string, vipLink?: string): string {
+  const vipPart = vipLink
+    ? `\n\nEntra também no nosso *Grupo VIP* no WhatsApp:\n👉 ${vipLink}`
     : "";
 
-  const text = `Olá *${name}*! 🎉
+  return `Olá *${name}*! 🎉
 
 O teu pagamento do *Guia 1M em Uma Semana* foi confirmado com sucesso!
 O teu acesso imediato está pronto.
@@ -158,8 +150,6 @@ Acede e descarrega o teu guia aqui (link pessoal):
 👉 ${accessUrl}${vipPart}
 
 Qualquer dúvida, responde a esta mensagem. Parabéns pela decisão! 🚀`;
-
-  return sendWhatsAppMessage(phone, text);
 }
 
 /**
