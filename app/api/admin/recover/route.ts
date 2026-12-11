@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
 import { findCheckout } from "@/lib/storage";
 import { sendRecoverySms } from "@/lib/communication-service";
+import { catalogOf, productNames } from "@/lib/catalog";
 import { z } from "zod";
 
 const schema = z.object({
@@ -33,7 +34,8 @@ export async function POST(req: NextRequest) {
   const offerUrl = "riquezaoculta.vercel.app/oferta";
   const ok = await sendRecoverySms(checkout.phone, checkout.name, offerUrl, {
     reference: checkout.reference,
-    trigger: "manual"
+    trigger: "manual",
+    productName: productNames(catalogOf(checkout.providerPayload)).main
   });
 
   if (!ok) {

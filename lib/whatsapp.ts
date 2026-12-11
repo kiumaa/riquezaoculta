@@ -1,5 +1,9 @@
 import { logError } from "./logger";
 import { safeFirstName } from "@/lib/messaging/names";
+import { productNames } from "@/lib/catalog";
+
+/** Nome por defeito: o dos checkouts antigos (sem `catalog`), para quem ainda não o passa. */
+const DEFAULT_PRODUCT_NAME = productNames("v1").main;
 
 // Cada chamada ao OpenWA tem timeout próprio: o cron e as rotas têm 30 s no total.
 const OPENWA_TIMEOUT_MS = 8_000;
@@ -146,7 +150,12 @@ export async function getWhatsAppSessionStatus(): Promise<{ connected: boolean; 
  * Texto da confirmação de encomenda (Pagamento Concluído). Puro: o envio passa pelo canal.
  * O nome vem do formulário: só entra o primeiro nome filtrado (anti-phishing pelo nosso número).
  */
-export function orderConfirmationText(name: string, accessUrl: string, vipLink?: string): string {
+export function orderConfirmationText(
+  name: string,
+  accessUrl: string,
+  vipLink?: string,
+  productName: string = DEFAULT_PRODUCT_NAME
+): string {
   const first = safeFirstName(name);
   const greeting = first ? `Olá *${first}*! 🎉` : "Olá! 🎉";
   const vipPart = vipLink
@@ -155,7 +164,7 @@ export function orderConfirmationText(name: string, accessUrl: string, vipLink?:
 
   return `${greeting}
 
-O teu pagamento do *Guia 1M em Uma Semana* foi confirmado com sucesso!
+O teu pagamento do *${productName}* foi confirmado com sucesso!
 O teu acesso imediato está pronto.
 
 Acede e descarrega o teu guia aqui (link pessoal):
@@ -173,11 +182,12 @@ export async function sendReferenceReminderWhatsApp(
   entity: string, 
   reference: string, 
   amount: number,
-  timeframe: "1h" | "6h"
+  timeframe: "1h" | "6h",
+  productName: string = DEFAULT_PRODUCT_NAME
 ): Promise<{ ok: boolean; reason?: string }> {
   const intro = timeframe === "1h" 
-    ? `Olá *${name}*, reparámos que ainda não concluíste o pagamento do teu Guia 1M em Uma Semana.`
-    : `Olá *${name}*, a tua referência para o Guia 1M em Uma Semana está quase a expirar!`;
+    ? `Olá *${name}*, reparámos que ainda não concluíste o pagamento do teu ${productName}.`
+    : `Olá *${name}*, a tua referência para o ${productName} está quase a expirar!`;
 
   const text = `${intro}
 
@@ -196,8 +206,12 @@ Se precisares de ajuda com o pagamento, avisa!`;
 /**
  * Envia mensagem de recuperação de Carrinho Abandonado (Pagamento Express Pendente/Falhado)
  */
-export async function sendAbandonedCartWhatsApp(phone: string, name: string): Promise<{ ok: boolean; reason?: string }> {
-  const text = `Olá *${name}*! Notámos que estiveste quase a garantir o teu acesso ao *Guia 1M em Uma Semana*, mas algo aconteceu com o pagamento Express. 😕
+export async function sendAbandonedCartWhatsApp(
+  phone: string,
+  name: string,
+  productName: string = DEFAULT_PRODUCT_NAME
+): Promise<{ ok: boolean; reason?: string }> {
+  const text = `Olá *${name}*! Notámos que estiveste quase a garantir o teu acesso ao *${productName}*, mas algo aconteceu com o pagamento Express. 😕
 
 Não te preocupes, guardámos a tua reserva.
 Queres tentar de novo ou tiveste alguma dificuldade com a aprovação no telemóvel?

@@ -77,6 +77,26 @@ describe("isModalFlow", () => {
 });
 
 describe("finalizePaidCheckout", () => {
+  it("checkout v2: a confirmação leva o nome Riqueza Oculta", async () => {
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    await finalizePaidCheckout(checkout({ providerPayload: { flow: "modal", catalog: "v2" } }), { data: { amount: 3498 } });
+    expect(comm.sendOrderConfirmation).toHaveBeenCalledWith(
+      "+244923000000",
+      "Ana",
+      expect.objectContaining({ reference: "R1", productName: "Riqueza Oculta: o método" })
+    );
+  });
+
+  it("checkout antigo (sem catalog): mantém o nome Guia 1M em Uma Semana", async () => {
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    await finalizePaidCheckout(checkout(), { data: { amount: 3498 } });
+    expect(comm.sendOrderConfirmation).toHaveBeenCalledWith(
+      "+244923000000",
+      "Ana",
+      expect.objectContaining({ productName: "Guia 1M em Uma Semana" })
+    );
+  });
+
   it("chamadas paralelas: efeitos disparados apenas uma vez", async () => {
     storage.markCheckoutPaid.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
     const c = checkout();

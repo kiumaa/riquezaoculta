@@ -16,7 +16,7 @@ vi.mock("@/lib/messaging/recovery-channel", () => channel);
 vi.mock("@/lib/providers/sms/bulkgate", () => sms);
 
 import { sendOrderConfirmation } from "@/lib/communication-service";
-import { orderConfirmationText } from "@/lib/whatsapp";
+import { orderConfirmationText, sendReferenceReminderWhatsApp, sendAbandonedCartWhatsApp } from "@/lib/whatsapp";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -45,6 +45,43 @@ describe("orderConfirmationText", () => {
     expect(evil.startsWith("Olá *visita*!")).toBe(true);
     expect(evil).not.toContain("evil.co");
     expect(orderConfirmationText("evil.co/x", "https://x.test/acesso").startsWith("Olá! 🎉")).toBe(true);
+  });
+});
+
+describe("nome do produto na confirmação", () => {
+  it("sem nome passado mantém o texto de sempre (Guia 1M)", () => {
+    expect(orderConfirmationText("Ana", "https://x.test/acesso")).toContain("*Guia 1M em Uma Semana*");
+  });
+
+  it("com o nome do catálogo v2 usa-o e não menciona 1M", () => {
+    const t = orderConfirmationText("Ana", "https://x.test/acesso", undefined, "Riqueza Oculta: o método");
+    expect(t).toContain("*Riqueza Oculta: o método*");
+    expect(t).not.toContain("1M");
+  });
+
+  it("lembrete e carrinho abandonado: sem nome mantêm o Guia 1M, com nome usam o recebido", async () => {
+    vi.stubEnv("OPENWA_API_URL", "https://wa.test");
+    vi.stubEnv("OPENWA_API_KEY", "k");
+    vi.stubEnv("OPENWA_SESSION_ID", "s");
+    const fetchMock = vi.fn<(url: string, init?: { body: string }) => Promise<Response>>(async () => new Response(JSON.stringify({ exists: true }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const sent = () => {
+      const call = fetchMock.mock.calls.filter(c => String(c[0]).includes("messages")).pop();
+      return JSON.parse((call?.[1] as { body: string }).body) as Record<string, string>;
+    };
+    try {
+      await sendReferenceReminderWhatsApp("923000111", "Ana", "E1", "R1", 2499, "1h");
+      expect(JSON.stringify(sent())).toContain("Guia 1M em Uma Semana");
+      await sendReferenceReminderWhatsApp("923000111", "Ana", "E1", "R1", 2499, "6h", "Riqueza Oculta: o método");
+      expect(JSON.stringify(sent())).toContain("Riqueza Oculta: o método");
+      expect(JSON.stringify(sent())).not.toContain("1M");
+      await sendAbandonedCartWhatsApp("923000111", "Ana", "Riqueza Oculta: o método");
+      expect(JSON.stringify(sent())).toContain("*Riqueza Oculta: o método*");
+      expect(JSON.stringify(sent())).not.toContain("1M");
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
   });
 });
 
@@ -79,7 +116,7 @@ describe("sendOrderConfirmation pelo canal", () => {
   it("falha do canal → fallback SMS com o mesmo link", async () => {
     channel.sendMessage.mockResolvedValue({ ok: false, channel: "baileys", queued: false, error: "HTTP 500" });
     expect(await sendOrderConfirmation("923000111", "Ana", { reference: "R1" })).toBe(true);
-    expect(sms.sendOrderConfirmationSms).toHaveBeenCalledWith("923000111", "Ana", expect.stringContaining("/acesso?ref=R1"));
+    expect(sms.sendOrderConfirmationSms).toHaveBeenCalledWith("923000111", "Ana", expect.stringContaining("/acesso?ref=R1"), expect.any(String));
     expect(storage.insertCommunicationLog).toHaveBeenCalledWith(expect.objectContaining({ channel: "whatsapp", status: "failed" }));
     expect(storage.insertCommunicationLog).toHaveBeenCalledWith(expect.objectContaining({ channel: "sms", status: "sent" }));
   });
@@ -87,10 +124,10 @@ describe("sendOrderConfirmation pelo canal", () => {
   it("SMS de fallback recebe só o primeiro nome filtrado (nome malicioso → vazio)", async () => {
     channel.sendMessage.mockResolvedValue({ ok: false, channel: "baileys", queued: false, error: "HTTP 500" });
     await sendOrderConfirmation("923000111", "evil.co/x promo", { reference: "R1" });
-    expect(sms.sendOrderConfirmationSms).toHaveBeenCalledWith("923000111", "", expect.any(String));
+    expect(sms.sendOrderConfirmationSms).toHaveBeenCalledWith("923000111", "", expect.any(String), expect.any(String));
     sms.sendOrderConfirmationSms.mockClear();
     await sendOrderConfirmation("923000111", "João Silva", { reference: "R1" });
-    expect(sms.sendOrderConfirmationSms).toHaveBeenCalledWith("923000111", "João", expect.any(String));
+    expect(sms.sendOrderConfirmationSms).toHaveBeenCalledWith("923000111", "João", expect.any(String), expect.any(String));
   });
 
   it("Baileys aceitou (202) mas a sessão não está ligada → também envia SMS", async () => {
@@ -114,6 +151,18 @@ describe("sendOrderConfirmation pelo canal", () => {
     await sendOrderConfirmation("923000111", "Ana", { reference: "R1" });
     expect(channel.channelHealth).not.toHaveBeenCalled();
     expect(sms.sendOrderConfirmationSms).not.toHaveBeenCalled();
+  });
+
+  it("ctx.productName entra no WhatsApp e no SMS de fallback", async () => {
+    channel.sendMessage.mockResolvedValue({ ok: false, channel: "baileys", queued: false, error: "HTTP 500" });
+    await sendOrderConfirmation("923000111", "Ana", { reference: "R1", productName: "Riqueza Oculta: o método" });
+    expect(channel.sendMessage.mock.calls[0][0].text).toContain("*Riqueza Oculta: o método*");
+    expect(sms.sendOrderConfirmationSms).toHaveBeenCalledWith("923000111", "Ana", expect.any(String), "Riqueza Oculta: o método");
+  });
+
+  it("sem ctx.productName usa o catálogo atual", async () => {
+    await sendOrderConfirmation("923000111", "Ana", { reference: "R1" });
+    expect(channel.sendMessage.mock.calls[0][0].text).toContain("*Riqueza Oculta: o método*");
   });
 
   it("reenvio manual usa uma dedupeKey nova (não é descartado pelo Baileys)", async () => {

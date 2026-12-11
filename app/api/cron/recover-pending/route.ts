@@ -1,3 +1,4 @@
+import { catalogOf, productNames } from "@/lib/catalog";
 import { NextRequest, NextResponse } from "next/server";
 import { getPaidCheckoutsNeedingConfirmation, getPaymentFlowSettings, listCheckoutsSince, updateCheckoutStatus } from "@/lib/storage";
 import { getChargeStatus } from "@/lib/providers/payment/kbagency";
@@ -157,7 +158,11 @@ async function resendConfirmations(startedAt: number): Promise<number> {
     if (Date.now() - startedAt > CONFIRMATION_BUDGET_MS) break;
     // Não há paidAt: updatedAt é a hora da transição para "paid" (markCheckoutPaid).
     if (Date.now() - new Date(c.updatedAt).getTime() < CONFIRMATION_RESEND_MIN_AGE_MS) continue;
-    if (await sendOrderConfirmation(c.phone, c.name, { reference: c.reference, trigger: "auto" })) resent++;
+    if (await sendOrderConfirmation(c.phone, c.name, {
+      reference: c.reference,
+      trigger: "auto",
+      productName: productNames(catalogOf(c.providerPayload)).main
+    })) resent++;
     await new Promise(resolve => setTimeout(resolve, 300));
   }
   if (needConfirm.length > 0) {

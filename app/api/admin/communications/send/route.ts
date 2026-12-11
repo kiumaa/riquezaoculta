@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
 import { findCheckout } from "@/lib/storage";
+import { catalogOf, productNames } from "@/lib/catalog";
 import { sendOrderConfirmation, sendReferenceReminder, sendAbandonedCart } from "@/lib/communication-service";
 import { checkWhatsAppNumber } from "@/lib/whatsapp";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -46,7 +47,11 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const ctx = { reference: checkout.reference, trigger: "manual" as const };
+  const ctx = {
+    reference: checkout.reference,
+    trigger: "manual" as const,
+    productName: productNames(catalogOf(checkout.providerPayload)).main
+  };
   let ok = false;
 
   if (action === "confirmation") {

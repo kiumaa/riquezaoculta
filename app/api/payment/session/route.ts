@@ -6,7 +6,7 @@ import { getSettings, insertCheckout } from "@/lib/storage";
 import { sendPaymentReferenceSms } from "@/lib/providers/sms/bulkgate";
 import { env, isProd } from "@/lib/env";
 import { computeCharge } from "@/lib/payment/pricing";
-import { CURRENT_CATALOG } from "@/lib/catalog";
+import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
 import { z } from "zod";
 
 // A KB Agency (API Ultra) faz whitelist por IP sul-africano. Esta rota chama a KB,
@@ -146,7 +146,8 @@ export async function POST(req: NextRequest) {
     parsed.data.name.trim(),
     charge.entity,
     charge.paymentReference,
-    charge.amount
+    charge.amount,
+    productNames(CURRENT_CATALOG).main
   ).catch((err) => {
     console.error("[Payment Session] SMS failed", err);
   });

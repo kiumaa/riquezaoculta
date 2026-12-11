@@ -7,6 +7,7 @@ import { channelHealth, sendMessage } from "@/lib/messaging/recovery-channel";
 import { safeFirstName } from "@/lib/messaging/names";
 import { sendRecoveryMessage, sendOrderConfirmationSms } from "@/lib/providers/sms/bulkgate";
 import { insertCommunicationLog, getWhatsAppGroupLink, getOptOutStatus, markConfirmationSent } from "@/lib/storage";
+import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import type { CommunicationChannel, CommunicationTrigger, CommunicationType } from "@/lib/types";
 
@@ -45,7 +46,11 @@ export type CommunicationContext = {
   reference?: string | null;
   leadId?: number | null;
   trigger?: CommunicationTrigger;
+  /** Nome do produto do checkout (segue o catálogo dele). Sem ele, o do catálogo atual. */
+  productName?: string;
 };
+
+const currentProductName = () => productNames(CURRENT_CATALOG).main;
 
 const LABELS: Record<CommunicationType, string> = {
   confirmation: "Confirmação de pagamento",
@@ -127,7 +132,7 @@ export async function sendOrderConfirmation(
     ? `${ctx.reference}:confirmation`
     : `${ctx.reference ?? "sem-ref"}:confirmation:${ctx.trigger ?? "auto"}:${Date.now()}`;
 
-  const wa = await sendMessage({ phone, text: orderConfirmationText(name, accessUrl, vipLink || undefined), dedupeKey });
+  const wa = await sendMessage({ phone, text: orderConfirmationText(name, accessUrl, vipLink || undefined, ctx.productName ?? currentProductName()), dedupeKey });
   await record(phone, "confirmation", wa.ok, ctx, "whatsapp", wa.error, wa.queued);
 
   // "Aceite na fila" do Baileys não é entrega: com a sessão WhatsApp em baixo (ou estado
@@ -136,7 +141,7 @@ export async function sendOrderConfirmation(
 
   let delivered = wa.ok;
   if (needsSms) {
-    const sms = await sendOrderConfirmationSms(phone, safeFirstName(name), accessUrl);
+    const sms = await sendOrderConfirmationSms(phone, safeFirstName(name), accessUrl, ctx.productName ?? currentProductName());
     await record(phone, "confirmation", sms.success, ctx, "sms", smsReason(sms));
     delivered = wa.ok || sms.success;
   }
@@ -156,7 +161,7 @@ export async function sendReferenceReminder(
   timeframe: "1h" | "6h",
   ctx: CommunicationContext = {}
 ): Promise<boolean> {
-  const r = await sendReferenceReminderWhatsApp(phone, name, entity, reference, amount, timeframe);
+  const r = await sendReferenceReminderWhatsApp(phone, name, entity, reference, amount, timeframe, ctx.productName ?? currentProductName());
   await record(phone, timeframe === "1h" ? "reminder_1h" : "reminder_6h", r.ok, ctx, "whatsapp", r.reason);
   return r.ok;
 }
@@ -166,7 +171,7 @@ export async function sendAbandonedCart(
   name: string,
   ctx: CommunicationContext = {}
 ): Promise<boolean> {
-  const r = await sendAbandonedCartWhatsApp(phone, name);
+  const r = await sendAbandonedCartWhatsApp(phone, name, ctx.productName ?? currentProductName());
   await record(phone, "abandoned", r.ok, ctx, "whatsapp", r.reason);
   return r.ok;
 }
@@ -178,7 +183,7 @@ export async function sendRecoverySms(
   offerUrl: string,
   ctx: CommunicationContext = {}
 ): Promise<boolean> {
-  const res = await sendRecoveryMessage(phone, name, offerUrl);
+  const res = await sendRecoveryMessage(phone, name, offerUrl, ctx.productName ?? currentProductName());
   await record(phone, "recovery", res.success, ctx, "sms", smsReason(res));
   return res.success;
 }

@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { markCheckoutPaid, updateCheckoutStatus, recordAffiliateSale, insertFunnelEvent } from "@/lib/storage";
 import { sendFBConversionPurchase, extractMetaMatch } from "@/lib/capi";
 import { sendOrderConfirmation } from "@/lib/communication-service";
+import { catalogOf, productNames } from "@/lib/catalog";
 import { normalizePaykbStatus } from "@/lib/providers/payment/paykb";
 import { logError } from "@/lib/logger";
 import { isModalFlow } from "@/lib/payment/flow";
@@ -92,7 +93,7 @@ export async function finalizePaidCheckout(
         sourceUrl ?? DEFAULT_SOURCE_URL,
         extractMetaMatch(checkout.providerPayload)
       ).catch(quiet("CAPI")),
-      sendOrderConfirmation(checkout.phone, checkout.name, { reference }).catch(quiet("sendOrderConfirmation")),
+      sendOrderConfirmation(checkout.phone, checkout.name, { reference, productName: productNames(catalogOf(checkout.providerPayload)).main }).catch(quiet("sendOrderConfirmation")),
       insertFunnelEvent({ event: "paid", reference, phone: checkout.phone }).catch(quiet("funnel paid")),
       recovered
         ? insertFunnelEvent({

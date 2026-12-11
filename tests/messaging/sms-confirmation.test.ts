@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/env", () => ({ env: { BULKGATE_APP_ID: "app_test", BULKGATE_APP_TOKEN: "tok_test" }, isProd: false }));
 
-import { sendOrderConfirmationSms } from "@/lib/providers/sms/bulkgate";
+import { sendOrderConfirmationSms, sendRecoveryMessage, sendPaymentReferenceSms, sendReferenceReminderSms } from "@/lib/providers/sms/bulkgate";
 
 const fetchMock = vi.fn();
 
@@ -30,5 +30,37 @@ describe("sendOrderConfirmationSms", () => {
     fetchMock.mockClear();
     await sendOrderConfirmationSms("923000111", "evil.co/x", "https://x.test/acesso?ref=R1");
     expect(sentText()).not.toContain("evil.co");
+  });
+});
+
+describe("nome do produto nas SMS", () => {
+  it("confirmação com o nome v2 (sem acentos, SMS é ASCII)", async () => {
+    await sendOrderConfirmationSms("923000111", "Ana", "https://x.test/acesso?ref=R1", "Riqueza Oculta: o método");
+    expect(sentText()).toBe("Ana! Pagamento confirmado. Descarrega o teu Riqueza Oculta: o metodo aqui: https://x.test/acesso?ref=R1");
+    expect(sentText()).not.toContain("1M");
+  });
+
+  it("sem nome passado, todas as SMS mantêm o texto de sempre", async () => {
+    await sendRecoveryMessage("923000111", "Ana Silva", "u.test");
+    expect(sentText()).toContain("o teu acesso ao Guia 1M em Uma Semana continua");
+    fetchMock.mockClear();
+    await sendPaymentReferenceSms("923000111", "Ana", "E1", "R1", 2499);
+    expect(sentText()).toContain("a tua referencia 1M em Uma Semana:");
+    fetchMock.mockClear();
+    await sendReferenceReminderSms("923000111", "Ana", "E1", "R1", 2499, "1h");
+    expect(sentText()).toContain("A tua ref 1M em Uma Semana:");
+  });
+
+  it("recuperação e referências com o nome v2", async () => {
+    const v2 = "Riqueza Oculta: o método";
+    await sendRecoveryMessage("923000111", "Ana Silva", "u.test", v2);
+    expect(sentText()).toContain("o teu acesso ao Riqueza Oculta: o metodo continua");
+    fetchMock.mockClear();
+    await sendPaymentReferenceSms("923000111", "Ana", "E1", "R1", 2499, v2);
+    expect(sentText()).toContain("a tua referencia Riqueza Oculta: o metodo:");
+    fetchMock.mockClear();
+    await sendReferenceReminderSms("923000111", "Ana", "E1", "R1", 2499, "1h", v2);
+    expect(sentText()).toContain("A tua ref Riqueza Oculta: o metodo:");
+    for (const c of fetchMock.mock.calls) expect(JSON.parse(c[1].body).text).not.toContain("1M");
   });
 });
