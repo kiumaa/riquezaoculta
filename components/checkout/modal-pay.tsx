@@ -39,14 +39,6 @@ function sendFunnelEvent(event: FunnelEvent, reference?: string) {
   }
 }
 
-function ShieldIcon() {
-  return (
-    <svg className="mt-0.5 h-5 w-5 shrink-0 text-brand" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    </svg>
-  );
-}
-
 const BUTTON_CLASS =
   "group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-5 py-3.5 text-sm font-semibold text-[#04140c] shadow-hero transition-all duration-300 hover:scale-[1.02] hover:shadow-glow active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:text-base";
 
@@ -243,7 +235,7 @@ export function ModalPay({ product, name, phone, orderBump, affiliateToken, resu
       currency: "AOA",
       payment_method: "multicaixa"
     });
-    void startCharge(rescue ? (reference ?? undefined) : undefined);
+    void startCharge();
   }
 
   function handleRetryClick() {
@@ -259,9 +251,17 @@ export function ModalPay({ product, name, phone, orderBump, affiliateToken, resu
 
   return (
     <div className="space-y-3">
-      <button ref={payButtonRef} type="button" className={BUTTON_CLASS} onClick={handlePayClick} disabled={loading}>
+      <button
+        ref={payButtonRef}
+        type="button"
+        className={BUTTON_CLASS}
+        onClick={rescue ? handleRetryClick : handlePayClick}
+        disabled={loading}
+      >
         <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-[650ms] ease-in-out group-hover:translate-x-full" />
-        <span className="relative">{loading ? "A preparar o pagamento..." : "Pagar com Multicaixa"}</span>
+        <span className="relative">
+          {loading ? "A preparar o pagamento..." : rescue ? "Tentar outra vez" : "Pagar com Multicaixa"}
+        </span>
       </button>
 
       {error && (
@@ -281,18 +281,6 @@ export function ModalPay({ product, name, phone, orderBump, affiliateToken, resu
               <strong className="text-white">Referência:</strong> paga no ATM ou na app do teu banco
             </li>
           </ul>
-          <div className="flex items-start gap-2.5 rounded-lg border border-brand/20 bg-brand/[0.06] px-3 py-2.5">
-            <ShieldIcon />
-            <p className="text-xs font-semibold text-brand">Garantia 7 dias</p>
-          </div>
-          <button
-            type="button"
-            className={BUTTON_CLASS}
-            onClick={handleRetryClick}
-            disabled={loading}
-          >
-            <span className="relative">{loading ? "A preparar o pagamento..." : "Tentar outra vez"}</span>
-          </button>
           <button type="button" onClick={openSofia} className="w-full text-center text-xs font-medium text-brandBright underline underline-offset-4">
             Falar com a Sofia
           </button>
