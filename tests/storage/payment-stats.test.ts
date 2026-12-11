@@ -77,8 +77,13 @@ describe("removeOptOut (fallback JSON)", () => {
         { phone: "244923000222", reason: null, createdAt: "2026-12-03T00:00:00Z" }
       ]
     }));
-    await storage.removeOptOut("+244 923 000 111");
+    expect(await storage.removeOptOut("+244 923 000 111")).toBe(true);
     const left = await storage.listOptOuts();
     expect(left.map(o => o.phone)).toEqual(["244923000222"]);
+  });
+
+  it("devolve false (e não lança) quando a remoção falha", async () => {
+    fs.writeFileSync(file, "{ not json");
+    expect(await storage.removeOptOut("923000111")).toBe(false);
   });
 });

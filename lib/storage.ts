@@ -533,19 +533,22 @@ export async function addOptOut(phone: string, reason?: string): Promise<boolean
   }
 }
 
-export async function removeOptOut(phone: string): Promise<void> {
+/** Devolve true se o opt-out ficou removido, false se a remoção falhou. */
+export async function removeOptOut(phone: string): Promise<boolean> {
   try {
     const p = normalizePhone(phone);
     if (db) {
       await db.delete(messagingOptouts).where(inArray(messagingOptouts.phone, phoneVariants(p)));
-      return;
+      return true;
     }
     const variants = phoneVariants(p);
     const data = await readFallback();
     data.optOuts = (data.optOuts ?? []).filter(o => !variants.includes(o.phone));
     await writeFallback(data);
+    return true;
   } catch (err) {
     logError("OptOut", "Falha ao remover opt-out", err);
+    return false;
   }
 }
 

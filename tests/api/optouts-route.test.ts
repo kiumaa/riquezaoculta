@@ -23,6 +23,7 @@ beforeEach(() => {
   isAdmin.mockResolvedValue(true);
   addOptOut.mockResolvedValue(true);
   listOptOuts.mockResolvedValue([]);
+  removeOptOut.mockResolvedValue(true);
 });
 
 describe("/api/admin/optouts", () => {
@@ -47,6 +48,11 @@ describe("/api/admin/optouts", () => {
     expect(addOptOut).toHaveBeenCalledWith("923000111", "pediu SAIR");
     expect((await DELETE(req("DELETE", { phone: "923000111" }))).status).toBe(200);
     expect(removeOptOut).toHaveBeenCalledWith("923000111");
+  });
+
+  it("DELETE 500 quando a remoção falha", async () => {
+    removeOptOut.mockResolvedValue(false);
+    expect((await DELETE(req("DELETE", { phone: "923000111" }))).status).toBe(500);
   });
 
   it("DELETE 400 com telefone inválido; GET devolve a lista", async () => {

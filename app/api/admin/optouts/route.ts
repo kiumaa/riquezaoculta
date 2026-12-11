@@ -32,6 +32,7 @@ export async function DELETE(req: NextRequest) {
   const parsed = removeSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
-  await removeOptOut(parsed.data.phone);
+  const ok = await removeOptOut(parsed.data.phone);
+  if (!ok) return NextResponse.json({ error: "Falha ao remover" }, { status: 500 });
   return NextResponse.json({ ok: true, phone: normalizePhone(parsed.data.phone) });
 }

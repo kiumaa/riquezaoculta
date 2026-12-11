@@ -152,6 +152,8 @@ export default function LeadsPage() {
       } else {
         window.alert("Não foi possível actualizar o bloqueio.");
       }
+    } catch {
+      window.alert("Não foi possível actualizar o bloqueio.");
     } finally {
       setBlockBusy(null);
     }
