@@ -86,8 +86,8 @@ describe("sendChannelDownAlert", () => {
 });
 
 describe("sendAmountMismatchAlert", () => {
-  it("envia Pushcut com referência e valores, com timeout, e aguarda", async () => {
-    await sendAmountMismatchAlert(mk({ amount: 3498 }), 1);
+  it("envia Pushcut com referência, fluxo e valores, com timeout, sem dados pessoais", async () => {
+    await sendAmountMismatchAlert(mk({ amount: 3498 }), 1, "legacy");
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://pushcut.test/hook");
@@ -95,13 +95,15 @@ describe("sendAmountMismatchAlert", () => {
     const body = JSON.parse(init.body as string) as { title: string; text: string };
     expect(body.text).toContain("R1");
     expect(body.text).toContain("3498");
-    expect(body.text).toContain("1");
+    expect(body.text).toContain("legacy");
+    expect(body.text).not.toContain("Ana");
+    expect(body.text).not.toContain("923000111");
   });
 
   it("falha do Pushcut é registada e não rebenta", async () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     fetchMock.mockRejectedValue(new Error("down"));
-    await expect(sendAmountMismatchAlert(mk(), 1)).resolves.toBeUndefined();
+    await expect(sendAmountMismatchAlert(mk(), 1, "modal")).resolves.toBeUndefined();
     expect(err).toHaveBeenCalled();
   });
 });

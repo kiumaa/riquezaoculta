@@ -64,12 +64,18 @@ export async function sendChannelDownAlert(): Promise<boolean> {
 }
 
 /**
- * Pagamento modal com valor diferente do checkout: fica `failed` sem entrega e precisa de um humano.
- * Sem dedupe próprio — o caller só chama na primeira detecção.
+ * Pagamento com valor diferente do checkout. Modal: fica `failed` sem entrega. Legado: é confirmado
+ * (paridade com produção) mas um humano tem de rever. Sem dados pessoais além da referência.
+ * Sem dedupe próprio — o caller só chama uma vez por checkout.
  */
-export async function sendAmountMismatchAlert(checkout: CheckoutRecord, received: number | null): Promise<void> {
+export async function sendAmountMismatchAlert(
+  checkout: CheckoutRecord,
+  received: number | null,
+  flow: "modal" | "legacy"
+): Promise<void> {
+  const outcome = flow === "modal" ? "não entregue (failed)" : "confirmado como pago";
   await pushcut(
     "⚠️ Pagamento com valor diferente",
-    `${checkout.reference} · ${checkout.name} · ${checkout.phone} · esperado ${Math.round(checkout.amount)} Kz, recebido ${received ?? "?"} Kz. Verifica na PayKB e resolve à mão.`
+    `${checkout.reference} · fluxo ${flow} · esperado ${Math.round(checkout.amount)} Kz, recebido ${received ?? "?"} Kz · ${outcome}. Verifica no provider e resolve à mão.`
   );
 }

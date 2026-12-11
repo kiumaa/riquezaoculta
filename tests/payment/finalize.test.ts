@@ -100,7 +100,7 @@ describe("finalizePaidCheckout", () => {
     const r = await finalizePaidCheckout(checkout(), { data: { amount: 1 } });
     expect(r).toBe("amount_mismatch");
     expect(alerted).toBe(true);
-    expect(alerts.sendAmountMismatchAlert).toHaveBeenCalledWith(expect.objectContaining({ reference: "R1" }), 1);
+    expect(alerts.sendAmountMismatchAlert).toHaveBeenCalledWith(expect.objectContaining({ reference: "R1" }), 1, "modal");
     expect(storage.markCheckoutPaid).not.toHaveBeenCalled();
     expect(storage.updateCheckoutStatus).toHaveBeenCalledWith("R1", "failed", expect.objectContaining({ reason: "amount_mismatch" }));
     expect(comm.sendOrderConfirmation).not.toHaveBeenCalled();
@@ -113,17 +113,38 @@ describe("finalizePaidCheckout", () => {
     expect(alerts.sendAmountMismatchAlert).not.toHaveBeenCalled();
   });
 
-  it("legado com valor diferente: só avisa e confirma o pagamento", async () => {
+  it("legado com valor diferente: confirma o pagamento E alerta (aguardado) para revisão humana", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    let alerted = false;
+    alerts.sendAmountMismatchAlert.mockImplementation(async () => {
+      await new Promise(r => setTimeout(r, 5));
+      alerted = true;
+    });
     storage.markCheckoutPaid.mockResolvedValue(true);
     const legacy = checkout({ entity: "12345", providerPayload: {} });
     const r = await finalizePaidCheckout(legacy, { data: { amount: 1 } });
     expect(r).toBe("paid");
+    expect(alerted).toBe(true);
     expect(storage.markCheckoutPaid).toHaveBeenCalledTimes(1);
     expect(storage.updateCheckoutStatus).not.toHaveBeenCalled();
-    expect(alerts.sendAmountMismatchAlert).not.toHaveBeenCalled();
+    expect(alerts.sendAmountMismatchAlert).toHaveBeenCalledTimes(1);
+    expect(alerts.sendAmountMismatchAlert).toHaveBeenCalledWith(expect.objectContaining({ reference: "R1" }), 1, "legacy");
     expect(comm.sendOrderConfirmation).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalled();
+  });
+
+  it("legado com valor diferente já pago: não repete o alerta", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    storage.markCheckoutPaid.mockResolvedValue(false);
+    const legacy = checkout({ entity: "12345", providerPayload: {} });
+    expect(await finalizePaidCheckout(legacy, { data: { amount: 1 } })).toBe("already");
+    expect(alerts.sendAmountMismatchAlert).not.toHaveBeenCalled();
+  });
+
+  it("legado com valor certo: sem alerta", async () => {
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    await finalizePaidCheckout(checkout({ entity: "12345", providerPayload: {} }), { data: { amount: 3498 } });
+    expect(alerts.sendAmountMismatchAlert).not.toHaveBeenCalled();
   });
 
   it("raw sem valor: finaliza", async () => {

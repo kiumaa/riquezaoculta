@@ -58,20 +58,24 @@ export async function finalizePaidCheckout(
   const reference = checkout.reference;
   const { amount } = normalizePaykbStatus(raw);
 
-  if (!amountsMatch(checkout.amount, amount)) {
+  const mismatch = !amountsMatch(checkout.amount, amount);
+  if (mismatch) {
     console.warn("[Finalize] Valor não corresponde ao checkout", { reference, expected: checkout.amount, received: amount });
-    // A verificação de valor só é aplicada ao fluxo modal (PayKB v1). No legado (API Ultra) a semântica
-    // de `amount` não está verificada: avisa e segue para pago, como antes.
+    // `isModalFlow` lê só providerPayload.flow, escrito pelo servidor ao criar a cobrança — nunca um valor do cliente.
     if (isModalFlow(checkout)) {
       const alreadyFlagged = isAmountMismatch(checkout);
       await updateCheckoutStatus(reference, "failed", { reason: "amount_mismatch", raw });
       // Estado final sem entrega: um humano tem de resolver. Aguardado (com timeout) — serverless.
-      if (!alreadyFlagged) await sendAmountMismatchAlert(checkout, amount);
+      if (!alreadyFlagged) await sendAmountMismatchAlert(checkout, amount, "modal");
       return "amount_mismatch";
     }
   }
 
   if (!(await markCheckoutPaid(reference, raw))) return "already";
+
+  // Legado (API Ultra): o valor vem só da KB (webhook HMAC ou re-verificação autenticada) e a semântica
+  // de `amount` não está verificada — confirma como em produção, mas alerta um humano (só quem transitou).
+  if (mismatch) await sendAmountMismatchAlert(checkout, amount, "legacy");
 
   const quiet = (label: string) => (err: unknown) => logError("Finalize", `${label} falhou para ${reference}`, err);
   const recovered = recoveredFrom(checkout);
