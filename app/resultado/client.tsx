@@ -41,8 +41,13 @@ export default function ResultadoClient({
 
   useEffect(() => {
     const decide = () => {
-      if (!useFunnelStore.getState().diagnostico) router.replace("/");
-      else setReady(true);
+      const { diagnostico: d, resetDiagnostico } = useFunnelStore.getState();
+      if (!d) router.replace("/");
+      else if (!getFuga(d.principal)) {
+        // Diagnóstico antigo ou desconhecido: limpa e deixa o visitante refazê-lo.
+        resetDiagnostico();
+        router.replace("/diagnostico");
+      } else setReady(true);
     };
     if (useFunnelStore.persist.hasHydrated()) {
       decide();
@@ -127,8 +132,8 @@ export default function ResultadoClient({
             </div>
 
             <ul className="space-y-2.5">
-              {content.bullets.map(b => (
-                <li key={b} className="flex items-start gap-2.5 text-sm leading-snug text-ink/90">
+              {content.bullets.map((b, i) => (
+                <li key={i} className="flex items-start gap-2.5 text-sm leading-snug text-ink/90">
                   <span aria-hidden="true" className="mt-0.5 text-brand">
                     ✓
                   </span>
