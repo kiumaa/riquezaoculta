@@ -2,7 +2,7 @@
 
 import { stripEmoji } from "@/lib/no-emoji";
 import { CTA_PULSE_LIGHT } from "@/lib/cta-pulse";
-import { CheckIcon } from "@/components/ui/icons";
+import { CheckIcon, ClockIcon, HeadsetIcon, MessageIcon, ShieldCheckIcon } from "@/components/ui/icons";
 import { type ButtonHTMLAttributes, type PropsWithChildren, type ReactNode, type SVGProps, useEffect, useState, Suspense } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -10,7 +10,8 @@ import { useFunnelStore } from "@/lib/store/funnel-store";
 import mcLogo from "@/assets/mc.png";
 import mcxLogo from "@/assets/mcx.png";
 import ebookCover from "@/public/capa_1m_v1.jpg";
-import riquezaCover from "@/assets/ebook_cover_3d.webp";
+// Capa plana do Método (gerada por scripts/capa/render.mjs).
+import riquezaCover from "@/public/images/capa-metodo-plana.webp";
 
 const COVERS = { guia1m: ebookCover, riqueza: riquezaCover } as const;
 const QUIZ_CONTENT_NAME = "1M Em Uma Semana Relatório Quiz";
@@ -111,24 +112,46 @@ const INPUT_CLASS =
 
 const LABEL_CLASS = "mb-1.5 block text-[13px] font-semibold text-[#0F172A]";
 
-function GuaranteeNote() {
+/**
+ * Selos de confiança, sempre no fim do cartão activo (uma vez por página).
+ * Só afirmações verdadeiras: Multicaixa (os dois logótipos que temos), entrega pelo WhatsApp,
+ * garantia de 7 dias (em âmbar) e apoio em português no chat.
+ */
+function TrustSeals() {
+  const row = "flex min-h-5 items-center gap-2";
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border border-[#E6E8EC] bg-[#F8FAFC] px-4 py-3">
-      <svg className="mt-0.5 h-5 w-5 shrink-0 text-[#0B7A47]" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
-      <div className="flex-1 text-left">
-        <p className="text-[13px] font-semibold text-[#0F172A]">Garantia de 7 dias</p>
-        <p className="text-[12px] text-[#64748B]">Dinheiro de volta se não ficares satisfeito</p>
-      </div>
+    <div className="space-y-2">
+      <p className="flex items-start gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-[12px] leading-4 text-[#92400E]">
+        <ShieldCheckIcon className="h-4 w-4 shrink-0 text-[#D97706]" />
+        <span>
+          <strong className="font-semibold">Garantia de 7 dias.</strong> Se não gostares, devolvemos o valor pago.
+        </span>
+      </p>
+      <ul
+        className="space-y-2 rounded-lg border border-[#E6E8EC] bg-[#F8FAFC] px-3 py-3 text-[12px] font-medium leading-4 text-[#334155]"
+        aria-label="Compra segura"
+      >
+        <li className={row}>
+          <LockIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-[#0B7A47]" />
+          Pagamento seguro
+        </li>
+        <li className={row}>
+          <span className="flex shrink-0 items-center gap-1">
+            <Image src={mcxLogo} alt="" className="h-4 w-4 rounded-[3px] object-contain" />
+            <Image src={mcLogo} alt="" className="h-4 w-4 rounded-[3px] object-contain" />
+          </span>
+          Multicaixa Express ou Referência
+        </li>
+        <li className={row}>
+          <MessageIcon className="h-4 w-4 shrink-0 text-[#0B7A47]" />
+          Acesso imediato por WhatsApp
+        </li>
+        <li className={row}>
+          <HeadsetIcon className="h-4 w-4 shrink-0 text-[#0B7A47]" />
+          Suporte em português
+        </li>
+      </ul>
     </div>
-  );
-}
-
-function SecureLine({ children }: PropsWithChildren) {
-  return (
-    <p className="flex items-center justify-center gap-1.5 text-[12px] text-[#64748B]">
-      <LockIcon className="h-3 w-3" />
-      {children}
-    </p>
   );
 }
 
@@ -800,14 +823,17 @@ function CheckoutPagamentoInner({
         </button>
       </Card>
 
-      {/* ── Countdown: aviso âmbar discreto ── */}
+      {/* ── Countdown: urgência em vermelho (docs/design/regras-visuais.md) ── */}
       {uiState !== "reference_active" && countdownSeconds > 0 && (
         <div
           role="timer"
-          className="flex items-center justify-between gap-3 rounded-[12px] border border-[#FED7AA] bg-[#FFF7ED] px-4 py-2.5 text-[#9A3412] animate-in fade-in duration-300"
+          className="flex min-h-[44px] items-center justify-between gap-3 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-2 text-[#B91C1C] animate-in fade-in duration-300"
         >
-          <p className="text-[13px]">{c.countdown_text.replace(/:\s*$/, "")}</p>
-          <p className="text-[16px] font-bold tabular-nums">
+          <p className="flex min-w-0 items-center gap-2 text-[14px] font-medium leading-5">
+            <ClockIcon className="h-4 w-4 shrink-0" />
+            <span>{c.countdown_text.replace(/:\s*$/, "")}</span>
+          </p>
+          <p className="shrink-0 text-[16px] font-bold tabular-nums">
             {cdHh !== "00" ? `${cdHh}:` : ""}{cdMm}:{cdSs}
           </p>
         </div>
@@ -909,18 +935,10 @@ function CheckoutPagamentoInner({
             <PayButton type="submit" className={CTA_PULSE_LIGHT}>
               CONTINUAR →
             </PayButton>
-            <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12px] text-[#64748B]">
-              <span className="flex items-center gap-2">
-                <Image src={mcxLogo} alt="" className="h-5 w-auto" />
-                Multicaixa Express ou Referência
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="flex items-center gap-1">
-                <LockIcon aria-hidden="true" className="h-3.5 w-3.5" />
-                Pagamento seguro
-              </span>
-            </p>
           </form>
+          <div className="mt-4">
+            <TrustSeals />
+          </div>
         </Card>
       )}
 
@@ -952,8 +970,7 @@ function CheckoutPagamentoInner({
               router.push(`/acesso?ref=${encodeURIComponent(reference)}`);
             }}
           />
-          <SecureLine>Pagamento 100% seguro</SecureLine>
-          <GuaranteeNote />
+          <TrustSeals />
         </Card>
       )}
 
@@ -1046,12 +1063,6 @@ function CheckoutPagamentoInner({
               >
                 PAGAR COM EXPRESS
               </PayButton>
-
-              {/* Selo de segurança */}
-              <div className="space-y-3 pt-2">
-                <SecureLine>Pagamento 100% seguro via Multicaixa Express</SecureLine>
-                <GuaranteeNote />
-              </div>
             </div>
           )}
 
@@ -1066,12 +1077,6 @@ function CheckoutPagamentoInner({
               >
                 GERAR REFERÊNCIA
               </PayButton>
-
-              {/* Selo de segurança e garantia */}
-              <div className="space-y-3 pt-2">
-                <SecureLine>Pagamento 100% seguro via Multicaixa / Internet Banking</SecureLine>
-                <GuaranteeNote />
-              </div>
             </div>
           )}
 
@@ -1080,24 +1085,23 @@ function CheckoutPagamentoInner({
               {/* Escassez */}
               {urgencyData ? (
                 <>
-                  <div className="flex items-center justify-center gap-2 rounded-lg border border-[#FED7AA] bg-[#FFF7ED] px-3 py-2 transition-all">
-                    <span className="text-[13px] text-[#9A3412]">Restam <strong className="tabular-nums">{urgencyData.spots} vagas</strong> ao preço promocional</span>
-                  </div>
+                  <p className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[14px] text-[#B91C1C]">
+                    Restam <strong className="tabular-nums">{urgencyData.spots} vagas</strong> ao preço promocional
+                  </p>
                   {/* Contador */}
-                  <p className="pb-2 text-center text-[12px] text-[#64748B] transition-all">
+                  <p className="text-[12px] text-[#64748B]">
                     <span className="font-bold tabular-nums text-[#0B7A47]">{urgencyData.people}+ pessoas</span> já garantiram o seu acesso
                   </p>
                 </>
               ) : (
-                <div className="h-[76px]"></div> // Placeholder height to prevent layout shift
+                <div className="h-[64px]"></div> // Placeholder height to prevent layout shift
               )}
-
-              <SecureLine>Pagamento 100% seguro</SecureLine>
-
-              {/* Selo de garantia */}
-              <GuaranteeNote />
             </div>
           )}
+
+          <div className="pt-2">
+            <TrustSeals />
+          </div>
         </Card>
       )}
 
@@ -1237,7 +1241,8 @@ function CheckoutPagamentoInner({
           {/* O que recebes */}
           <div className="space-y-2.5 rounded-xl border border-[#E6E8EC] bg-[#F8FAFC] px-4 py-3">
             <p className="text-[11px] font-bold uppercase tracking-widest text-[#64748B]">Após o pagamento recebes</p>
-            {(product === "quiz" ? benefits : benefits.slice(0, 3)).map(item => (
+            {/* A garantia fica nos selos, por isso não se repete aqui. */}
+            {(product === "quiz" ? benefits : benefits.slice(0, 3)).filter(item => !/garantia/i.test(item)).map(item => (
               <div key={item} className="flex items-center gap-2.5 text-left">
                 <CheckSmallIcon className="h-3.5 w-3.5 shrink-0 text-[#0B7A47]" />
                 <span className="text-[13px] text-[#334155]">{item}</span>
@@ -1258,7 +1263,7 @@ function CheckoutPagamentoInner({
             ))}
           </div>
 
-          <SecureLine>Pagamento seguro via Multicaixa / Internet Banking</SecureLine>
+          <TrustSeals />
           <button type="button" onClick={resetMethod} className="w-full text-center text-[12px] text-[#64748B] transition hover:text-[#0F172A]">
             ← Mudar método
           </button>
