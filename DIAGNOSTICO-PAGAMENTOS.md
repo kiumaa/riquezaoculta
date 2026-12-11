@@ -78,6 +78,76 @@ node scripts/test_pendings.ts
 
 ---
 
+## 💳 PAGAMENTO MODAL (PayKB v1)
+
+### Variáveis de ambiente (só nomes; os valores vivem na Vercel, em Production)
+
+```
+PAYKB_SECRET_KEY        (chave secreta PayKB v1, Bearer)
+PAYKB_WEBHOOK_SECRET    (secret de assinatura do webhook)
+JWT_SECRET              (cookie de posse e link de retoma)
+BAILEYS_API_URL / BAILEYS_API_KEY   (recuperação; ver docs/baileys-contract.md)
+```
+
+`KB_AGENCY_API_KEY` e `KB_AGENCY_WEBHOOK_SECRET` (fluxo legado) ficam como estão.
+
+### Webhook
+
+- URL a registar no painel PayKB: `https://www.riquezaoculta.click/api/webhooks/kbagency`
+  (a mesma rota serve o fluxo legado e o modal; a cobrança modal já envia este `webhook_url`).
+- Cabeçalhos de assinatura aceites (o primeiro presente ganha): `x-paykb-signature`,
+  `x-kb-signature`, `x-kbagency-signature`, `x-signature`. A assinatura é verificada com
+  `PAYKB_WEBHOOK_SECRET` ou `KB_AGENCY_WEBHOOK_SECRET`.
+- Sem assinatura válida o pagamento só é aceite se a API (PayKB ou KB) confirmar `paid`.
+- Eventos que não são de pagamento confirmado respondem 200 e não alteram o estado.
+
+### Interruptor `paymentFlow` (legacy / modal)
+
+Admin → Definições → fluxo de pagamento. Por defeito `legacy`. `modal` passa o checkout para
+`/api/payment/charge` + modal PayKB. Para voltar atrás, volta a `legacy`.
+
+### Testar pagamento novo (override por browser)
+
+Admin → Definições → **"Testar pagamento novo neste browser"**. Define o cookie `ro_pay_flow`
+(`modal`, `legacy`, ou `off` para o apagar), httpOnly, 2 h. O cookie ganha sobre a definição
+`paymentFlow` **só nesse browser**, por isso dá para testar o modal com o interruptor ainda em `legacy`.
+
+### Validar com um pagamento real mínimo
+
+1. Com o override a `modal`, faz um checkout no site.
+2. Paga o valor mínimo por **Express** e noutro teste por **Referência**.
+3. Confirma: webhook recebido (log `[Webhook] Checkout finalizado`), redirecção para `/acesso`,
+   **uma só** mensagem de confirmação e **um só** evento Purchase.
+4. Só depois muda `paymentFlow` para `modal`.
+
+### Cookie de posse `ro_checkout`
+
+Cookie assinado (JWT, 2 h, httpOnly) com as últimas 5 references criadas por este browser. Serve de
+prova de posse: "Tentar outra vez" só reutiliza um checkout `pending` se a reference estiver neste cookie.
+Se faltar (outro browser, expirou), cria-se um checkout novo; não é erro.
+
+### Modo simulado
+
+Sem `PAYKB_SECRET_KEY`, **fora de produção**, a cobrança devolve `mode: "simulated"` e abre
+`/checkout/simulado?ref=...` (nada é cobrado). **Em produção** sem a chave a cobrança falha
+(`/api/payment/charge` responde 502) — nunca finge sucesso.
+
+---
+
+## 🗄️ MIGRAÇÃO DA BD
+
+A migração `db/migrations/0003_funnel_events_optouts.sql` cria `funnel_events` e `messaging_optouts`
+(aditiva, `IF NOT EXISTS`, idempotente). Tem de estar aplicada em produção **antes do deploy**.
+Comando (do uso do `scripts/apply-sql.mjs`):
+
+```bash
+DATABASE_URL=... node scripts/apply-sql.mjs db/migrations/0003_funnel_events_optouts.sql
+```
+
+Só se corre depois de o **Kiúma confirmar explicitamente** no chat, porque aponta para a base de produção.
+
+---
+
 ## 🚨 PROBLEMAS COMUNS E SOLUÇÕES
 
 ### PROBLEMA 1: Pagamentos ficam "pending" para sempre
