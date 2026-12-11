@@ -131,16 +131,27 @@ export async function findCheckout(reference: string): Promise<CheckoutRecord | 
   return data.checkouts.find(item => item.reference === reference) ?? null;
 }
 
-function mergeProviderPayload(oldPayload: unknown, payload: unknown): unknown {
-  if (oldPayload && typeof oldPayload === "object" && oldPayload !== null) {
-    if (payload && typeof payload === "object" && payload !== null) {
-      return { ...oldPayload, ...payload };
-    }
-    if (payload === undefined || payload === null) {
-      return oldPayload;
-    }
+/** Chaves que dão direito a entregáveis: são NOSSAS (gravadas no insert) e nunca vêm do provider. */
+const ENTITLEMENT_KEYS = ["catalog", "product", "orderBump"] as const;
+
+/**
+ * Junta o payload do provider (webhook/consulta) ao que já temos gravado.
+ * `catalog`, `product` e `orderBump` mantêm sempre o valor gravado por nós: são reaplicados
+ * depois da junção e, se não existiam, o provider não os pode acrescentar.
+ */
+export function mergeProviderPayload(oldPayload: unknown, payload: unknown): unknown {
+  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+  if (!isObj(payload)) {
+    if ((payload === undefined || payload === null) && isObj(oldPayload)) return oldPayload;
+    return payload;
   }
-  return payload;
+  const ours = isObj(oldPayload) ? oldPayload : {};
+  const merged: Record<string, unknown> = { ...ours, ...payload };
+  for (const key of ENTITLEMENT_KEYS) {
+    if (key in ours) merged[key] = ours[key];
+    else delete merged[key];
+  }
+  return merged;
 }
 
 /**
