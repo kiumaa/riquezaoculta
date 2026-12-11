@@ -829,9 +829,9 @@ function CheckoutPagamentoInner({
           role="timer"
           className="flex min-h-[44px] items-center justify-between gap-3 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-2 text-[#B91C1C] animate-in fade-in duration-300"
         >
-          <p className="flex min-w-0 items-center gap-2 text-[14px] font-medium leading-5">
+          <p className="flex min-w-0 items-center gap-2 text-[13px] font-medium leading-5 min-[380px]:text-[14px]">
             <ClockIcon className="h-4 w-4 shrink-0" />
-            <span>{c.countdown_text.replace(/:\s*$/, "")}</span>
+            <span className="truncate">{c.countdown_text.replace(/:\s*$/, "")}</span>
           </p>
           <p className="shrink-0 text-[16px] font-bold tabular-nums">
             {cdHh !== "00" ? `${cdHh}:` : ""}{cdMm}:{cdSs}
