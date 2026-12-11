@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { formatPriceKz } from "@/lib/format";
 import { CheckoutRecord } from "@/lib/types";
+import { catalogOf, productNames } from "@/lib/catalog";
 
 function formatDateTime(iso: string) {
   const d = new Date(iso);
@@ -86,13 +87,15 @@ function ProductBadge({ amount, providerPayload }: { amount: number; providerPay
 function waMeUrl(c: CheckoutRecord): string {
   const phone = c.phone.replace(/\D/g, "");
   const first = (c.name || "").trim().split(" ")[0] || "olá";
+  // Nome do produto principal do catálogo DESTE checkout (v1 antigo: Guia 1M; v2: Riqueza Oculta).
+  const product = productNames(catalogOf(c.providerPayload)).main;
   let msg: string;
   if (c.status === "paid") {
-    msg = `Olá ${first}! O teu pagamento do Guia 1M em Uma Semana foi confirmado ✅. Acede e descarrega aqui: https://riquezaoculta.vercel.app/acesso?ref=${c.reference}`;
+    msg = `Olá ${first}! O teu pagamento do ${product} foi confirmado ✅. Acede e descarrega aqui: https://riquezaoculta.vercel.app/acesso?ref=${c.reference}`;
   } else if (c.entity !== "express") {
-    msg = `Olá ${first}! A tua referência do Guia 1M em Uma Semana — Entidade ${c.entity} | Referência ${c.paymentReference} | Valor ${c.amount} Kz. Paga no Multicaixa/ATM ou Express e o acesso liberta automaticamente. Precisas de ajuda?`;
+    msg = `Olá ${first}! A tua referência do ${product} — Entidade ${c.entity} | Referência ${c.paymentReference} | Valor ${c.amount} Kz. Paga no Multicaixa/ATM ou Express e o acesso liberta automaticamente. Precisas de ajuda?`;
   } else {
-    msg = `Olá ${first}! Vi que estiveste quase a garantir o teu acesso ao Guia 1M em Uma Semana mas o pagamento Express não concluiu. Queres que te ajude a finalizar agora?`;
+    msg = `Olá ${first}! Vi que estiveste quase a garantir o teu acesso ao ${product} mas o pagamento Express não concluiu. Queres que te ajude a finalizar agora?`;
   }
   return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
 }
