@@ -51,12 +51,12 @@ export default function LandingClient({ content }: { content: GanchoContent }) {
         {/* Título e subtítulo partilham a mesma largura: o bloco mede a linha mais larga do título
             e o subtítulo ocupa exactamente essa largura (max-w em do bloco). */}
         <div className="relative mx-auto max-w-[8.6em] space-y-5 sm:space-y-6 text-[clamp(2.125rem,9.2vw,2.5rem)] sm:text-5xl md:text-[3.5rem]">
-        <h1 className="relative text-balance text-[1em] font-semibold leading-[1.08] tracking-[-0.025em]">
+        <h1 className="relative text-balance text-[0.86em] font-extrabold uppercase leading-[1.04] tracking-[-0.02em]">
           {words.map((w, i) => (
             <span key={i}>
               <span
                 className={`animate-word-rise inline-block pb-[0.06em] ${
-                  w.highlight ? "text-brand" : ""
+                  w.highlight ? "text-brand [text-shadow:0_0_28px_rgba(32,230,126,0.45)]" : ""
                 }`}
                 style={{ animationDelay: `${WORDS_START + i * WORD_STEP}ms` }}
               >
