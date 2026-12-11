@@ -13,5 +13,10 @@ export async function GET(req: NextRequest) {
   if (raw !== "7" && raw !== "30") {
     return NextResponse.json({ error: "days deve ser 7 ou 30." }, { status: 400 });
   }
-  return NextResponse.json({ steps: await getFunnelStepCounts(raw === "7" ? 7 : 30) });
+  const steps = await getFunnelStepCounts(raw === "7" ? 7 : 30);
+  // Uma resposta saudável tem sempre todas as etapas; [] significa erro na base de dados.
+  if (steps.length === 0) {
+    return NextResponse.json({ error: "Falha ao carregar as etapas do funil." }, { status: 500 });
+  }
+  return NextResponse.json({ steps });
 }

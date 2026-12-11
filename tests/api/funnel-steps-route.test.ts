@@ -35,4 +35,11 @@ describe("GET /api/admin/funnel-steps", () => {
     expect(await res.json()).toEqual({ steps });
     expect(storage.getFunnelStepCounts).toHaveBeenCalledWith(30);
   });
+
+  it("resultado vazio (erro na base de dados) → 500 com error", async () => {
+    storage.getFunnelStepCounts.mockResolvedValue([]);
+    const res = await GET(req("?days=7"));
+    expect(res.status).toBe(500);
+    expect((await res.json()).error).toBeTruthy();
+  });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { stepPercent } from "@/lib/funnel-steps";
 
 const LABELS: Record<string, string> = {
   hook_view: "Viu o gancho",
@@ -16,12 +17,6 @@ const LABELS: Record<string, string> = {
 
 type Step = { event: string; visitors: number };
 
-/** Percentagem face à etapa anterior; "—" quando a anterior tem 0 visitantes. */
-export function stepPercent(visitors: number, previous: number): string {
-  if (previous <= 0) return "—";
-  return `${Math.round((visitors / previous) * 100)}%`;
-}
-
 export default function FunnelStepsCard() {
   const [days, setDays] = useState<7 | 30>(7);
   const [steps, setSteps] = useState<Step[] | null>(null);
@@ -33,7 +28,11 @@ export default function FunnelStepsCard() {
     setFailed(false);
     fetch(`/api/admin/funnel-steps?days=${days}`)
       .then(r => (r.ok ? r.json() : Promise.reject(new Error("erro"))))
-      .then(d => { if (!cancelled) setSteps(d.steps ?? []); })
+      .then(d => {
+        if (cancelled) return;
+        if (!Array.isArray(d.steps) || d.steps.length === 0) setFailed(true);
+        else setSteps(d.steps);
+      })
       .catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
   }, [days]);
@@ -58,8 +57,6 @@ export default function FunnelStepsCard() {
         <p className="text-xs text-muted">Não foi possível carregar os dados.</p>
       ) : steps === null ? (
         <div className="h-24 animate-pulse rounded-xl bg-white/5" />
-      ) : steps.length === 0 ? (
-        <p className="text-xs text-muted">Ainda sem dados para este período.</p>
       ) : (
         <ol className="divide-y divide-white/[0.06]">
           {steps.map((s, i) => (
