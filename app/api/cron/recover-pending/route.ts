@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPaidCheckoutsNeedingConfirmation, getPaymentFlowSettings, listCheckoutsSince, updateCheckoutStatus } from "@/lib/storage";
 import { getChargeStatus } from "@/lib/providers/payment/kbagency";
-import { getPaykbStatus } from "@/lib/providers/payment/paykb";
 import { finalizePaidCheckout, isModalFlow } from "@/lib/payment/finalize";
+import { isRecheckableFailedModal, reconcileModalCheckout } from "@/lib/payment/reconcile-modal";
 import { runRecovery } from "@/lib/recovery/run";
 import { dueRecoveryStep } from "@/lib/recovery/schedule";
 import { sendChannelDownAlert, sendHumanCloseAlert } from "@/lib/recovery/alerts";
@@ -20,8 +20,9 @@ const MIN = 60_000;
 const HOUR = 60 * MIN;
 
 // Orçamento de tempo (maxDuration 30 s; cada chamada KB/PayKB pode levar até 12 s):
-// reconcilia em paralelo no máximo 15 pendentes das últimas 24 h, com prioridade para os que
-// vão receber recuperação nesta execução (ver rankForReconcile).
+// reconcilia em paralelo no máximo 15 checkouts das últimas 24 h (pendentes + modais `failed`
+// que ainda podem ser pagos), com prioridade para os que vão receber recuperação nesta execução
+// (ver rankForReconcile).
 const RECONCILE_WINDOW_MS = 24 * HOUR;
 const RECONCILE_LIMIT = 15;
 // Referências do fluxo legado expiram às 24 h (tempo para ir ao ATM); expiram sem consultar a KB.
@@ -46,15 +47,8 @@ function ageMs(c: CheckoutRecord, now: number): number {
 async function reconcileOne(c: CheckoutRecord, now: number): Promise<string> {
   const reference = c.reference;
 
-  if (isModalFlow(c)) {
-    const provider = await getPaykbStatus(reference);
-    if (provider.status === "paid") return `paid:${await finalizePaidCheckout(c, provider.raw)}`;
-    if (provider.status === "failed") {
-      await updateCheckoutStatus(reference, "failed", provider.raw);
-      return "failed";
-    }
-    return "pending";
-  }
+  // Modal: um `failed` da PayKB não é final (o cliente pode repetir na mesma cobrança).
+  if (isModalFlow(c)) return reconcileModalCheckout(c, { now });
 
   // API Ultra indexa o status pela NOSSA reference, para ambos os métodos.
   const provider = await getChargeStatus(reference);
@@ -73,12 +67,14 @@ function isLegacyReference(c: CheckoutRecord): boolean {
 
 /**
  * Ordem de reconciliação: 1) devidos para recuperação agora (antes de lhes escrever, confirmar que
- * não pagaram — p.ex. no ATM), 2) referências legadas, 3) o resto, do mais recente para o mais antigo.
+ * não pagaram — p.ex. no ATM), 2) referências legadas e modais `failed` (pagos depois de falhar; o
+ * browser já não os acompanha), 3) o resto, do mais recente para o mais antigo.
  * O browser já faz polling dos mais recentes, por isso estes ficam por último.
  */
 function rankForReconcile(list: CheckoutRecord[], now: number): CheckoutRecord[] {
   const nowDate = new Date(now);
-  const rank = (c: CheckoutRecord) => (dueRecoveryStep(c, nowDate) ? 0 : isLegacyReference(c) ? 1 : 2);
+  const rank = (c: CheckoutRecord) =>
+    dueRecoveryStep(c, nowDate) ? 0 : isLegacyReference(c) || c.status === "failed" ? 1 : 2;
   return list
     .map((c, i) => ({ c, i, r: rank(c) }))
     .sort((a, b) => a.r - b.r || a.i - b.i)
@@ -99,10 +95,19 @@ async function reconcilePending(now: number) {
     )
   );
 
-  const recent = rankForReconcile(
-    pending.filter(c => ageMs(c, now) <= RECONCILE_WINDOW_MS),
-    now
-  ).slice(0, RECONCILE_LIMIT);
+  // Modais `failed` (sem amount_mismatch) das últimas 24 h: a PayKB pode ter aceite uma nova tentativa.
+  const failed = await listCheckoutsSince({
+    since: new Date(now - RECONCILE_WINDOW_MS),
+    statuses: ["failed"],
+    limit: PENDING_SCAN_LIMIT
+  });
+  const recheckFailed = failed.filter(c => isRecheckableFailedModal(c, now));
+
+  const seen = new Set<string>();
+  const candidates = [...pending.filter(c => ageMs(c, now) <= RECONCILE_WINDOW_MS), ...recheckFailed].filter(c =>
+    seen.has(c.reference) ? false : (seen.add(c.reference), true)
+  );
+  const recent = rankForReconcile(candidates, now).slice(0, RECONCILE_LIMIT);
   const settled = await Promise.allSettled(recent.map(c => reconcileOne(c, now)));
 
   const outcomes: Record<string, number> = {};

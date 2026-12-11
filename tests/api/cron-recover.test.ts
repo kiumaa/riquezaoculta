@@ -191,4 +191,61 @@ describe("cron recover-pending", () => {
     expect(comm.sendOrderConfirmation).toHaveBeenCalledWith("244923000111", "Ana", { reference: "P1", trigger: "auto" });
     expect((await res.json()).confirmationsResent).toBe(1);
   });
+
+  describe("modal: failed da PayKB não é final (C1)", () => {
+    const byStatus = (pending: CheckoutRecord[], failed: CheckoutRecord[]) =>
+      storage.listCheckoutsSince.mockImplementation(async (q: { statuses: string[] }) =>
+        q.statuses.length === 1 && q.statuses[0] === "pending" ? pending : q.statuses.length === 1 && q.statuses[0] === "failed" ? failed : []
+      );
+
+    it("modal pending recente + PayKB failed → fica pending com lastProviderStatus", async () => {
+      byStatus([mk()], []);
+      paykb.getPaykbStatus.mockResolvedValue({ mode: "live", status: "failed", amount: null, raw: { status: "failed" } });
+      const res = await call("POST", "Bearer cron_test");
+      expect(storage.updateCheckoutStatus).toHaveBeenCalledWith("R1", "pending", expect.objectContaining({ lastProviderStatus: "failed" }));
+      expect(storage.updateCheckoutStatus).not.toHaveBeenCalledWith("R1", "failed", expect.anything());
+      expect((await res.json()).reconciliation.outcomes).toEqual({ provider_failed: 1 });
+    });
+
+    it("modal pending + PayKB expired, ou com mais de 60 min → failed", async () => {
+      byStatus([mk({ reference: "EXP" }), mk({ reference: "OLD" }, 61)], []);
+      paykb.getPaykbStatus.mockImplementation(async (ref: string) =>
+        ref === "EXP"
+          ? { mode: "live", status: "failed", amount: null, raw: { status: "expired" } }
+          : { mode: "live", status: "failed", amount: null, raw: { status: "failed" } }
+      );
+      await call("POST", "Bearer cron_test");
+      expect(storage.updateCheckoutStatus).toHaveBeenCalledWith("EXP", "failed", { status: "expired" });
+      expect(storage.updateCheckoutStatus).toHaveBeenCalledWith("OLD", "failed", { status: "failed" });
+    });
+
+    it("modal failed das últimas 24 h é reconciliado (pago depois de falhar → finaliza); amount_mismatch e legado não", async () => {
+      const failedModal = mk({ reference: "FM", status: "failed" }, 90);
+      const mismatch = mk({ reference: "MM", status: "failed", providerPayload: { flow: "modal", reason: "amount_mismatch" } }, 30);
+      const failedLegacy = mk({ reference: "FL", status: "failed", entity: "12345", providerPayload: {} }, 30);
+      byStatus([], [failedModal, mismatch, failedLegacy]);
+      paykb.getPaykbStatus.mockResolvedValue({ mode: "live", status: "paid", amount: 2499, raw: { status: "paid" } });
+      await call("POST", "Bearer cron_test");
+      expect(paykb.getPaykbStatus).toHaveBeenCalledTimes(1);
+      expect(paykb.getPaykbStatus.mock.calls[0][0]).toBe("FM");
+      expect(kb.getChargeStatus).not.toHaveBeenCalled();
+      expect(finalize.finalizePaidCheckout).toHaveBeenCalledWith(failedModal, { status: "paid" });
+      expect(storage.listCheckoutsSince).toHaveBeenCalledWith(expect.objectContaining({ statuses: ["failed"] }));
+    });
+
+    it("modal failed: PayKB continua failed → nada é escrito", async () => {
+      byStatus([], [mk({ reference: "FM", status: "failed" }, 30)]);
+      paykb.getPaykbStatus.mockResolvedValue({ mode: "live", status: "failed", amount: null, raw: { status: "failed" } });
+      await call("POST", "Bearer cron_test");
+      expect(storage.updateCheckoutStatus).not.toHaveBeenCalled();
+    });
+
+    it("modal failed entra no orçamento de 15, depois dos devidos para recuperação e antes dos pendentes recentes", async () => {
+      const newest = Array.from({ length: 20 }, (_, i) => mk({ reference: `N${i}` }, 1));
+      byStatus(newest, [mk({ reference: "FM", status: "failed" }, 90)]);
+      await call("POST", "Bearer cron_test");
+      expect(paykb.getPaykbStatus).toHaveBeenCalledTimes(15);
+      expect(paykb.getPaykbStatus.mock.calls[0][0]).toBe("FM");
+    });
+  });
 });

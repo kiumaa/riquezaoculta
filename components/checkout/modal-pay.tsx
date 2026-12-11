@@ -126,12 +126,11 @@ export function ModalPay({ product, name, phone, orderBump, affiliateToken, resu
         if (!res.ok || stopped) return;
         const data = (await res.json()) as { status?: string };
         if (stopped) return;
+        // Só pára em "paid" (ou no limite de 10 min depois de fechar): um "failed" não é final —
+        // a PayKB deixa repetir dentro da mesma cobrança e o servidor volta a verificar.
         if (data.status === "paid") {
           stopped = true;
           handlePaid(reference);
-        } else if (data.status === "failed") {
-          stopped = true;
-          setPolling(false);
         }
       } catch {
         /* tolera erros de rede: continua a tentar */

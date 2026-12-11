@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { env, isProd } from "@/lib/env";
 import { getChargeStatus } from "@/lib/providers/payment/kbagency";
-import { getPaykbStatus } from "@/lib/providers/payment/paykb";
 import { findCheckout, updateCheckoutStatus } from "@/lib/storage";
 import { finalizePaidCheckout, isModalFlow } from "@/lib/payment/finalize";
+import { isRecheckableFailedModal, reconcileModalCheckout } from "@/lib/payment/reconcile-modal";
 import type { CheckoutRecord } from "@/lib/types";
 
 // A KB Agency (API Ultra) faz whitelist por IP sul-africano. Esta rota consulta o
@@ -28,18 +28,12 @@ async function simulateAutoPay(record: CheckoutRecord, elapsed: number) {
   }
 }
 
+// Modal: um `failed` da PayKB não é final (o cliente pode repetir na mesma cobrança) — ver reconcile-modal.
 async function reconcileModal(record: CheckoutRecord) {
-  const reference = record.reference;
-  const provider = await getPaykbStatus(reference);
-
-  if (provider.status === "paid") {
-    const result = await finalizePaidCheckout(record, provider.raw);
-    if (result === "amount_mismatch") {
-      console.warn(`[Status] Valor divergente em ${reference}`);
-    }
-  } else if (provider.status === "failed") {
-    await updateCheckoutStatus(reference, "failed", provider.raw);
-  } else if (!isProd && !env.PAYKB_SECRET_KEY) {
+  const outcome = await reconcileModalCheckout(record);
+  if (outcome === "paid:amount_mismatch") {
+    console.warn(`[Status] Valor divergente em ${record.reference}`);
+  } else if (outcome === "pending" && record.status === "pending" && !isProd && !env.PAYKB_SECRET_KEY) {
     await simulateAutoPay(record, Date.now() - new Date(record.createdAt).getTime());
   }
 }
@@ -90,6 +84,9 @@ export async function GET(
     } else {
       await reconcileLegacy(record);
     }
+  } else if (isRecheckableFailedModal(record, Date.now())) {
+    // Modal `failed` (< 24 h, sem amount_mismatch): pode ainda ter sido pago fora do modal.
+    await reconcileModal(record);
   }
 
   const refreshed = await findCheckout(reference);
