@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { env, isProd } from "@/lib/env";
 import { getChargeStatus } from "@/lib/providers/payment/kbagency";
-import { findCheckout, markCheckoutPaid, recordAffiliateSale, updateCheckoutStatus } from "@/lib/storage";
-import { sendFBConversionPurchase, extractMetaMatch } from "@/lib/capi";
-import { sendOrderConfirmation } from "@/lib/communication-service";
+import { getPaykbStatus } from "@/lib/providers/payment/paykb";
+import { findCheckout, updateCheckoutStatus } from "@/lib/storage";
+import { finalizePaidCheckout, isModalFlow } from "@/lib/payment/finalize";
+import type { CheckoutRecord } from "@/lib/types";
 
 // A KB Agency (API Ultra) faz whitelist por IP sul-africano. Esta rota consulta o
 // status na KB, por isso é fixada à região cpt1 (Cape Town).
@@ -17,6 +18,61 @@ const EXPRESS_GRACE_PERIOD_MS = 10 * 60 * 1000; // 10 minutes backend
 // Reference payments expire after 24 hours (gives time to go to ATM or use Internet Banking)
 const REFERENCE_EXPIRY_MS = 24 * 60 * 60 * 1000; // 24 hours
 
+const SIMULATED_AUTO_PAY_MS = 20_000;
+
+// Em desenvolvimento sem chave do provider, simula o pagamento aos 20 s — mas passa pelo
+// mesmo finalizePaidCheckout que produção.
+async function simulateAutoPay(record: CheckoutRecord, elapsed: number) {
+  if (elapsed >= SIMULATED_AUTO_PAY_MS) {
+    await finalizePaidCheckout(record, { simulatedAutoPaid: true });
+  }
+}
+
+async function reconcileModal(record: CheckoutRecord) {
+  const reference = record.reference;
+  const provider = await getPaykbStatus(reference);
+
+  if (provider.status === "paid") {
+    const result = await finalizePaidCheckout(record, provider.raw);
+    if (result === "amount_mismatch") {
+      console.warn(`[Status] Valor divergente em ${reference}`);
+    }
+  } else if (provider.status === "failed") {
+    await updateCheckoutStatus(reference, "failed", provider.raw);
+  } else if (!isProd && !env.PAYKB_SECRET_KEY) {
+    await simulateAutoPay(record, Date.now() - new Date(record.createdAt).getTime());
+  }
+}
+
+async function reconcileLegacy(record: CheckoutRecord) {
+  const reference = record.reference;
+  const method = record.entity === "express" ? "express" : "reference";
+  const elapsed = Date.now() - new Date(record.createdAt).getTime();
+
+  // Check if reference has expired (24 hours for reference payments)
+  if (method === "reference" && elapsed > REFERENCE_EXPIRY_MS) {
+    console.log(`[Status] Reference ${reference} expired after ${Math.round(elapsed / 1000)}s`);
+    await updateCheckoutStatus(reference, "failed", { reason: "Reference expired", expiredAfter: elapsed });
+    return;
+  }
+
+  // API Ultra indexa o status pela NOSSA reference (a enviada no charge), para ambos os métodos.
+  const provider = await getChargeStatus(reference);
+
+  if (provider.status === "paid") {
+    await finalizePaidCheckout(record, provider.raw);
+  } else if (provider.status === "failed") {
+    // For Express: wait grace period before marking as failed
+    if (method === "express" && elapsed < EXPRESS_GRACE_PERIOD_MS) {
+      console.log(`[Status] Express payment ${reference} in grace period (${Math.round(elapsed / 1000)}s)`);
+    } else {
+      await updateCheckoutStatus(reference, "failed", provider.raw);
+    }
+  } else if (!isProd && !env.KB_AGENCY_API_KEY) {
+    await simulateAutoPay(record, elapsed);
+  }
+}
+
 export async function GET(
   _req: NextRequest,
   context: { params: Promise<{ reference: string }> }
@@ -29,55 +85,10 @@ export async function GET(
   }
 
   if (record.status === "pending") {
-    const method = record.entity === "express" ? "express" : "reference";
-    const createdAt = new Date(record.createdAt).getTime();
-    const elapsed = Date.now() - createdAt;
-    
-    // Check if reference has expired (24 hours for reference payments)
-    if (method === "reference" && elapsed > REFERENCE_EXPIRY_MS) {
-      console.log(`[Status] Reference ${reference} expired after ${Math.round(elapsed/1000)}s`);
-      await updateCheckoutStatus(reference, "failed", { reason: "Reference expired", expiredAfter: elapsed });
+    if (isModalFlow(record)) {
+      await reconcileModal(record);
     } else {
-      // API Ultra indexa o status pela NOSSA reference (a enviada no charge), para ambos os métodos.
-      const provider = await getChargeStatus(reference);
-
-      // For Express: only mark as failed after grace period
-      if (provider.status === "paid") {
-        // Transição atómica — side-effects só para quem confirma a transição (anti-duplicação).
-        if (await markCheckoutPaid(reference, provider.raw)) {
-          void recordAffiliateSale(reference).catch(() => {});
-          void sendFBConversionPurchase(
-            record.name,
-            record.phone,
-            record.amount,
-            record.reference,
-            "https://www.riquezaoculta.click/checkout/pagamento",
-            extractMetaMatch(record.providerPayload)
-          ).catch(() => {});
-          void sendOrderConfirmation(record.phone, record.name, { reference: record.reference }).catch(() => {});
-        }
-      } else if (provider.status === "failed") {
-        // For Express: wait grace period before marking as failed
-        if (method === "express" && elapsed < EXPRESS_GRACE_PERIOD_MS) {
-          console.log(`[Status] Express payment ${reference} in grace period (${Math.round(elapsed/1000)}s)`);
-          // Keep as pending during grace period
-        } else {
-          await updateCheckoutStatus(reference, "failed", provider.raw);
-        }
-      } else if (!isProd && !env.KB_AGENCY_API_KEY) {
-        if (elapsed >= 20_000 && await markCheckoutPaid(reference, { simulatedAutoPaid: true })) {
-          void recordAffiliateSale(reference).catch(() => {});
-          void sendFBConversionPurchase(
-            record.name,
-            record.phone,
-            record.amount,
-            record.reference,
-            "https://www.riquezaoculta.click/checkout/pagamento",
-            extractMetaMatch(record.providerPayload)
-          ).catch(() => {});
-          void sendOrderConfirmation(record.phone, record.name, { reference: record.reference }).catch(() => {});
-        }
-      }
+      await reconcileLegacy(record);
     }
   }
 

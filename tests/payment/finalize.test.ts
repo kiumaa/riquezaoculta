@@ -1,0 +1,116 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { CheckoutRecord } from "@/lib/types";
+
+const storage = vi.hoisted(() => ({
+  markCheckoutPaid: vi.fn(),
+  updateCheckoutStatus: vi.fn(),
+  recordAffiliateSale: vi.fn(),
+  insertFunnelEvent: vi.fn()
+}));
+const capi = vi.hoisted(() => ({
+  sendFBConversionPurchase: vi.fn(),
+  extractMetaMatch: vi.fn(() => undefined)
+}));
+const comm = vi.hoisted(() => ({ sendOrderConfirmation: vi.fn() }));
+
+vi.mock("@/lib/storage", () => storage);
+vi.mock("@/lib/capi", () => capi);
+vi.mock("@/lib/communication-service", () => comm);
+
+import { amountsMatch, finalizePaidCheckout, isModalFlow } from "@/lib/payment/finalize";
+
+function checkout(over: Partial<CheckoutRecord> = {}): CheckoutRecord {
+  return {
+    reference: "R1",
+    name: "Ana",
+    phone: "+244923000000",
+    amount: 3498,
+    entity: "modal",
+    paymentReference: "R1",
+    status: "pending",
+    providerPayload: { flow: "modal" },
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    ...over
+  };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  storage.recordAffiliateSale.mockResolvedValue(undefined);
+  storage.insertFunnelEvent.mockResolvedValue(undefined);
+  storage.updateCheckoutStatus.mockResolvedValue(true);
+  capi.sendFBConversionPurchase.mockResolvedValue(undefined);
+  comm.sendOrderConfirmation.mockResolvedValue(true);
+});
+
+describe("amountsMatch", () => {
+  it("compara valores numéricos e strings decimais", () => {
+    expect(amountsMatch(3498, "3498.00")).toBe(true);
+    expect(amountsMatch(3498, 3498)).toBe(true);
+    expect(amountsMatch(3498, 2499)).toBe(false);
+  });
+  it("sem informação (null/undefined) aceita", () => {
+    expect(amountsMatch(3498, undefined)).toBe(true);
+    expect(amountsMatch(3498, null)).toBe(true);
+  });
+  it("valor não numérico não bate", () => {
+    expect(amountsMatch(3498, "abc")).toBe(false);
+  });
+});
+
+describe("isModalFlow", () => {
+  it("lê providerPayload.flow", () => {
+    expect(isModalFlow(checkout())).toBe(true);
+    expect(isModalFlow(checkout({ providerPayload: {} }))).toBe(false);
+    expect(isModalFlow(checkout({ providerPayload: undefined }))).toBe(false);
+  });
+});
+
+describe("finalizePaidCheckout", () => {
+  it("chamadas paralelas: efeitos disparados apenas uma vez", async () => {
+    storage.markCheckoutPaid.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    const c = checkout();
+    const raw = { data: { amount: 3498 } };
+    const [a, b] = await Promise.all([finalizePaidCheckout(c, raw), finalizePaidCheckout(c, raw)]);
+    expect([a, b].sort()).toEqual(["already", "paid"]);
+    expect(comm.sendOrderConfirmation).toHaveBeenCalledTimes(1);
+    expect(capi.sendFBConversionPurchase).toHaveBeenCalledTimes(1);
+    expect(storage.recordAffiliateSale).toHaveBeenCalledTimes(1);
+    expect(storage.insertFunnelEvent).toHaveBeenCalledTimes(1);
+    expect(storage.insertFunnelEvent).toHaveBeenCalledWith(expect.objectContaining({ event: "paid", reference: "R1" }));
+  });
+
+  it("valor diferente: amount_mismatch, não marca pago", async () => {
+    const r = await finalizePaidCheckout(checkout(), { data: { amount: 1 } });
+    expect(r).toBe("amount_mismatch");
+    expect(storage.markCheckoutPaid).not.toHaveBeenCalled();
+    expect(storage.updateCheckoutStatus).toHaveBeenCalledWith("R1", "failed", expect.objectContaining({ reason: "amount_mismatch" }));
+    expect(comm.sendOrderConfirmation).not.toHaveBeenCalled();
+  });
+
+  it("raw sem valor: finaliza", async () => {
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    expect(await finalizePaidCheckout(checkout(), { simulatedAutoPaid: true })).toBe("paid");
+  });
+
+  it("recuperação: regista recovery_paid", async () => {
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    await finalizePaidCheckout(checkout({ providerPayload: { flow: "modal", recoveredFrom: "m10" } }), {});
+    const events = storage.insertFunnelEvent.mock.calls.map(c => c[0].event);
+    expect(events).toEqual(["paid", "recovery_paid"]);
+  });
+
+  it("falha nos efeitos não rejeita", async () => {
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    comm.sendOrderConfirmation.mockRejectedValue(new Error("x"));
+    capi.sendFBConversionPurchase.mockRejectedValue(new Error("x"));
+    storage.recordAffiliateSale.mockRejectedValue(new Error("x"));
+    await expect(finalizePaidCheckout(checkout(), {})).resolves.toBe("paid");
+  });
+
+  it("markCheckoutPaid a lançar propaga (para o gateway repetir)", async () => {
+    storage.markCheckoutPaid.mockRejectedValue(new Error("db"));
+    await expect(finalizePaidCheckout(checkout(), {})).rejects.toThrow("db");
+  });
+});
