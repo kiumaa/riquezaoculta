@@ -29,7 +29,7 @@ const nextConfig = {
   // Garante que os PDFs entregáveis (lidos via process.cwd()/data em runtime) são
   // incluídos no bundle standalone da rota de download — senão dão 404 em produção.
   outputFileTracingIncludes: {
-    "/api/download/[reference]": ["./data/guia-1m-em-uma-semana.pdf", "./data/Riqueza_Oculta.pdf"]
+    "/api/download/[reference]": ["./data/guia-1m-em-uma-semana.pdf", "./data/riqueza-oculta-o-metodo.pdf", "./data/riqueza-oculta-fichas.pdf"]
   },
   // Funil antigo -> funil novo. `permanent: false` e sem has/missing: o Next.js
   // mantém a query string (ref de afiliado, utm) em todos os redirecionamentos.

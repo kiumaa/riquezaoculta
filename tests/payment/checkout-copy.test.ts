@@ -92,6 +92,16 @@ describe("paidCheckoutView (ecrã de sucesso do checkout)", () => {
     expect(v.bump).toEqual({ id: "guia1m", label: "Descarregar Bónus: 1M em Uma Semana" });
   });
 
+  it("compra v2 com fichas → botão extra para as Fichas do Método", () => {
+    const v = paidCheckoutView({
+      paid: true,
+      catalog: "v2",
+      items: [v2Items[0], { id: "fichas", title: "Fichas do Método" }]
+    });
+    expect(v.bump).toBeNull();
+    expect(v.extras).toEqual([{ id: "fichas", label: "Descarregar Fichas do Método" }]);
+  });
+
   it("compra v2 sem bump → sem botão de bónus", () => {
     const v = paidCheckoutView({ paid: true, catalog: "v2", items: [v2Items[0]] });
     expect(v.bump).toBeNull();

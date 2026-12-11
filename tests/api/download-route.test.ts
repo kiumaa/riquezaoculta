@@ -42,7 +42,7 @@ beforeEach(() => {
 describe("GET /api/download/[reference]", () => {
   it("v1 com bump: item=bonus (link antigo) dá o Riqueza Oculta", async () => {
     storage.findCheckout.mockResolvedValue(paid({ product: "ebook", orderBump: 999 }, 3498));
-    expect(await download("bonus")).toEqual({ status: 200, file: "Riqueza_Oculta.pdf" });
+    expect(await download("bonus")).toEqual({ status: 200, file: "riqueza-oculta-o-metodo.pdf" });
     expect(await download("guia1m")).toEqual({ status: 200, file: "guia-1m-em-uma-semana.pdf" });
     expect(await download()).toEqual({ status: 200, file: "guia-1m-em-uma-semana.pdf" });
   });
@@ -54,15 +54,27 @@ describe("GET /api/download/[reference]", () => {
 
   it("v2 sem bump: principal é o Riqueza Oculta e o 1M é recusado", async () => {
     storage.findCheckout.mockResolvedValue(paid({ catalog: "v2", product: "ebook", orderBump: false }, 2499));
-    expect(await download()).toEqual({ status: 200, file: "Riqueza_Oculta.pdf" });
-    expect(await download("riqueza")).toEqual({ status: 200, file: "Riqueza_Oculta.pdf" });
+    expect(await download()).toEqual({ status: 200, file: "riqueza-oculta-o-metodo.pdf" });
+    expect(await download("riqueza")).toEqual({ status: 200, file: "riqueza-oculta-o-metodo.pdf" });
     expect((await download("guia1m")).status).toBe(403);
+  });
+
+  it("fichas: só quem tem direito ao livro; v1 sem bump é recusado", async () => {
+    const fichas = { status: 200, file: "riqueza-oculta-fichas.pdf" };
+    storage.findCheckout.mockResolvedValue(paid({ catalog: "v2", product: "ebook", orderBump: false }, 2499));
+    expect(await download("fichas")).toEqual(fichas);
+    storage.findCheckout.mockResolvedValue(paid({ product: "ebook", orderBump: 999 }, 3498));
+    expect(await download("fichas")).toEqual(fichas);
+    storage.findCheckout.mockResolvedValue(paid({ product: "ebook", orderBump: 0 }, 2499));
+    expect((await download("fichas")).status).toBe(403);
+    storage.findCheckout.mockResolvedValue(paid({ product: "quiz" }, 1000));
+    expect((await download("fichas")).status).toBe(403);
   });
 
   it("v2 com bump dá os dois", async () => {
     storage.findCheckout.mockResolvedValue(paid({ catalog: "v2", product: "ebook", orderBump: true }, 3498));
     expect(await download("guia1m")).toEqual({ status: 200, file: "guia-1m-em-uma-semana.pdf" });
-    expect(await download("bonus")).toEqual({ status: 200, file: "Riqueza_Oculta.pdf" });
+    expect(await download("bonus")).toEqual({ status: 200, file: "riqueza-oculta-o-metodo.pdf" });
   });
 
   it("item desconhecido → 400; quiz → 403; não pago → 403", async () => {

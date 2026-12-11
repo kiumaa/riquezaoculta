@@ -105,13 +105,16 @@ export type PaidCheckoutView = {
   mainCover: CatalogItemId | null;
   /** Botão do bónus, só se o verify disser que o bump foi pago. */
   bump: { id: CatalogItemId; label: string } | null;
+  /** Restantes entregáveis (as Fichas do Método), um botão cada. */
+  extras: { id: string; label: string }[];
 };
 
 const NEUTRAL_VIEW: PaidCheckoutView = {
   heading: "Bem-vindo!",
   mainLabel: "Descarregar o teu guia",
   mainCover: null,
-  bump: null
+  bump: null,
+  extras: []
 };
 
 /**
@@ -138,6 +141,9 @@ export function paidCheckoutView(verify: unknown): PaidCheckoutView {
     heading: `Bem-vindo ao ${NAMES[catalog].main}!`,
     mainLabel: `Descarregar ${main.title}`,
     mainCover: mainId,
-    bump: bump ? { id: bumpId, label: `Descarregar ${bump.title}` } : null
+    bump: bump ? { id: bumpId, label: `Descarregar ${bump.title}` } : null,
+    extras: items
+      .filter(it => it.id !== mainId && it.id !== bumpId)
+      .map(it => ({ id: it.id, label: `Descarregar ${it.title}` }))
   };
 }

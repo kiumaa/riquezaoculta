@@ -685,9 +685,10 @@ function CheckoutPagamentoInner({
                     </svg>
                     {paidView.mainLabel}
                   </a>
-                  {paidView.bump && (
+                  {[...(paidView.bump ? [paidView.bump] : []), ...paidView.extras].map(extra => (
                     <a
-                      href={`/api/download/${encodeURIComponent(paymentReference)}?item=${paidView.bump.id}`}
+                      key={extra.id}
+                      href={`/api/download/${encodeURIComponent(paymentReference)}?item=${extra.id}`}
                       className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl border border-[#0B7A47] bg-white px-5 py-3.5 text-[15px] font-semibold text-[#0B7A47] transition hover:bg-[#F0FBF5]"
                     >
                       <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" viewBox="0 0 24 24">
@@ -695,9 +696,9 @@ function CheckoutPagamentoInner({
                         <polyline points="7 10 12 15 17 10"/>
                         <line x1="12" y1="15" x2="12" y2="3"/>
                       </svg>
-                      {paidView.bump.label}
+                      {extra.label}
                     </a>
-                  )}
+                  ))}
                 </>
               ) : null}
 

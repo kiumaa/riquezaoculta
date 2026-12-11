@@ -47,7 +47,7 @@ describe("dados do diagnóstico", () => {
       expect(f.descricao.length).toBeGreaterThan(0);
       expect(["handshake", "zap", "hourglass", "search"]).toContain(f.icone);
       expect([1, 2, 3]).toContain(f.parteMetodo);
-      expect(f.parteMetodoTexto).toMatch(/^Parte [123] — /);
+      expect(f.parteMetodoTexto).toMatch(/^Parte [123]: /);
     }
   });
 

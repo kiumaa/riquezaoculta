@@ -128,7 +128,7 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   "como funciona": "É simples: 1) Escolhes o método (Express ou Referência) 2) Pagas 3) Assim que o pagamento for confirmado, tens acesso ao Riqueza Oculta: O Método. Queres começar?",
 
   // O que recebe / conteúdo / entrega
-  "recebo": "Recebes o Riqueza Oculta: O Método, com acesso imediato depois do pagamento. No checkout podes ainda juntar o 1M em Uma Semana, por + {bump} Kz (opcional). E tens garantia de 7 dias. Avançamos?",
+  "recebo": "Recebes o livro Riqueza Oculta: O Método e as Fichas do Método para imprimir, com acesso imediato depois do pagamento. No checkout podes ainda juntar o 1M em Uma Semana, por + {bump} Kz (opcional). E tens garantia de 7 dias. Avançamos?",
   "ebook": "O Riqueza Oculta: O Método é o que compras por {promo} Kz, com acesso imediato depois do pagamento. Se queres ver os detalhes do que está incluído, vê o checkout. Queres avançar?",
   "pdf": "Depois do pagamento tens o botão de download no ecrã, para guardares no telemóvel ou no computador e consultares quando quiseres. Queres garantir o teu?",
   "acesso": "O acesso é imediato! Assim que o pagamento for confirmado, aparece o botão de download no ecrã. Queres avançar para o pagamento?",

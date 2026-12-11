@@ -9,7 +9,7 @@ export const FUGAS: Fuga[] = [
     descricao:
       "Tu pensas na família e nos amigos antes de pensares em ti. Quando alguém pede ajuda, é difícil dizer que não, e muitas vezes o salário já vai a meio do mês sem teres decidido para onde foi. Isto mostra o teu bom coração, só falta pôr um limite que te proteja a ti também.",
     parteMetodo: 2,
-    parteMetodoTexto: "Parte 2 — Prender o dinheiro",
+    parteMetodoTexto: "Parte 2: Prender o dinheiro",
     icone: "handshake",
   },
   {
@@ -19,7 +19,7 @@ export const FUGAS: Fuga[] = [
     descricao:
       "Quando vês algo que queres, ou quando o dia foi pesado, a compra acontece depressa. Pode ser roupa, um jantar fora ou uma promoção que apareceu no telemóvel. Na hora sabe bem, só que no fim do mês o saldo parece mais pequeno do que esperavas.",
     parteMetodo: 2,
-    parteMetodoTexto: "Parte 2 — Prender o dinheiro",
+    parteMetodoTexto: "Parte 2: Prender o dinheiro",
     icone: "zap",
   },
   {
@@ -28,8 +28,8 @@ export const FUGAS: Fuga[] = [
     resumo: "O dinheiro fica sem plano e vai saindo.",
     descricao:
       "Tu sabes que devias organizar o dinheiro, mas vais deixando para o próximo mês, quando o salário for maior ou a vida acalmar. Sem um plano, o dinheiro vai saindo conforme as coisas aparecem. O que ganhas hoje já dava para fazer mais, só precisa de um caminho.",
-    parteMetodo: 3,
-    parteMetodoTexto: "Parte 3 — Multiplicá-lo",
+    parteMetodo: 2,
+    parteMetodoTexto: "Parte 2: Prender o dinheiro",
     icone: "hourglass",
   },
   {
@@ -38,8 +38,8 @@ export const FUGAS: Fuga[] = [
     resumo: "Os pequenos gastos somam sem ninguém ver.",
     descricao:
       "Tu pagas as contas e até te organizas, mas no fim do mês sobra menos do que pensavas. O candongueiro, o almoço na rua, o saldo da Unitel e as pequenas compras parecem pouco cada um. Juntos, levam uma parte do salário sem fazerem barulho.",
-    parteMetodo: 1,
-    parteMetodoTexto: "Parte 1 — Descobrir para onde o dinheiro foge",
+    parteMetodo: 2,
+    parteMetodoTexto: "Parte 2: Prender o dinheiro",
     icone: "search",
   },
 ];

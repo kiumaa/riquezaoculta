@@ -239,7 +239,11 @@ export default function AcessoPage() {
             <div className="rounded-xl border border-white/[0.08] bg-black/20 p-4 text-sm text-soft/80 space-y-2 text-left">
               <p className="flex items-center gap-2">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand text-xs font-bold">1</span>
-                {names ? `Descarrega o ${names.main} em formato PDF.` : "Descarrega o teu guia em formato PDF."}
+                {names
+                  ? items.some(it => it.id === "fichas")
+                    ? `Descarrega o ${names.main} e as Fichas do Método em formato PDF.`
+                    : `Descarrega o ${names.main} em formato PDF.`
+                  : "Descarrega o teu guia em formato PDF."}
               </p>
               <p className="flex items-center gap-2">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand text-xs font-bold">2</span>

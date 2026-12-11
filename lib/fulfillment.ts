@@ -2,7 +2,7 @@ import { getSettings } from "@/lib/storage";
 import { resolveProductType } from "@/lib/product";
 import { catalogOf, type Catalog } from "@/lib/catalog";
 
-export type DeliverableId = "guia1m" | "riqueza";
+export type DeliverableId = "guia1m" | "riqueza" | "fichas";
 
 export type Deliverable = {
   id: DeliverableId;
@@ -15,12 +15,13 @@ export type Deliverable = {
 
 const FILES: Record<DeliverableId, Pick<Deliverable, "file" | "downloadName">> = {
   guia1m: { file: "guia-1m-em-uma-semana.pdf", downloadName: "1M-em-Uma-Semana.pdf" },
-  riqueza: { file: "Riqueza_Oculta.pdf", downloadName: "Riqueza-Oculta.pdf" }
+  riqueza: { file: "riqueza-oculta-o-metodo.pdf", downloadName: "Riqueza-Oculta-O-Metodo.pdf" },
+  fichas: { file: "riqueza-oculta-fichas.pdf", downloadName: "Riqueza-Oculta-Fichas.pdf" }
 };
 
 const TITLES: Record<Catalog, Record<DeliverableId, string>> = {
-  v1: { guia1m: "Guia 1M em Uma Semana", riqueza: "Bónus: Riqueza Oculta" },
-  v2: { riqueza: "Riqueza Oculta: O Método", guia1m: "Bónus: 1M em Uma Semana" }
+  v1: { guia1m: "Guia 1M em Uma Semana", riqueza: "Bónus: Riqueza Oculta", fichas: "Bónus: Fichas do Método" },
+  v2: { riqueza: "Riqueza Oculta: O Método", guia1m: "Bónus: 1M em Uma Semana", fichas: "Fichas do Método" }
 };
 
 function deliverable(id: DeliverableId, catalog: Catalog): Deliverable {
@@ -28,7 +29,12 @@ function deliverable(id: DeliverableId, catalog: Catalog): Deliverable {
 }
 
 /** "bonus" é o id dos links antigos (?item=bonus) e aponta para o Riqueza Oculta. */
-const ID_ALIASES: Record<string, DeliverableId> = { guia1m: "guia1m", riqueza: "riqueza", bonus: "riqueza" };
+const ID_ALIASES: Record<string, DeliverableId> = {
+  guia1m: "guia1m",
+  riqueza: "riqueza",
+  fichas: "fichas",
+  bonus: "riqueza"
+};
 
 /** Resolve um id (ou alias antigo) para o entregável; o título é o do catálogo v1. */
 export function getDeliverableById(id: string): Deliverable | undefined {
@@ -47,9 +53,10 @@ function bumpFlag(payload: Record<string, unknown> | null): boolean | undefined 
 /**
  * Lista de entregáveis (ficheiros) a que um checkout pago dá direito.
  * - quiz → [] (análise é on-page, sem PDF)
- * - v1 (sem `catalog`): guia 1M, mais Riqueza Oculta se houve bump. Sem flag,
+ * - v1 (sem `catalog`): guia 1M, mais Riqueza Oculta e as Fichas do Método se houve bump. Sem flag,
  *   o bump deduz-se de ter pago acima do preço do ebook (checkouts legados).
- * - v2: Riqueza Oculta, mais guia 1M se `orderBump` for verdadeiro.
+ * - v2: Riqueza Oculta e Fichas do Método, mais guia 1M se `orderBump` for verdadeiro.
+ * As Fichas acompanham sempre o Riqueza Oculta.
  */
 export async function getDeliverables(
   providerPayload: unknown,
@@ -65,7 +72,7 @@ export async function getDeliverables(
   const catalog = catalogOf(payload);
 
   if (catalog === "v2") {
-    const items = [deliverable("riqueza", "v2")];
+    const items = [deliverable("riqueza", "v2"), deliverable("fichas", "v2")];
     if (bumpFlag(payload) === true) items.push(deliverable("guia1m", "v2"));
     return items;
   }
@@ -73,6 +80,6 @@ export async function getDeliverables(
   const { pricePromo } = await getSettings();
   const hasBump = bumpFlag(payload) ?? amount > pricePromo;
   const items = [deliverable("guia1m", "v1")];
-  if (hasBump) items.push(deliverable("riqueza", "v1"));
+  if (hasBump) items.push(deliverable("riqueza", "v1"), deliverable("fichas", "v1"));
   return items;
 }
