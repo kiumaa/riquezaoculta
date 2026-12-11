@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { markCheckoutPaid, updateCheckoutStatus, recordAffiliateSale, insertFunnelEvent } from "@/lib/storage";
 import { sendFBConversionPurchase, extractMetaMatch } from "@/lib/capi";
 import { sendOrderConfirmation } from "@/lib/communication-service";
@@ -32,9 +33,22 @@ function recoveredFrom(checkout: CheckoutRecord): unknown {
 }
 
 /**
+ * Corre `task` depois da resposta, sem a função ser congelada (Vercel: `after` → waitUntil).
+ * Fora de um pedido (cron chamado directamente, scripts, testes) `after` lança: corre já, sem esperar.
+ */
+function runInBackground(task: () => Promise<unknown>): void {
+  const safe = () => Promise.resolve().then(task).catch(err => logError("Finalize", "Efeitos em segundo plano falharam", err));
+  try {
+    after(safe);
+  } catch {
+    void safe();
+  }
+}
+
+/**
  * Único ponto de confirmação de pagamento (webhook + rota de estado).
  * A transição para "paid" é atómica: os efeitos só correm para quem a realiza.
- * Os efeitos são fire-and-forget — uma falha de CAPI/WhatsApp nunca falha a confirmação.
+ * Os efeitos correm em `after()` (sobrevivem à resposta) — uma falha de CAPI/WhatsApp nunca falha a confirmação.
  */
 export async function finalizePaidCheckout(
   checkout: CheckoutRecord,
@@ -60,26 +74,32 @@ export async function finalizePaidCheckout(
   if (!(await markCheckoutPaid(reference, raw))) return "already";
 
   const quiet = (label: string) => (err: unknown) => logError("Finalize", `${label} falhou para ${reference}`, err);
+  const recovered = recoveredFrom(checkout);
 
-  void recordAffiliateSale(reference).catch(quiet("recordAffiliateSale"));
-  void sendFBConversionPurchase(
-    checkout.name,
-    checkout.phone,
-    checkout.amount,
-    reference,
-    sourceUrl ?? DEFAULT_SOURCE_URL,
-    extractMetaMatch(checkout.providerPayload)
-  ).catch(quiet("CAPI"));
-  void sendOrderConfirmation(checkout.phone, checkout.name, { reference }).catch(quiet("sendOrderConfirmation"));
-  void insertFunnelEvent({ event: "paid", reference, phone: checkout.phone }).catch(quiet("funnel paid"));
-  if (recoveredFrom(checkout)) {
-    void insertFunnelEvent({
-      event: "recovery_paid",
-      reference,
-      phone: checkout.phone,
-      meta: { recoveredFrom: recoveredFrom(checkout) }
-    }).catch(quiet("funnel recovery_paid"));
-  }
+  // Efeitos depois da transição: uma falha de CAPI/WhatsApp nunca falha a confirmação.
+  runInBackground(() =>
+    Promise.all([
+      recordAffiliateSale(reference).catch(quiet("recordAffiliateSale")),
+      sendFBConversionPurchase(
+        checkout.name,
+        checkout.phone,
+        checkout.amount,
+        reference,
+        sourceUrl ?? DEFAULT_SOURCE_URL,
+        extractMetaMatch(checkout.providerPayload)
+      ).catch(quiet("CAPI")),
+      sendOrderConfirmation(checkout.phone, checkout.name, { reference }).catch(quiet("sendOrderConfirmation")),
+      insertFunnelEvent({ event: "paid", reference, phone: checkout.phone }).catch(quiet("funnel paid")),
+      recovered
+        ? insertFunnelEvent({
+            event: "recovery_paid",
+            reference,
+            phone: checkout.phone,
+            meta: { recoveredFrom: recovered }
+          }).catch(quiet("funnel recovery_paid"))
+        : undefined
+    ])
+  );
 
   return "paid";
 }

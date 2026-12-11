@@ -13,11 +13,14 @@ const capi = vi.hoisted(() => ({
 }));
 const comm = vi.hoisted(() => ({ sendOrderConfirmation: vi.fn() }));
 const alerts = vi.hoisted(() => ({ sendAmountMismatchAlert: vi.fn() }));
+// Por defeito `after` comporta-se como fora de um pedido (lança) → os efeitos correm logo (fallback).
+const nextServer = vi.hoisted(() => ({ after: vi.fn() }));
 
 vi.mock("@/lib/storage", () => storage);
 vi.mock("@/lib/capi", () => capi);
 vi.mock("@/lib/communication-service", () => comm);
 vi.mock("@/lib/recovery/alerts", () => alerts);
+vi.mock("next/server", () => nextServer);
 
 import { amountsMatch, finalizePaidCheckout, isModalFlow } from "@/lib/payment/finalize";
 
@@ -45,6 +48,9 @@ beforeEach(() => {
   capi.sendFBConversionPurchase.mockResolvedValue(undefined);
   comm.sendOrderConfirmation.mockResolvedValue(true);
   alerts.sendAmountMismatchAlert.mockResolvedValue(undefined);
+  nextServer.after.mockImplementation(() => {
+    throw new Error("`after` was called outside a request scope");
+  });
 });
 
 describe("amountsMatch", () => {
@@ -143,5 +149,44 @@ describe("finalizePaidCheckout", () => {
   it("markCheckoutPaid a lançar propaga (para o gateway repetir)", async () => {
     storage.markCheckoutPaid.mockRejectedValue(new Error("db"));
     await expect(finalizePaidCheckout(checkout(), {})).rejects.toThrow("db");
+  });
+
+  it("dentro de um pedido: os efeitos vão para after() (não congelam depois da resposta)", async () => {
+    const tasks: (() => Promise<unknown>)[] = [];
+    nextServer.after.mockImplementation((fn: () => Promise<unknown>) => {
+      tasks.push(fn);
+    });
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    expect(await finalizePaidCheckout(checkout({ providerPayload: { flow: "modal", recoveredFrom: "m10" } }), {})).toBe("paid");
+    expect(nextServer.after).toHaveBeenCalled();
+    expect(comm.sendOrderConfirmation).not.toHaveBeenCalled();
+    expect(capi.sendFBConversionPurchase).not.toHaveBeenCalled();
+
+    await Promise.all(tasks.map(t => t()));
+    expect(comm.sendOrderConfirmation).toHaveBeenCalledTimes(1);
+    expect(capi.sendFBConversionPurchase).toHaveBeenCalledTimes(1);
+    expect(storage.recordAffiliateSale).toHaveBeenCalledTimes(1);
+    expect(storage.insertFunnelEvent.mock.calls.map(c => c[0].event)).toEqual(["paid", "recovery_paid"]);
+  });
+
+  it("fora de um pedido (cron/testes): after() lança e os efeitos correm na mesma", async () => {
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    expect(await finalizePaidCheckout(checkout(), {})).toBe("paid");
+    expect(nextServer.after).toHaveBeenCalled();
+    expect(comm.sendOrderConfirmation).toHaveBeenCalledTimes(1);
+    expect(capi.sendFBConversionPurchase).toHaveBeenCalledTimes(1);
+  });
+
+  it("efeitos em after() a falhar não rejeitam a tarefa", async () => {
+    const tasks: (() => Promise<unknown>)[] = [];
+    nextServer.after.mockImplementation((fn: () => Promise<unknown>) => {
+      tasks.push(fn);
+    });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    comm.sendOrderConfirmation.mockRejectedValue(new Error("x"));
+    capi.sendFBConversionPurchase.mockRejectedValue(new Error("x"));
+    await finalizePaidCheckout(checkout(), {});
+    await expect(Promise.all(tasks.map(t => t()))).resolves.toBeDefined();
   });
 });
