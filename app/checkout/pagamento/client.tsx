@@ -79,22 +79,8 @@ function CheckSmallIcon(props: SVGProps<SVGSVGElement>) {
 function CheckoutShell({ children }: PropsWithChildren) {
   return (
     <main className="min-h-[100dvh] bg-[#F4F5F7] text-[#0F172A]">
-      <header className="border-b border-[#E6E8EC] bg-white">
-        <div className="mx-auto flex h-14 w-full max-w-md items-center justify-between px-4">
-          <span className="flex items-center gap-2">
-            <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0B7A47] text-sm font-bold text-white">
-              R
-            </span>
-            <span className="text-[15px] font-semibold tracking-tight">Riqueza Oculta</span>
-          </span>
-          <span className="flex items-center gap-1.5 text-[13px] text-[#64748B]">
-            <span aria-hidden="true">🔒</span>
-            Pagamento seguro
-          </span>
-        </div>
-      </header>
       {/* Espaço extra no fundo para o botão flutuante da Sofia não tapar o conteúdo. */}
-      <div className="mx-auto w-full max-w-md space-y-3 px-4 pb-28 pt-3">{children}</div>
+      <div className="mx-auto w-full max-w-md space-y-3 px-4 pb-28 pt-4">{children}</div>
     </main>
   );
 }
@@ -918,9 +904,16 @@ function CheckoutPagamentoInner({
             <PayButton type="submit">
               CONTINUAR →
             </PayButton>
-            <p className="flex items-center justify-center gap-2 text-[12px] text-[#64748B]">
-              <Image src={mcxLogo} alt="" className="h-5 w-auto" />
-              Multicaixa Express ou Referência
+            <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12px] text-[#64748B]">
+              <span className="flex items-center gap-2">
+                <Image src={mcxLogo} alt="" className="h-5 w-auto" />
+                Multicaixa Express ou Referência
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="flex items-center gap-1">
+                <span aria-hidden="true">🔒</span>
+                Pagamento seguro
+              </span>
             </p>
           </form>
         </Card>
