@@ -6,7 +6,7 @@ Dias 22 a 30
 
 ## Dia 22: Quanto custa um mês essencial
 
-**Tarefa:** Pega no teu mapa e soma só o que é essencial: casa e contas, comida, transporte para o trabalho, escola e saúde. Esse valor é a tua primeira meta: o fundo de emergência de 1 mês.
+**Tarefa:** Abre o teu mapa e soma só o que é essencial: casa e contas, comida, transporte para o trabalho, escola e saúde. Esse valor é a tua primeira meta: o fundo de emergência de 1 mês.
 
 **Porquê:** Uma emergência sem fundo vira dívida, kilapi ou um pedido à família. Com fundo, vira só um mau mês.
 
@@ -20,22 +20,22 @@ Dias 22 a 30
 
 **Tarefa:** Escreve na Ficha 7 o que conta como emergência para ti. Por exemplo: doença, perder o emprego, uma reparação em casa que não pode esperar. Uma promoção, uma festa ou o telemóvel novo não contam.
 
-**Porquê:** Se não decidires agora, qualquer coisa vira "emergência" e o fundo nunca cresce.
+**Porquê:** Se não decidires agora, qualquer coisa vira "emergência" e o fundo nunca cresce. O fundo fica no sítio de guardar do Dia 9, longe do cartão.
 
-**Feito quando:** a tua lista está escrita, e o fundo de emergência fica no sítio de guardar do Dia 9, longe do cartão.
+**Feito quando:** a tua lista está escrita na Ficha 7.
 
 ===
 
 ## Dia 24: Quanto tempo até lá
 
-**Tarefa:** Divide a meta de 1 mês pelo valor que guardas por mês. O resultado é o número de meses até lá. Escreve a data prevista na Ficha 7. Depois de chegares a 1 mês, a meta passa a ser 3.
+**Tarefa:** Divide a meta de 1 mês pelo valor que guardas por mês. Dá-te os meses que faltam. Escreve a data prevista na Ficha 7. Quando chegares a 1 mês, a meta passa a ser 3.
 
 **Porquê:** Uma meta com data deixa de ser um desejo e passa a ser um plano.
 
 **Feito quando:** a data está escrita.
 
 :::exemplo
-A Joana precisa de 115.000 Kz por mês para o essencial. Guarda 9.000 Kz, mais os 14.000 Kz que prendeu na Parte 2: 23.000 Kz por mês. Chega a 1 mês de fundo em 5 meses.
+A Joana precisa de 115.000 Kz por mês para o essencial. Vai guardar os 9.000 Kz de sempre mais os 14.000 Kz que prendeu na Parte 2: 23.000 Kz por mês. Chega a 1 mês de fundo em 5 meses.
 :::
 
 ===
@@ -81,6 +81,8 @@ Há dois tipos:
 - **Bilhetes do Tesouro (BT):** prazos curtos, até um ano. [CONFIRMAR: os BT têm prazos até 364 dias (91, 182 e 364 dias) — fonte: https://www.verangola.net/va/pt/022016/Economia/3598/Angola-paga-15-por-cento-de-juros-para-emitir-Bilhetes-de-Tesouro.htm]
 - **Obrigações do Tesouro (OT):** prazos mais longos, de vários anos. [CONFIRMAR: as OT têm prazos superiores a um ano — fonte: não encontrada]
 
+Se precisares do dinheiro antes do prazo, tens de vender o título, e podes receber menos do que pagaste. [CONFIRMAR: antes do vencimento, o particular só recupera o dinheiro vendendo o título no mercado secundário (BODIVA), a preço de mercado, que pode ficar abaixo do valor investido — fonte: não encontrada]
+
 O valor mínimo pode ser alto para quem está a começar. [CONFIRMAR: valor nominal mínimo das OT para particulares, possivelmente 100.000 Kz — fonte: https://angolax.pages.dev/bonds/how-to-invest/ (fonte pouco fiável)]
 
 As taxas mudam, confirma no teu banco.
@@ -93,7 +95,7 @@ As taxas mudam, confirma no teu banco.
 2. Abre uma conta de custódia, onde os títulos ficam registados em teu nome. [CONFIRMAR: é preciso abrir uma conta de custódia (registo de valores mobiliários) e assinar um contrato de intermediação com o banco — fonte: https://reclameaqui.ao/blog/como-comprar-acoes-bodiva]
 3. Pergunta as comissões: de compra, de custódia e de venda. [CONFIRMAR: os bancos cobram comissões de custódia e de intermediação, que constam do precário — fonte: não encontrada]
 4. Dá a ordem de compra ao banco, com o valor e o prazo.
-5. Recebes os juros e, no fim do prazo, o valor na tua conta. Os juros pagam imposto. [CONFIRMAR: os juros dos títulos do Tesouro estão sujeitos a IAC; a taxa mudou com o OGE 2026 — fonte: https://www.ey.com/content/dam/ey-unified-site/ey-com/pt-ao/services/tax/documents/tax-alert-especial-lei-orcamento-geral-do-estado-2026-circular-1.pdf]
+5. Recebes os juros e, no fim do prazo, o valor investido na tua conta. Os juros pagam imposto. [CONFIRMAR: os juros dos títulos do Tesouro estão sujeitos a IAC; a taxa mudou com o OGE 2026 — fonte: https://www.ey.com/content/dam/ey-unified-site/ey-com/pt-ao/services/tax/documents/tax-alert-especial-lei-orcamento-geral-do-estado-2026-circular-1.pdf]
 
 ===
 
@@ -151,7 +153,7 @@ Para te protegeres:
 
 **Tarefa:** Decide o primeiro passo, com as respostas do Dia 27:
 
-- Se o teu banco aceita o valor que já tens, e podes levantar antes do prazo em caso de emergência, aplica uma parte.
+- Se o teu banco aceita o valor que já tens, e podes levantar antes do prazo em caso de emergência, aplica uma parte do que guardaste.
 - Se ainda não chegas ao mínimo, escreve a data em que vais chegar e o produto escolhido.
 
 **Porquê:** O fundo de emergência vem primeiro. Só aplicas a prazo o dinheiro de que não vais precisar até ao fim do prazo.
@@ -162,11 +164,11 @@ Para te protegeres:
 
 ### E se quiseres ganhar mais?
 
-Este método trabalha com o salário que tens hoje. Prende o que fugia e põe-no a render.
+Este método trabalha com o salário que tens hoje: prende o que fugia e põe-no a render. Ganhar mais é outro trabalho.
 
-Se um dia quiseres somar uma renda extra ao salário, tens na tua compra o "1M em Uma Semana". Está na tua página de acesso.
+Se juntaste o "1M em Uma Semana" à tua compra, está na tua página de acesso. É o guia para somar uma renda extra ao salário.
 
-Não tens de o ler agora. Termina primeiro os 30 dias. Uma renda extra rende mais quando o dinheiro que já ganhas deixou de fugir.
+Não tens de o ler agora. Termina primeiro os 30 dias. Uma renda extra só fica contigo quando o dinheiro que já ganhas deixou de fugir.
 
 ===
 

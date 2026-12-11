@@ -2,7 +2,7 @@
 
 Riqueza Oculta: o método definitivo para parar de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje.
 
-30 dias · com o salário que tens hoje
+30 dias · Ver, prender, multiplicar
 
 ===
 
@@ -10,7 +10,7 @@ Riqueza Oculta: o método definitivo para parar de perder o dinheiro que já gan
 
 Uma tarefa por dia. Cada uma leva 10 a 15 minutos.
 
-Precisas deste livro, das fichas (ou de um caderno), do teu telemóvel e de 30 dias seguidos.
+Precisas deste livro, das fichas (ou de um caderno), do teu telemóvel e de 30 dias seguidos. Lês aqui; escreves nas fichas.
 
 O método tem três partes:
 
@@ -57,6 +57,8 @@ O dinheiro não foge por ser pouco. Foge por onde não decides. Por isso o méto
 
 ===
 
+### A Joana no Dia 0
+
 :::exemplo
 A Joana trabalha num escritório em Luanda.
 
@@ -64,7 +66,7 @@ A Joana trabalha num escritório em Luanda.
 - Dia em que cai: dia 25
 - Saldo no dia antes do último salário: 3.000 Kz
 
-Ou seja, o mês passado gastou 177.000 Kz. Sabe que pagou a renda e a luz. Do resto, não sabe dizer bem para onde foi.
+Do último salário, sobraram-lhe 3.000 Kz. Sabe que pagou a renda e a luz. Do resto, não sabe dizer para onde foi.
 
 Vai descobrir na Parte 1. Tu também.
 :::

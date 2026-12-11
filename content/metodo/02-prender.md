@@ -16,6 +16,8 @@ Dias 8 a 21
 
 ===
 
+### Quanto a Joana se paga
+
 :::exemplo
 A Joana ganha 180.000 Kz.
 
@@ -114,7 +116,7 @@ A vontade de hoje quase sempre passa até amanhã. A que não passa merece ser p
 
 Cada linha tem três colunas: o que queres, quanto custa e quanto já guardaste para isso.
 
-Compras quando a última coluna chegar à segunda. Não antes, e nunca a kilapi.
+Compras quando a última coluna chegar à segunda. Não antes, e nunca a kilapi. Esse dinheiro junta-se à parte: nunca sai do fundo de emergência nem do que te pagas primeiro.
 
 Mais três ajudas:
 
@@ -129,7 +131,7 @@ Mais três ajudas:
 **Um limite por dia para os gastos pequenos.**
 
 1. Vê no teu mapa quanto gastas por dia em coisas pequenas. Escolhe um limite abaixo disso.
-2. Todas as manhãs, levas só esse valor em dinheiro vivo. Ou, uma vez por semana, carregas um cartão à parte, de uma segunda conta, com o limite da semana.
+2. Todas as manhãs, levas só esse valor em dinheiro vivo. Ou, uma vez por semana, pões o limite da semana num cartão à parte, que não seja o da conta de guardar.
 3. Quando acaba, acabou até amanhã. O transporte para o trabalho fica fora do limite. O resto entra.
 
 Não tens de deixar de comprar. Tens de deixar de comprar sem contar.
@@ -262,7 +264,7 @@ Ideias: "Ajudo até ___ Kz por mês." "Gostei? Amanhã decido." "Hoje só tenho 
 
 **Porquê:** No dia do salário, só tens de seguir a lista. As decisões já estão tomadas.
 
-**Feito quando:** a Ficha 6 está preenchida e o alarme está marcado. Para O Adiador, este dia é obrigatório. Para as outras fugas, ajuda muito.
+**Feito quando:** a Ficha 6 está preenchida e a hora está no calendário. Para O Adiador, este dia é obrigatório. Para as outras fugas, ajuda muito.
 
 → Ficha 6: O plano de 15 minutos
 
@@ -277,6 +279,8 @@ Ideias: "Ajudo até ___ Kz por mês." "Gostei? Amanhã decido." "Hoje só tenho 
 **Feito quando:** escreveste na Ficha 5 quanto ficou retido face ao mês anterior.
 
 ===
+
+### O que a Joana prendeu
 
 :::exemplo
 No mesmo dia do mês passado, a Joana tinha 21.000 Kz na conta.

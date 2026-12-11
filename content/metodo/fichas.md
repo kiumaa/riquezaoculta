@@ -54,6 +54,7 @@ Salário líquido: ________ Kz
 | Linha | Fuga | Kz (Dia 7) | % | Kz (Dia 30) | % |
 |---|---|---|---|---|---|
 | Casa e contas | | | | | |
+| Kixikila | | | | | |
 | Comida | | | | | |
 | Transporte | | | | | |
 | Ajudas | O Generoso | | | | |
@@ -75,6 +76,7 @@ A linha que mais me surpreendeu: ______________________________
 Imprime esta folha ou copia para um caderno. Marca o que é verdade para ti nos últimos três meses.
 
 **O Generoso**
+
 - [ ] Dei ou emprestei dinheiro que depois me fez falta.
 - [ ] Custa-me dizer "não" à família.
 - [ ] Já desfiz uma poupança para resolver o problema de outra pessoa.
@@ -82,6 +84,7 @@ Imprime esta folha ou copia para um caderno. Marca o que é verdade para ti nos 
 - [ ] Gasto mais com os outros do que comigo.
 
 **O Impulsivo**
+
 - [ ] Compro coisas que não estavam nos planos.
 - [ ] Quando o dia corre mal, compro algo para me sentir melhor.
 - [ ] As promoções no telemóvel fazem-me comprar.
@@ -89,6 +92,7 @@ Imprime esta folha ou copia para um caderno. Marca o que é verdade para ti nos 
 - [ ] Já me arrependi de uma compra no próprio mês.
 
 **O Adiador**
+
 - [ ] Digo muitas vezes "no próximo mês começo".
 - [ ] No dia do salário, não tenho um plano para o dinheiro.
 - [ ] Já paguei multa ou juros por deixar uma conta para depois.
@@ -96,6 +100,7 @@ Imprime esta folha ou copia para um caderno. Marca o que é verdade para ti nos 
 - [ ] Sei que devia organizar-me, mas ainda não comecei.
 
 **O Invisível**
+
 - [ ] No fim do mês, não sei explicar para onde foi o dinheiro.
 - [ ] Faço várias compras pequenas por dia.
 - [ ] Raramente vejo o extrato da conta.

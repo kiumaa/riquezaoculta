@@ -13,7 +13,7 @@ Não mudes nada ainda. Se gastares diferente só porque estás a apontar, o mapa
 Cada dia junta um foco novo, para apanhares os gastos que costumam escapar. No Dia 7, juntas tudo num mapa do teu salário.
 
 :::nota
-Aponta logo a seguir a pagar: nas notas do telemóvel ou numa mensagem para ti mesmo no WhatsApp. À noite, passas para a ficha.
+Aponta logo a seguir a pagar, nas notas do telemóvel ou numa mensagem para ti próprio no WhatsApp. À noite, passas tudo para a ficha.
 :::
 
 ===
@@ -105,8 +105,10 @@ Aponta logo a seguir a pagar: nas notas do telemóvel ou numa mensagem para ti m
 
 ===
 
+### O mapa da Joana
+
 :::exemplo
-O mapa da Joana, que ganha 180.000 Kz:
+A Joana ganha 180.000 Kz. Este é o mapa dela:
 
 | Linha | Kz por mês | % |
 |---|---|---|
@@ -118,7 +120,7 @@ O mapa da Joana, que ganha 180.000 Kz:
 | Compras por vontade | 6.000 | 3% |
 | **Total** | **155.000** | **86%** |
 
-No papel, deviam sobrar 25.000 Kz. No Dia 0, ela tinha 3.000 Kz. São 22.000 Kz por mês sem rasto.
+No papel, deviam sobrar 25.000 Kz. No Dia 0, sobravam-lhe 3.000 Kz. São 22.000 Kz por mês de dinheiro sem rasto: saem sem ela saber por onde.
 :::
 
 ===
@@ -149,10 +151,10 @@ O teu dinheiro sai primeiro para os outros.
 
 **Sinais:**
 
-- Quando a família pede, dás, mesmo que te falte depois.
-- No fim do mês, gastaste mais com os outros do que contigo.
-- A emergência de alguém desfaz qualquer poupança que comeces.
-- Custa-te dizer "não tenho", mesmo quando é verdade.
+- Na semana do salário, o telemóvel toca mais.
+- Há pessoas que te devem, e já deixaste de contar com esse dinheiro.
+- Sempre que começas a guardar, aparece a urgência de alguém.
+- Só dizes "não tenho" quando já não tens mesmo.
 
 **A regra que a fecha está na Parte 2:** um orçamento fixo para ajudar, e um "sim, mas até aqui".
 :::
@@ -184,10 +186,10 @@ O dinheiro foge na hora da vontade.
 
 **Sinais:**
 
-- Compras coisas que não estavam nos planos quando saíste de casa.
-- Quando o dia corre mal, compras algo para te sentires melhor.
-- As promoções no telemóvel fazem-te comprar.
-- Nos primeiros dias depois do salário, gastas mais do que devias.
+- Tens em casa coisas que usaste uma vez, ou nunca.
+- Os estados de vendas no WhatsApp custam-te dinheiro todos os meses.
+- Um dia mau acaba muitas vezes com uma compra.
+- A semana a seguir ao salário é a mais cara do mês.
 
 **A regra que a fecha está na Parte 2:** 24 horas antes de qualquer compra que não seja básica.
 :::
@@ -218,10 +220,10 @@ O dinheiro fica sem plano e vai saindo.
 
 **Sinais:**
 
-- Dizes muitas vezes "no próximo mês começo".
-- No dia do salário, não tens um plano para o dinheiro.
-- Já pagaste multa ou juros por deixar uma conta para depois.
-- Na última semana do mês, andas a esticar o que resta ou compras a kilapi.
+- O teu "no próximo mês começo" já leva vários meses.
+- O salário cai e ninguém decide nada: vai saindo.
+- Já pagaste multa, juros ou mais caro só por deixar para depois.
+- A última semana do mês é de esticar, pedir ou comprar a kilapi.
 
 **A regra que a fecha está na Parte 2:** o plano de 15 minutos no dia do salário, sempre com a mesma lista.
 :::
@@ -235,7 +237,7 @@ O Nelson ganha 200.000 Kz. Todos os meses diz que vai guardar 20.000 Kz "no pró
 
 Na última semana do mês, compra a kilapi na cantina do bairro e paga mais 3.000 Kz por isso. Duas vezes por ano, paga a renda atrasada, com 5.000 Kz de multa de cada vez.
 
-Num ano: 240.000 Kz que nunca chegou a guardar, mais 46.000 Kz pagos só por deixar para depois.
+Num ano: 240.000 Kz que nunca chegaram a ser guardados, mais 46.000 Kz pagos só por deixar para depois.
 :::
 
 O Adiador não gasta mal. Gasta sem plano, e sem plano tudo custa mais.
@@ -249,10 +251,10 @@ Os pequenos gastos somam sem ninguém ver.
 
 **Sinais:**
 
-- No fim do mês, não sabes explicar para onde foi o dinheiro.
-- Fazes várias compras pequenas por dia: saldo, água, lanche.
-- Raramente abres o extrato da conta.
-- Achas que gastas pouco, mas o salário acaba antes do mês.
+- Olhas para o saldo e não sabes explicar a diferença.
+- Pagas muitas coisas de 200, 300 ou 500 Kz por dia: saldo, água, lanche.
+- O extrato do banco é coisa que não abres.
+- Achas que gastas pouco, e o salário acaba antes do mês.
 
 **A regra que a fecha está na Parte 2:** um limite por dia para os gastos pequenos.
 :::
@@ -280,7 +282,7 @@ Nenhum destes gastos se nota. Juntos, levam quase um quarto do salário.
 
 Se não fizeste o diagnóstico online, ou se queres confirmar o resultado, faz este teste.
 
-Lê cada frase e marca as que são verdade para ti nos últimos três meses. Sê honesto: ninguém vai ver a folha além de ti.
+Lê cada frase e marca as que foram verdade para ti nos últimos três meses. Sê honesto: só tu vais ver a folha.
 
 São cinco frases por fuga. Não há respostas certas, só a tua.
 
