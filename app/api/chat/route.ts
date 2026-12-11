@@ -92,11 +92,11 @@ CONTEXTO: O utilizador está a navegar no funil (vídeo → diagnóstico → res
 const FALLBACK_RESPONSES: Record<string, string> = {
   // Complemento (order bump)
   "1m": "O 1M em Uma Semana é o complemento opcional do checkout, por + {bump} Kz: um guia para lançares uma renda extra em 7 dias. O método principal já é teu por {promo} Kz. Queres juntar os dois?",
-  "complemento": "O complemento é o 1M em Uma Semana, por + {bump} Kz, e só aparece no checkout. É opcional: podes levar só o Riqueza Oculta: o método por {promo} Kz. Queres ver o checkout?",
+  "complemento": "O complemento é o 1M em Uma Semana, por + {bump} Kz, e só aparece no checkout. É opcional: podes levar só o Riqueza Oculta: O Método por {promo} Kz. Queres ver o checkout?",
 
   // Preço / valor / objeções de preço
   "caro": "{promo} Kz é menos de {porDia} Kz por dia durante um mês. Mais caro é continuares a perder o dinheiro que já ganhas. E se não gostares, devolvemos o teu dinheiro em 7 dias. Sem risco!",
-  "preço": "{promo} Kz é o preço promocional (era {ancora} Kz) do Riqueza Oculta: o método, com acesso imediato e garantia de 7 dias. Queres avançar para o pagamento?",
+  "preço": "{promo} Kz é o preço promocional (era {ancora} Kz) do Riqueza Oculta: O Método, com acesso imediato e garantia de 7 dias. Queres avançar para o pagamento?",
   "2499": "Exacto, {promo} Kz! Preço promocional por tempo limitado, com acesso imediato e garantia de 7 dias. Queres que te explique como funciona o pagamento?",
   "valor": "O Riqueza Oculta: o método definitivo para parar de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje. Acesso imediato depois do pagamento. Queres garantir o teu?",
   "muito caro": "Entendo perfeitamente. Mas pensa: quanto dinheiro já se foi este ano sem saberes para onde? E tens 7 dias de garantia: se não gostares, devolvemos o teu dinheiro. Avançamos?",
@@ -125,11 +125,11 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   "bic": "Sim, funciona no BIC! Podes usar o Internet Banking BIC ou qualquer ATM Multicaixa. O processo é o mesmo para todos os bancos em Angola.",
   "tempo": "O pagamento por Multicaixa Express é imediato (segundos). A referência no ATM demora alguns minutos a ser confirmada, mas normalmente é rápido. Queres começar?",
   "confirmar": "Não precisas de fazer nada! Assim que o pagamento for confirmado (minutos), aparece o botão de acesso no ecrã. Tudo automático!",
-  "como funciona": "É simples: 1) Escolhes o método (Express ou Referência) 2) Pagas 3) Assim que o pagamento for confirmado, tens acesso ao Riqueza Oculta: o método. Queres começar?",
+  "como funciona": "É simples: 1) Escolhes o método (Express ou Referência) 2) Pagas 3) Assim que o pagamento for confirmado, tens acesso ao Riqueza Oculta: O Método. Queres começar?",
 
   // O que recebe / conteúdo / entrega
-  "recebo": "Recebes o Riqueza Oculta: o método, com acesso imediato depois do pagamento. No checkout podes ainda juntar o 1M em Uma Semana, por + {bump} Kz (opcional). E tens garantia de 7 dias. Avançamos?",
-  "ebook": "O Riqueza Oculta: o método é o que compras por {promo} Kz, com acesso imediato depois do pagamento. Se queres ver os detalhes do que está incluído, vê o checkout. Queres avançar?",
+  "recebo": "Recebes o Riqueza Oculta: O Método, com acesso imediato depois do pagamento. No checkout podes ainda juntar o 1M em Uma Semana, por + {bump} Kz (opcional). E tens garantia de 7 dias. Avançamos?",
+  "ebook": "O Riqueza Oculta: O Método é o que compras por {promo} Kz, com acesso imediato depois do pagamento. Se queres ver os detalhes do que está incluído, vê o checkout. Queres avançar?",
   "pdf": "Depois do pagamento tens o botão de download no ecrã, para guardares no telemóvel ou no computador e consultares quando quiseres. Queres garantir o teu?",
   "acesso": "O acesso é imediato! Assim que o pagamento for confirmado, aparece o botão de download no ecrã. Queres avançar para o pagamento?",
   "download": "O download fica disponível logo que o pagamento é confirmado. Clicas no botão, guardas no teu dispositivo e já podes começar. Queres avançar?",
@@ -160,7 +160,7 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   "limitado": "O preço promocional é por tempo limitado, e o valor normal é {ancora} Kz. Aproveita enquanto podes. Queres avançar para o pagamento?",
 
   // Dúvidas sobre o produto / conteúdo específico
-  "conteúdo": "O Riqueza Oculta: o método foi feito para te ajudar a parar de perder o dinheiro que já ganhas e a pô-lo a render, em 30 dias, com o salário que tens hoje. Queres garantir o teu acesso?",
+  "conteúdo": "O Riqueza Oculta: O Método foi feito para te ajudar a parar de perder o dinheiro que já ganhas e a pô-lo a render, em 30 dias, com o salário que tens hoje. Queres garantir o teu acesso?",
   "sobre o quê": "É sobre parar de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje. Queres avançar?",
   "para quem": "É para quem ganha o seu dinheiro todos os meses e sente que ele desaparece sem saber para onde. Se és tu, o método foi feito a pensar nisso. Queres avançar?",
   "principiante": "Não precisas de saber nada de finanças para começar. O método parte do salário que tens hoje. Queres garantir o teu acesso?",
@@ -178,16 +178,16 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   "tempo resultados": "O método foi pensado para 30 dias, com o salário que tens hoje, e depende de o aplicares. Queres começar já?",
   "dinheiro de volta quanto tempo": "Se pedires a devolução dentro dos 7 dias, tratamos do teu pedido. Garantia de 7 dias: se não gostares, devolvemos o teu dinheiro. Queres avançar?",
   "contactar": "Estou aqui para ajudar por chat! Se tiveres alguma dúvida, pergunta-me aqui no chat. Posso ajudar-te com mais alguma coisa?",
-  "quem é sofia": "Sou a Sofia, assistente do Riqueza Oculta: o método! Estou aqui para tirar as tuas dúvidas e ajudar-te com o pagamento. Em que posso ajudar? 😊",
-  "quem criou": "O Riqueza Oculta: o método é o produto que vendemos aqui. Se tens dúvidas sobre o que recebes, o preço ou o pagamento, pergunta-me. Em que posso ajudar?",
+  "quem é sofia": "Sou a Sofia, assistente do Riqueza Oculta: O Método! Estou aqui para tirar as tuas dúvidas e ajudar-te com o pagamento. Em que posso ajudar? 😊",
+  "quem criou": "O Riqueza Oculta: O Método é o produto que vendemos aqui. Se tens dúvidas sobre o que recebes, o preço ou o pagamento, pergunta-me. Em que posso ajudar?",
   "empresa": "Somos a equipa do Riqueza Oculta, e eu sou a Sofia, a assistente que te ajuda com as dúvidas e com o pagamento. Em que posso ajudar-te?",
 
   // Genérico / saudações / despedidas
-  "olá": "Olá! Sou a Sofia, assistente do Riqueza Oculta: o método. Tudo bem contigo? Estou aqui para tirar as tuas dúvidas e ajudar com o pagamento! 😊",
-  "oi": "Oi! Tudo bem? Sou a Sofia, estou aqui para ajudar com qualquer dúvida sobre o Riqueza Oculta: o método. Do que precisas?",
-  "bom dia": "Bom dia! ☀️ Sou a Sofia, assistente do Riqueza Oculta: o método. Em que posso ajudar-te hoje?",
-  "boa tarde": "Boa tarde! 🌤️ Sou a Sofia, estou aqui para esclarecer as tuas dúvidas sobre o Riqueza Oculta: o método!",
-  "boa noite": "Boa noite! 🌙 Sou a Sofia, posso ajudar com qualquer dúvida sobre o Riqueza Oculta: o método!",
+  "olá": "Olá! Sou a Sofia, assistente do Riqueza Oculta: O Método. Tudo bem contigo? Estou aqui para tirar as tuas dúvidas e ajudar com o pagamento! 😊",
+  "oi": "Oi! Tudo bem? Sou a Sofia, estou aqui para ajudar com qualquer dúvida sobre o Riqueza Oculta: O Método. Do que precisas?",
+  "bom dia": "Bom dia! ☀️ Sou a Sofia, assistente do Riqueza Oculta: O Método. Em que posso ajudar-te hoje?",
+  "boa tarde": "Boa tarde! 🌤️ Sou a Sofia, estou aqui para esclarecer as tuas dúvidas sobre o Riqueza Oculta: O Método!",
+  "boa noite": "Boa noite! 🌙 Sou a Sofia, posso ajudar com qualquer dúvida sobre o Riqueza Oculta: O Método!",
   "obrigad": "De nada! Fico feliz em ajudar. Se surgir mais alguma dúvida, estou por aqui. E lembra-te, o preço promocional é por tempo limitado! 😊",
   "obrigada": "De nada! Fico feliz em ajudar. Se surgir mais alguma dúvida, estou por aqui. E lembra-te, o preço promocional é por tempo limitado! 😊",
   "valeu": "Valeu! Fico contente em ajudar. Qualquer coisa é só chamar. Boa sorte! 💪",

@@ -8,7 +8,7 @@ import "./globals.css";
 import { JourneyTracker } from "@/components/JourneyTracker";
 import { AffiliateTracker } from "@/components/affiliate/AffiliateTracker";
 
-const SITE_TITLE = "Riqueza Oculta: o método";
+const SITE_TITLE = "Riqueza Oculta: O Método";
 // A promessa aprovada (texto exato), em português de Angola, com "tu".
 const SITE_DESCRIPTION =
   "O método definitivo para parar de perder o dinheiro que já ganhas e pô-lo a render, em 30 dias, com o salário que tens hoje.";

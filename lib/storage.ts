@@ -1143,7 +1143,7 @@ export const FUNNEL_CONTENT_DEFAULTS: Record<string, Record<string, string>> = {
     closing_text: "A tua fuga já tem nome. Falta só decidires fechá-la.",
   },
   produto: {
-    main_name: "Riqueza Oculta: o método",
+    main_name: "Riqueza Oculta: O Método",
     bump_title: "Junta o 1M em Uma Semana",
     bump_subtitle: "Acelera: lança uma renda extra em 7 dias.",
     benefit_1: "Acesso imediato ao método Riqueza Oculta",

@@ -64,7 +64,7 @@ describe("trackFunnel", () => {
     trackFunnel("vsl_play");
     trackFunnel("result_view");
     expect(trackEvent).toHaveBeenCalledTimes(2);
-    expect(trackEvent).toHaveBeenCalledWith("ViewContent", { content_name: "Riqueza Oculta: o método" });
+    expect(trackEvent).toHaveBeenCalledWith("ViewContent", { content_name: "Riqueza Oculta: O Método" });
   });
 
   it("não espelha lead_submit nem outros eventos", async () => {

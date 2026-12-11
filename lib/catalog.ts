@@ -1,7 +1,7 @@
 /**
  * Catálogo de produtos por geração do funil.
  * - v1: "Guia 1M em Uma Semana" é o principal e "Guia Riqueza Oculta" o order bump.
- * - v2: "Riqueza Oculta: o método" é o principal e "1M em Uma Semana" o order bump.
+ * - v2: "Riqueza Oculta: O Método" é o principal e "1M em Uma Semana" o order bump.
  *
  * Cada checkout grava `catalog` no providerPayload. Checkouts antigos não têm o
  * campo e continuam v1, com os nomes e as regras de entrega de sempre.
@@ -26,7 +26,7 @@ export function isPaidForCurrentCatalog(paid: boolean, paidCatalog: unknown): bo
 
 const NAMES: Record<Catalog, { main: string; bump: string }> = {
   v1: { main: "Guia 1M em Uma Semana", bump: "Guia Riqueza Oculta" },
-  v2: { main: "Riqueza Oculta: o método", bump: "1M em Uma Semana" }
+  v2: { main: "Riqueza Oculta: O Método", bump: "1M em Uma Semana" }
 };
 
 export function productNames(catalog: Catalog): { main: string; bump: string } {

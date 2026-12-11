@@ -20,7 +20,7 @@ const FILES: Record<DeliverableId, Pick<Deliverable, "file" | "downloadName">> =
 
 const TITLES: Record<Catalog, Record<DeliverableId, string>> = {
   v1: { guia1m: "Guia 1M em Uma Semana", riqueza: "Bónus: Riqueza Oculta" },
-  v2: { riqueza: "Riqueza Oculta: o método", guia1m: "Bónus: 1M em Uma Semana" }
+  v2: { riqueza: "Riqueza Oculta: O Método", guia1m: "Bónus: 1M em Uma Semana" }
 };
 
 function deliverable(id: DeliverableId, catalog: Catalog): Deliverable {

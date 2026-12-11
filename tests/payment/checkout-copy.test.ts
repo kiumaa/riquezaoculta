@@ -11,7 +11,7 @@ async function produtoDefaults() {
 describe("checkoutCopy", () => {
   it("v2: Riqueza Oculta é o principal, 1M é o bump, capas trocadas", async () => {
     const copy = checkoutCopy("v2", await produtoDefaults());
-    expect(copy.mainName).toBe("Riqueza Oculta: o método");
+    expect(copy.mainName).toBe("Riqueza Oculta: O Método");
     expect(copy.mainCover).toBe("riqueza");
     expect(copy.bumpCover).toBe("guia1m");
     expect(copy.bumpTitle).toBe("Junta o 1M em Uma Semana");
@@ -21,7 +21,7 @@ describe("checkoutCopy", () => {
 
   it("v2 com campos vazios ou em falta usa os textos v2 por omissão, nunca os do 1M como principal", () => {
     const copy = checkoutCopy("v2", { main_name: "  ", bump_title: "" });
-    expect(copy.mainName).toBe("Riqueza Oculta: o método");
+    expect(copy.mainName).toBe("Riqueza Oculta: O Método");
     expect(copy.bumpTitle).toContain("1M em Uma Semana");
     expect(copy.bumpSubtitle).toBeTruthy();
     expect(copy.benefit1).toContain("Riqueza Oculta");
@@ -54,7 +54,7 @@ describe("ids dos entregáveis por catálogo", () => {
 
 describe("paidCheckoutView (ecrã de sucesso do checkout)", () => {
   const v2Items = [
-    { id: "riqueza", title: "Riqueza Oculta: o método" },
+    { id: "riqueza", title: "Riqueza Oculta: O Método" },
     { id: "guia1m", title: "Bónus: 1M em Uma Semana" }
   ];
 
@@ -87,7 +87,7 @@ describe("paidCheckoutView (ecrã de sucesso do checkout)", () => {
 
   it("compra v2 com bump → principal Riqueza Oculta e bónus 1M, vindo do verify (não do estado em memória)", () => {
     const v = paidCheckoutView({ paid: true, catalog: "v2", items: v2Items });
-    expect(v.heading).toBe("Bem-vindo ao Riqueza Oculta: o método!");
+    expect(v.heading).toBe("Bem-vindo ao Riqueza Oculta: O Método!");
     expect(v.mainCover).toBe("riqueza");
     expect(v.bump).toEqual({ id: "guia1m", label: "Descarregar Bónus: 1M em Uma Semana" });
   });

@@ -24,7 +24,7 @@ describe("descrição da cobrança Express", () => {
     const { createExpressCharge } = await import("@/lib/providers/payment/kbagency");
     await createExpressCharge({ phone: "923000000", amount: 2499, reference: "R1" });
     const body = JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string);
-    expect(body.description).toBe("Riqueza Oculta: o método");
+    expect(body.description).toBe("Riqueza Oculta: O Método");
     expect(body.amount).toBe(2499);
   });
 

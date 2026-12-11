@@ -48,7 +48,7 @@ describe("getDeliverables — v2", () => {
 
   it("títulos v2", async () => {
     const items = await getDeliverables({ catalog: "v2", product: "ebook", orderBump: true }, 3498);
-    expect(items.map(d => d.title)).toEqual(["Riqueza Oculta: o método", "Bónus: 1M em Uma Semana"]);
+    expect(items.map(d => d.title)).toEqual(["Riqueza Oculta: O Método", "Bónus: 1M em Uma Semana"]);
     expect(items[0].file).toBe("Riqueza_Oculta.pdf");
   });
 });

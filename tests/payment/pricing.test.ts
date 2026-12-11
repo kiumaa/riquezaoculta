@@ -36,21 +36,21 @@ describe("computeCharge — v2", () => {
   it("é o catálogo por defeito", () => {
     expect(computeCharge({ product: "ebook", orderBump: false, settings })).toEqual({
       amount: 2499,
-      description: "Riqueza Oculta: o método",
+      description: "Riqueza Oculta: O Método",
     });
   });
 
   it("ebook com bump", () => {
     expect(computeCharge({ product: "ebook", orderBump: true, settings, catalog: "v2" })).toEqual({
       amount: 3498,
-      description: "Riqueza Oculta: o método + 1M em Uma Semana",
+      description: "Riqueza Oculta: O Método + 1M em Uma Semana",
     });
   });
 
   it("ebook_upsell usa o nome principal", () => {
     expect(computeCharge({ product: "ebook_upsell", orderBump: false, settings, catalog: "v2" })).toEqual({
       amount: 2499,
-      description: "Riqueza Oculta: o método",
+      description: "Riqueza Oculta: O Método",
     });
   });
 

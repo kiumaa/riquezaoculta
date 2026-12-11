@@ -21,7 +21,7 @@ describe("catalogOf", () => {
 
 describe("productNames", () => {
   it("v2: Riqueza Oculta é o principal e 1M é o bump", () => {
-    expect(productNames("v2")).toEqual({ main: "Riqueza Oculta: o método", bump: "1M em Uma Semana" });
+    expect(productNames("v2")).toEqual({ main: "Riqueza Oculta: O Método", bump: "1M em Uma Semana" });
   });
 
   it("v1: mantém os nomes antigos", () => {

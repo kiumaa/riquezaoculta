@@ -50,7 +50,7 @@ describe("textos do funil novo (defaults)", () => {
     expect(c.privacy_text).toBe("Sem spam. Só o teu diagnóstico.");
     expect(c.subtitle).toBeTruthy();
     const p = await getFunnelContentMap("produto");
-    expect(p.main_name).toBe("Riqueza Oculta: o método");
+    expect(p.main_name).toBe("Riqueza Oculta: O Método");
     expect(p.bump_title).toBe("Junta o 1M em Uma Semana");
     expect(p.bump_title).not.toMatch(/Kz|999/);
     expect(p.bump_subtitle).toBe("Acelera: lança uma renda extra em 7 dias.");

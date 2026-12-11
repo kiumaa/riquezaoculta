@@ -83,7 +83,7 @@ describe("finalizePaidCheckout", () => {
     expect(comm.sendOrderConfirmation).toHaveBeenCalledWith(
       "+244923000000",
       "Ana",
-      expect.objectContaining({ reference: "R1", productName: "Riqueza Oculta: o método" })
+      expect.objectContaining({ reference: "R1", productName: "Riqueza Oculta: O Método" })
     );
   });
 

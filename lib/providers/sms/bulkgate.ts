@@ -12,7 +12,7 @@ function smsName(productName: string): string {
   return productName.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-/** Nome nas SMS de referência, que já têm ":" a seguir: "1M em Uma Semana" (v1) ou "de Riqueza Oculta (o metodo)". */
+/** Nome nas SMS de referência, que já têm ":" a seguir: "1M em Uma Semana" (v1) ou "de Riqueza Oculta (O Metodo)". */
 function smsRef(productName: string): string {
   return pickPhrase(productName, smsShortName(productName), `de ${colonSafe(smsName(productName))}`);
 }
