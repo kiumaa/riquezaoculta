@@ -53,7 +53,7 @@ export default function LandingClient({ content }: { content: GanchoContent }) {
             <span key={i}>
               <span
                 className={`animate-word-rise inline-block pb-[0.06em] ${
-                  w.highlight ? "bg-gradient-to-r from-brand via-accent to-brandBright bg-clip-text text-transparent" : ""
+                  w.highlight ? "text-brand" : ""
                 }`}
                 style={{ animationDelay: `${WORDS_START + i * WORD_STEP}ms` }}
               >
