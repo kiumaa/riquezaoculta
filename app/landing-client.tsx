@@ -2,76 +2,69 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import type { Route } from "next";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
-import { trackCustomEvent } from "@/lib/pixel";
-import { useABVariant } from "@/lib/use-ab";
-import { AB_COPY } from "@/lib/ab-copy";
+import { trackFunnel } from "@/lib/funnel-tracking";
 
-type LandingContent = {
+type GanchoContent = {
   badge_text: string;
   headline: string;
   subtitle: string;
   cta_text: string;
+  cta_hint: string;
   trust_badge_1: string;
   trust_badge_2: string;
 };
 
-export default function LandingClient({ content }: { content: LandingContent }) {
-  const variant = useABVariant("entrada_copy");
-  const c = variant === "B" ? { ...content, ...AB_COPY.landing } : content;
-
+export default function LandingClient({ content }: { content: GanchoContent }) {
   useEffect(() => {
-    trackCustomEvent("ViewLandingPage", { content_category: "Simulador" });
+    trackFunnel("hook_view");
   }, []);
 
   return (
     <FunnelShell>
-      <section className="space-y-8 text-center sm:space-y-10">
+      <section className="relative space-y-9 py-4 text-center sm:space-y-11 sm:py-8">
+        {/* Brilho verde suave atrás do título (só CSS) */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-[18%] -z-0 h-[340px] w-[340px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(32,230,126,0.22)_0%,rgba(32,230,126,0.08)_45%,transparent_70%)] blur-2xl sm:h-[460px] sm:w-[460px]"
+        />
 
-        {/* Badge com pulsing dot */}
-        <div className="animate-fade-up mx-auto inline-flex items-center gap-2.5 rounded-full border border-brand/25 bg-brand/[0.08] px-4 py-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-brand animate-glow-pulse" />
-          <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-brandBright">
+        {/* Selo com ponto a pulsar */}
+        <div className="animate-fade-up relative mx-auto inline-flex items-center gap-2.5 rounded-full border border-brand/25 bg-brand/[0.08] px-4 py-2">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand animate-glow-pulse motion-reduce:animate-none" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brandBright">
             {content.badge_text}
           </span>
         </div>
 
-        {/* Headline */}
-        <div className="animate-fade-up [animation-delay:0.1s] space-y-3">
-          <h1 className="text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl md:text-6xl">
-            {c.headline}
-          </h1>
-        </div>
+        {/* Título */}
+        <h1 className="animate-fade-up relative text-balance text-[2.15rem] font-semibold leading-[1.08] tracking-tight [animation-delay:0.1s] sm:text-5xl md:text-6xl">
+          {content.headline}
+        </h1>
 
-        {/* Body */}
-        <p className="animate-fade-up [animation-delay:0.2s] mx-auto max-w-xl text-base leading-relaxed text-soft sm:text-lg">
-          {c.subtitle}
+        {/* Subtítulo */}
+        <p className="animate-fade-up relative mx-auto max-w-xl text-pretty text-base leading-relaxed text-soft [animation-delay:0.2s] sm:text-lg">
+          {content.subtitle}
         </p>
 
         {/* CTA */}
-        <div className="animate-fade-up [animation-delay:0.3s] mx-auto max-w-sm">
+        <div className="animate-fade-up relative mx-auto max-w-sm space-y-3 [animation-delay:0.3s]">
           <Link
-            href="/simulador/inicio"
-            className="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-6 py-4 text-base font-semibold text-[#04140c] shadow-hero transition-all duration-300 hover:scale-[1.02] hover:shadow-glow sm:text-lg"
+            href={"/mensagem" as Route}
+            className="group relative inline-flex min-h-[56px] w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-6 py-4 text-base font-semibold text-[#04140c] shadow-hero transition-all duration-300 hover:scale-[1.02] hover:shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg motion-reduce:transition-none motion-reduce:hover:scale-100 sm:text-lg"
           >
-            <span className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-[650ms] ease-in-out group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-            <span className="relative">{c.cta_text}</span>
+            <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-[650ms] ease-in-out group-hover:translate-x-full motion-reduce:hidden" />
+            <span className="relative">{content.cta_text}</span>
           </Link>
+          <p className="text-sm text-soft">{content.cta_hint}</p>
         </div>
 
-        {/* Trust badges */}
-        <div className="animate-fade-up [animation-delay:0.4s] mx-auto flex items-center justify-center gap-4 text-[11px] text-muted">
-          <span className="flex items-center gap-1.5">
-            <span className="text-brand/50">◆</span>
-            {content.trust_badge_1}
-          </span>
-          <span className="text-white/10">|</span>
-          <span className="flex items-center gap-1.5">
-            <span className="text-brand/50">◆</span>
-            {content.trust_badge_2}
-          </span>
+        {/* Selos de confiança */}
+        <div className="animate-fade-up relative mx-auto flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-soft [animation-delay:0.4s]">
+          <span>{content.trust_badge_1}</span>
+          <span>{content.trust_badge_2}</span>
         </div>
-
       </section>
     </FunnelShell>
   );
