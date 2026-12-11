@@ -48,6 +48,16 @@ export function ChatWidget({
     try { sessionStorage.setItem("ro_sofia_nudge", "1"); } catch { /* ignore */ }
   }
 
+  // Permite a outras partes da página (ex.: ecrã de resgate do checkout) abrir o chat.
+  useEffect(() => {
+    const open = () => {
+      setIsOpen(true);
+      setShowNudge(false);
+    };
+    window.addEventListener("ro:open-chat", open);
+    return () => window.removeEventListener("ro:open-chat", open);
+  }, []);
+
   function dismissNudge() {
     setShowNudge(false);
     try { sessionStorage.setItem("ro_sofia_nudge", "1"); } catch { /* ignore */ }

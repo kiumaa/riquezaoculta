@@ -17,6 +17,7 @@ import { AB_COPY } from "@/lib/ab-copy";
 import { formatPriceKz } from "@/lib/format";
 import { SocialProofBar } from "@/components/funnel/social-proof-bar";
 import { ChatWidget } from "@/components/funnel/chat-widget";
+import { ModalPay } from "@/components/checkout/modal-pay";
 import dynamic from "next/dynamic";
 import animationData from "@/assets/Future tech Ui.json";
 import Link from "next/link";
@@ -36,6 +37,13 @@ type PaymentData = {
 };
 
 type UIState = "capture" | "select" | "reference_active";
+
+export type CheckoutPrefill = {
+  name: string;
+  phone: string;
+  product: "ebook" | "quiz" | "ebook_upsell";
+  orderBump: boolean;
+};
 
 function LockIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -115,10 +123,16 @@ function CheckoutPagamentoInner({
   initialPrices,
   whatsappLink,
   content,
+  flow,
+  prefill,
+  resumeToken,
 }: {
   initialPrices: { priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump?: number };
   whatsappLink: string;
   content: PaymentContent;
+  flow: "modal" | "legacy";
+  prefill?: CheckoutPrefill;
+  resumeToken?: string;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -149,7 +163,7 @@ function CheckoutPagamentoInner({
   const [expressWaitSec, setExpressWaitSec] = useState(0); // segundos à espera do push Express
 
   const productParam = searchParams.get("product") as "ebook" | "quiz" | "ebook_upsell" | null;
-  const product = productParam || "ebook";
+  const product = productParam || prefill?.product || "ebook";
 
   // A/B teste da copy do checkout (benefícios, countdown, order bump).
   const copyVariant = useABVariant("checkout_copy");
@@ -325,10 +339,10 @@ function CheckoutPagamentoInner({
       return;
     }
     // Se não temos dados do utilizador, mostrar formulário de captura em vez de redirecionar
-    if (!name || !whatsapp) {
+    if ((!name || !whatsapp) && !prefill) {
       setUiState("capture");
     }
-  }, [name, router, searchParams, setPaymentReference, setPaymentStatus, whatsapp]);
+  }, [name, prefill, router, searchParams, setPaymentReference, setPaymentStatus, whatsapp]);
 
   // Poll for payment status - verificação imediata + polling a cada 2s
   useEffect(() => {
@@ -393,6 +407,15 @@ function CheckoutPagamentoInner({
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paymentReference, paymentStatus, setPaymentStatus]);
+
+  // Retoma (?r=): preenche nome, telefone e order bump a partir do checkout original (só no fluxo modal).
+  // Declarado depois dos efeitos que leem o localStorage para prevalecer sobre eles.
+  useEffect(() => {
+    if (flow !== "modal" || !prefill) return;
+    setStoreName(prefill.name);
+    setStoreWhatsapp(prefill.phone);
+    setOrderBumpChecked(prefill.orderBump);
+  }, [flow, prefill, setStoreName, setStoreWhatsapp]);
 
   async function createSession(method: "express" | "reference") {
     setError("");
@@ -801,8 +824,44 @@ function CheckoutPagamentoInner({
             </div>
           )}
 
+          {/* ── Estado: pagamento por modal PayKB (fluxo "modal") ── */}
+          {uiState === "select" && flow === "modal" && (
+            <div className="mx-auto w-full max-w-sm space-y-3">
+              <ModalPay
+                product={product}
+                name={name}
+                phone={whatsapp}
+                orderBump={orderBumpChecked}
+                affiliateToken={affiliateToken}
+                resumeToken={resumeToken}
+                amount={totalPrice}
+                onPaid={reference => {
+                  setPaymentReference(reference);
+                  setPaymentStatus("paid");
+                  if (product === "quiz") {
+                    useFunnelStore.getState().setQuizPaid(true);
+                  } else {
+                    useFunnelStore.getState().setEbookPaid(true);
+                  }
+                  router.push(`/acesso?ref=${encodeURIComponent(reference)}`);
+                }}
+              />
+              <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted">
+                <LockIcon className="h-3 w-3" />
+                Pagamento 100% seguro
+              </p>
+              <div className="flex items-start gap-2.5 rounded-xl border border-brand/20 bg-brand/[0.06] px-4 py-3">
+                <svg className="h-5 w-5 shrink-0 text-brand mt-0.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+                <div className="text-left flex-1">
+                  <p className="text-xs font-semibold text-brand">Garantia de 7 dias</p>
+                  <p className="text-[10px] text-muted">Dinheiro de volta se não ficares satisfeito</p>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* ── Estado: Selecionar método ── */}
-          {uiState === "select" && (
+          {uiState === "select" && flow !== "modal" && (
             <div className="mx-auto w-full max-w-sm space-y-3">
               {/* Título de seleção */}
               <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-muted text-left">
@@ -1260,14 +1319,27 @@ export default function CheckoutPagamentoClient({
   initialPrices,
   whatsappLink,
   content,
+  flow = "legacy",
+  prefill,
+  resumeToken,
 }: {
   initialPrices: { priceOriginal: number; pricePromo: number; priceQuiz: number };
   whatsappLink: string;
   content: PaymentContent;
+  flow?: "modal" | "legacy";
+  prefill?: CheckoutPrefill;
+  resumeToken?: string;
 }) {
   return (
     <Suspense>
-      <CheckoutPagamentoInner initialPrices={initialPrices} whatsappLink={whatsappLink} content={content} />
+      <CheckoutPagamentoInner
+        initialPrices={initialPrices}
+        whatsappLink={whatsappLink}
+        content={content}
+        flow={flow}
+        prefill={prefill}
+        resumeToken={resumeToken}
+      />
     </Suspense>
   );
 }

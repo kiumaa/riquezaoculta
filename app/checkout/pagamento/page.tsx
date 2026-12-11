@@ -1,17 +1,50 @@
-import { getFunnelContentMap, getSettings, getWhatsAppGroupLink } from "@/lib/storage";
-import CheckoutPagamentoClient from "./client";
+import { cookies } from "next/headers";
+import { findCheckout, getFunnelContentMap, getPaymentFlowSettings, getSettings, getWhatsAppGroupLink } from "@/lib/storage";
+import { PAY_FLOW_COOKIE, resolvePaymentFlow } from "@/lib/payment/flow";
+import { verifyResumeToken } from "@/lib/recovery/resume-token";
+import CheckoutPagamentoClient, { type CheckoutPrefill } from "./client";
 
 export const dynamic = "force-dynamic";
 
-export default async function CheckoutPagamentoPage() {
-  const [prices, c, whatsappLink] = await Promise.all([
+/** Dados do checkout original a partir de um token de retoma válido. Qualquer falha → sem prefill. */
+async function loadPrefill(token: string): Promise<CheckoutPrefill | null> {
+  try {
+    const ref = await verifyResumeToken(token);
+    if (!ref) return null;
+    const checkout = await findCheckout(ref);
+    if (!checkout) return null;
+    const payload = (checkout.providerPayload ?? {}) as { product?: unknown; orderBump?: unknown };
+    const product =
+      payload.product === "quiz" || payload.product === "ebook_upsell" ? payload.product : "ebook";
+    return { name: checkout.name, phone: checkout.phone, product, orderBump: payload.orderBump === true };
+  } catch {
+    return null;
+  }
+}
+
+export default async function CheckoutPagamentoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const [prices, c, whatsappLink, flowSettings, cookieStore, query] = await Promise.all([
     getSettings(),
     getFunnelContentMap("payment"),
     getWhatsAppGroupLink(),
+    getPaymentFlowSettings(),
+    cookies(),
+    searchParams,
   ]);
+
+  const flow = resolvePaymentFlow(flowSettings.paymentFlow, cookieStore.get(PAY_FLOW_COOKIE)?.value);
+  const token = typeof query.r === "string" ? query.r : undefined;
+  const prefill = flow === "modal" && token ? await loadPrefill(token) : null;
 
   return (
     <CheckoutPagamentoClient
+      flow={flow}
+      prefill={prefill ?? undefined}
+      resumeToken={prefill ? token : undefined}
       initialPrices={prices}
       whatsappLink={whatsappLink}
       content={{
