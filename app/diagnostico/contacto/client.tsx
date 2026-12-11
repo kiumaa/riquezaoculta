@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
@@ -23,6 +23,24 @@ type ContactoContent = {
 const inputClass =
   "h-12 w-full rounded-xl border border-white/12 bg-black/30 px-4 text-base font-light text-ink outline-none transition placeholder:text-soft/80 focus-visible:ring-2 focus-visible:ring-brandBright";
 
+const REQUEST_TIMEOUT_MS = 5000;
+
+// Falhas de rede e pedidos lentos nunca bloqueiam o funil.
+async function postJson(url: string, body: unknown) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default function ContactoClient({ content }: { content: ContactoContent }) {
   const router = useRouter();
   const diagnostico = useFunnelStore(s => s.diagnostico);
@@ -34,23 +52,28 @@ export default function ContactoClient({ content }: { content: ContactoContent }
   const [localPhone, setLocalPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  // O store persiste em localStorage: só decidimos depois de hidratar.
-  const [hydrated, setHydrated] = useState(() => useFunnelStore.persist.hasHydrated());
+  const submitting = useRef(false);
+  // O store persiste em localStorage: só decidimos depois de montar e hidratar,
+  // lendo o estado actual do store (não o valor do render de hidratação).
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (hydrated) return;
-    return useFunnelStore.persist.onFinishHydration(() => setHydrated(true));
-  }, [hydrated]);
+    const decide = () => {
+      if (!useFunnelStore.getState().diagnostico) router.replace("/");
+      else setReady(true);
+    };
+    if (useFunnelStore.persist.hasHydrated()) {
+      decide();
+      return;
+    }
+    return useFunnelStore.persist.onFinishHydration(decide);
+  }, [router]);
 
-  useEffect(() => {
-    if (hydrated && !diagnostico) router.replace("/");
-  }, [hydrated, diagnostico, router]);
-
-  if (!hydrated || !diagnostico) return null;
+  if (!ready || !diagnostico) return null;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (loading || !diagnostico) return;
+    if (submitting.current || !diagnostico) return;
     setError("");
 
     const cleanName = name.trim();
@@ -67,38 +90,26 @@ export default function ContactoClient({ content }: { content: ContactoContent }
     const normalized = normalizePhone(fullPhone);
     setStoreName(cleanName);
     setWhatsapp(normalized);
+    submitting.current = true;
     setLoading(true);
 
     const { journey, diagAnswers } = useFunnelStore.getState();
     // eventId partilhado entre o CAPI (servidor) e o pixel (browser) para o Meta deduplicar o Lead
     const eventId = `lead_${crypto.randomUUID()}`;
 
-    try {
-      await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: cleanName, phone: normalized, source: "diagnostico", journey, eventId })
-      });
-    } catch {
-      // Falha de rede não bloqueia o funil
-    }
+    // Pixel primeiro: o mesmo eventId segue para o CAPI via /api/leads.
     trackEvent("Lead", { content_name: productNames(CURRENT_CATALOG).main }, { eventID: eventId });
     trackFunnel("lead_submit");
 
-    try {
-      await fetch("/api/quiz-submissions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          phone: normalized,
-          answers: diagAnswers,
-          scores: diagnostico.percentagens,
-          profile: diagnostico.principal
-        })
-      });
-    } catch {
-      // Falha de rede não bloqueia o funil
-    }
+    await Promise.allSettled([
+      postJson("/api/leads", { name: cleanName, phone: normalized, source: "diagnostico", journey, eventId }),
+      postJson("/api/quiz-submissions", {
+        phone: normalized,
+        answers: diagAnswers,
+        scores: diagnostico.percentagens,
+        profile: diagnostico.principal
+      })
+    ]);
 
     router.push("/resultado" as Route);
   }
