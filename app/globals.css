@@ -64,3 +64,21 @@ select {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(32, 230, 126, 0.32);
 }
+
+/* Movimento reduzido: o fade-up mostra o conteúdo já no estado final (visível, sem deslocação)
+   e as animações decorativas de movimento param. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .animate-aurora-1,
+  .animate-aurora-2,
+  .animate-float-1,
+  .animate-float-2,
+  .animate-float-3 {
+    animation: none !important;
+  }
+}
