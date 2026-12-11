@@ -6,7 +6,8 @@ import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { PrimaryButton } from "@/components/funnel/primary-button";
 import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
 import { COUNTRIES } from "@/lib/countries";
-import { trackFunnel } from "@/lib/funnel-tracking";
+import { submitLeadThenQuiz } from "@/lib/diagnostico/submit-contact";
+import { makeId, trackFunnel } from "@/lib/funnel-tracking";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
 import { trackEvent } from "@/lib/pixel";
 import { useFunnelStore } from "@/lib/store/funnel-store";
@@ -21,24 +22,6 @@ type ContactoContent = {
 
 const inputClass =
   "h-12 w-full rounded-xl border border-white/12 bg-black/30 px-4 text-base font-light text-ink outline-none transition placeholder:text-soft/80 focus-visible:ring-2 focus-visible:ring-brandBright";
-
-const REQUEST_TIMEOUT_MS = 5000;
-
-// Falhas de rede e pedidos lentos nunca bloqueiam o funil.
-async function postJson(url: string, body: unknown) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-  try {
-    await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: controller.signal
-    });
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 export default function ContactoClient({ content }: { content: ContactoContent }) {
   const router = useRouter();
@@ -94,21 +77,27 @@ export default function ContactoClient({ content }: { content: ContactoContent }
 
     const { journey, diagAnswers } = useFunnelStore.getState();
     // eventId partilhado entre o CAPI (servidor) e o pixel (browser) para o Meta deduplicar o Lead
-    const eventId = `lead_${crypto.randomUUID()}`;
+    // makeId: crypto.randomUUID protegido (WebViews antigas não o têm ou lançam).
+    const eventId = `lead_${makeId()}`;
 
     // Pixel primeiro: o mesmo eventId segue para o CAPI via /api/leads.
     trackEvent("Lead", { content_name: productNames(CURRENT_CATALOG).main }, { eventID: eventId });
     trackFunnel("lead_submit");
 
-    await Promise.allSettled([
-      postJson("/api/leads", { name: cleanName, phone: normalized, source: "diagnostico", journey, eventId }),
-      postJson("/api/quiz-submissions", {
-        phone: normalized,
-        answers: diagAnswers,
-        scores: diagnostico.percentagens,
-        profile: diagnostico.principal
-      })
-    ]);
+    // Lead primeiro, diagnóstico depois (sequencial, orçamento total de 5 s); nunca rejeita.
+    try {
+      await submitLeadThenQuiz(
+        { name: cleanName, phone: normalized, source: "diagnostico", journey, eventId },
+        {
+          phone: normalized,
+          answers: diagAnswers,
+          scores: diagnostico.percentagens,
+          profile: diagnostico.principal
+        }
+      );
+    } catch {
+      // nunca bloqueia a navegação
+    }
 
     router.push("/resultado");
   }

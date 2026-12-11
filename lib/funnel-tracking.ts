@@ -21,7 +21,8 @@ const PIXEL_VIEW_CONTENT: ReadonlySet<FunnelStepEvent> = new Set(["vsl_play", "r
 let memoryVisitorId: string | null = null;
 const sentInMemory = new Set<FunnelStepEvent>();
 
-function makeId(): string {
+/** Id aleatório: crypto.randomUUID quando existe e não lança; senão um id simples. */
+export function makeId(): string {
   try {
     if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
   } catch {
