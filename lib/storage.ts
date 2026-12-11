@@ -4,6 +4,8 @@ import { affiliates, checkouts, communicationLogs, funnelContent, funnelEvents, 
 import type { AffiliateInsert, FunnelContentInsert, MemberContentInsert, PayoutRequestInsert, QuizSubmissionInsert } from "@/db/schema";
 import { db } from "@/lib/db";
 import { logError } from "@/lib/logger";
+import { env, isProd } from "@/lib/env";
+import { modalAvailable } from "@/lib/payment/flow";
 import { normalizePhone } from "@/lib/phone";
 import { CURRENT_CATALOG, catalogOf } from "@/lib/catalog";
 import type { AffiliateRecord, AffiliateStatus, CheckoutRecord, CheckoutStatus, CommunicationLog, FunnelContentRecord, FunnelEventName, FunnelEventRecord, LeadPayload, LeadStatus, MemberContentRecord, OptOutRecord, PayoutRequestRecord, PayoutStatus, QuizSubmissionRecord } from "@/lib/types";
@@ -1216,13 +1218,15 @@ export async function getWhatsAppGroupLink(): Promise<string> {
 export async function getPaymentFlowSettings(): Promise<{ paymentFlow: "modal" | "legacy"; humanCloseEnabled: boolean }> {
   // O modal PayKB é o fluxo por omissão (os métodos escolhem-se dentro do modal). O legado só volta
   // se o admin o escolher explicitamente (interruptor de recuo). Em erro: modal, alerta humano desligado.
-  const defaults = { paymentFlow: "modal" as const, humanCloseEnabled: false };
+  // Sem a chave PayKB em produção o modal não cobra: nesse caso fica no legado (modalAvailable).
+  const flow = (f: "modal" | "legacy") => modalAvailable(f, { isProd, hasKey: !!env.PAYKB_SECRET_KEY });
+  const defaults = { paymentFlow: flow("modal"), humanCloseEnabled: false };
   if (!db) return defaults;
   try {
     const rows = await db.select().from(settings).where(inArray(settings.key, ["payment_flow", "human_close_enabled"]));
     const map = Object.fromEntries(rows.map(r => [r.key, r.value]));
     return {
-      paymentFlow: map.payment_flow === "legacy" ? "legacy" : "modal",
+      paymentFlow: flow(map.payment_flow === "legacy" ? "legacy" : "modal"),
       humanCloseEnabled: map.human_close_enabled === "true",
     };
   } catch (err) {

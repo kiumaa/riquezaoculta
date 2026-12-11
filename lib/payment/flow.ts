@@ -4,6 +4,14 @@ export type PaymentFlow = "modal" | "legacy";
 export const PAY_FLOW_COOKIE = "ro_pay_flow";
 export const PAY_FLOW_COOKIE_MAX_AGE = 2 * 60 * 60; // 2 h, em segundos
 
+/**
+ * Em produção, o modal sem PAYKB_SECRET_KEY não consegue cobrar: fica no legado até a chave existir.
+ * Fora de produção o modal funciona simulado, por isso não muda nada.
+ */
+export function modalAvailable(setting: PaymentFlow, opts: { isProd: boolean; hasKey: boolean }): PaymentFlow {
+  return setting === "modal" && opts.isProd && !opts.hasKey ? "legacy" : setting;
+}
+
 /** O cookie "modal"/"legacy" ganha sobre o setting; qualquer outro valor é ignorado. */
 export function resolvePaymentFlow(setting: PaymentFlow, overrideCookie: string | undefined): PaymentFlow {
   return overrideCookie === "modal" || overrideCookie === "legacy" ? overrideCookie : setting;

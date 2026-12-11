@@ -44,3 +44,18 @@ describe("resolveRequestPaymentFlow (interruptor: legacy só se contorna com adm
     expect(check).not.toHaveBeenCalled();
   });
 });
+
+import { modalAvailable } from "@/lib/payment/flow";
+
+describe("modalAvailable", () => {
+  it("em produção sem chave PayKB, o modal cai para o legado", () => {
+    expect(modalAvailable("modal", { isProd: true, hasKey: false })).toBe("legacy");
+  });
+  it("com chave, ou fora de produção, o modal mantém-se", () => {
+    expect(modalAvailable("modal", { isProd: true, hasKey: true })).toBe("modal");
+    expect(modalAvailable("modal", { isProd: false, hasKey: false })).toBe("modal");
+  });
+  it("o legado escolhido no admin fica legado", () => {
+    expect(modalAvailable("legacy", { isProd: true, hasKey: true })).toBe("legacy");
+  });
+});
