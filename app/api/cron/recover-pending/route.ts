@@ -155,11 +155,17 @@ async function handler(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Ordem: reconciliar primeiro (quem pagou não recebe recuperação), depois recuperar, alertas e confirmações.
+  // Ordem: reconciliar primeiro (quem pagou não recebe recuperação), saúde do canal, recuperar,
+  // alertas humanos e confirmações.
   const reconciliation = await step("reconciliação", () => reconcilePending(Date.now()));
-  const recovery = await step("recuperação", () => runRecovery(new Date()));
-  const humanAlerts = await step("alerta humano", () => alertHumanCloses(Date.now()));
   const channel = await step("saúde do canal", () => checkChannel());
+  // Canal desligado: não pôr mensagens na fila — sairiam tarde, talvez depois de o cliente pagar.
+  const channelDown = "connected" in channel && channel.connected === false;
+  if (channelDown) console.warn("[Cron Recover] Canal WhatsApp desligado — recuperação saltada nesta execução");
+  const recovery = channelDown
+    ? { skipped: "channel_down" }
+    : await step("recuperação", () => runRecovery(new Date()));
+  const humanAlerts = await step("alerta humano", () => alertHumanCloses(Date.now()));
   const confirmationsResent = await step("reenvio de confirmações", () => resendConfirmations(startedAt));
 
   const duration = Date.now() - startedAt;

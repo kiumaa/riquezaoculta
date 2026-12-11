@@ -1,4 +1,5 @@
 import { logError } from "./logger";
+import { safeFirstName } from "@/lib/recovery/messages";
 
 export interface WhatsAppMessageOptions {
   quotedMessageId?: string;
@@ -135,13 +136,18 @@ export async function getWhatsAppSessionStatus(): Promise<{ connected: boolean; 
   }
 }
 
-/** Texto da confirmação de encomenda (Pagamento Concluído). Puro: o envio passa pelo canal. */
+/**
+ * Texto da confirmação de encomenda (Pagamento Concluído). Puro: o envio passa pelo canal.
+ * O nome vem do formulário: só entra o primeiro nome filtrado (anti-phishing pelo nosso número).
+ */
 export function orderConfirmationText(name: string, accessUrl: string, vipLink?: string): string {
+  const first = safeFirstName(name);
+  const greeting = first ? `Olá *${first}*! 🎉` : "Olá! 🎉";
   const vipPart = vipLink
     ? `\n\nEntra também no nosso *Grupo VIP* no WhatsApp:\n👉 ${vipLink}`
     : "";
 
-  return `Olá *${name}*! 🎉
+  return `${greeting}
 
 O teu pagamento do *Guia 1M em Uma Semana* foi confirmado com sucesso!
 O teu acesso imediato está pronto.

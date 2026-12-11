@@ -24,6 +24,11 @@ function baileysBase(): string | null {
   return url ? url.replace(/\/+$/, "") : null;
 }
 
+/** Recuperação só sai pelo Baileys (fila + ritmo anti-banimento); sem ele não há envios de recuperação. */
+export function isBaileysConfigured(): boolean {
+  return baileysBase() !== null;
+}
+
 function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.name === "TimeoutError" ? "timeout" : error.message.slice(0, 200);
   return "erro de rede";

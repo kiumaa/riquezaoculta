@@ -129,15 +129,18 @@ describe("cron recover-pending", () => {
     expect(alerts.sendHumanCloseAlert.mock.calls[0][0].reference).toBe("H1");
   });
 
-  it("canal desligado → alerta; ligado ou sem Baileys → nada", async () => {
+  it("canal desligado → alerta e recuperação saltada; ligado ou sem Baileys → nada", async () => {
     channel.channelHealth.mockResolvedValue({ connected: false });
-    await call("POST", "Bearer cron_test");
+    const res = await call("POST", "Bearer cron_test");
     expect(alerts.sendChannelDownAlert).toHaveBeenCalledTimes(1);
+    expect(run.runRecovery).not.toHaveBeenCalled();
+    expect((await res.json()).recovery).toEqual({ skipped: "channel_down" });
 
     alerts.sendChannelDownAlert.mockClear();
     channel.channelHealth.mockResolvedValue({ connected: null });
     await call("POST", "Bearer cron_test");
     expect(alerts.sendChannelDownAlert).not.toHaveBeenCalled();
+    expect(run.runRecovery).toHaveBeenCalledTimes(1);
   });
 
   it("mantém o reenvio de confirmações", async () => {

@@ -1,8 +1,8 @@
 import { env } from "@/lib/env";
 import { logError } from "@/lib/logger";
-import { sendMessage } from "@/lib/messaging/recovery-channel";
+import { isBaileysConfigured, sendMessage } from "@/lib/messaging/recovery-channel";
 import { normalizePhone } from "@/lib/phone";
-import { firstName, recoveryText } from "@/lib/recovery/messages";
+import { recoveryText } from "@/lib/recovery/messages";
 import { signResumeToken } from "@/lib/recovery/resume-token";
 import { pickRecoveryStep, type RecoveryStep } from "@/lib/recovery/schedule";
 import {
@@ -87,7 +87,6 @@ function newestPerPhone(list: CheckoutRecord[]): CheckoutRecord[] {
 /** Verificações por esta ordem: passo → opt-out → pago noutro checkout → limite semanal. Devolve o motivo de exclusão. */
 async function eligibility(c: CheckoutRecord, now: Date): Promise<{ step: RecoveryStep } | { skip: string }> {
   if (isAmountMismatch(c)) return { skip: "amount_mismatch" };
-  if (!firstName(c.name)) return { skip: "no_name" };
 
   const marks = recoveryMarks(c);
   const sentM10At = parseMark(marks.m10);
@@ -170,6 +169,13 @@ export async function runRecovery(now: Date): Promise<{ queued: number; skipped:
     limit: CANDIDATE_LIMIT
   });
   const candidates = newestPerPhone(listed);
+
+  // Spec §7: sem Baileys a recuperação fica pronta mas SEM envios. O OpenWA (número principal,
+  // sem fila nem ritmo) nunca envia recuperação — risco de banimento.
+  if (!isBaileysConfigured()) {
+    if (candidates.length > 0) skipped.no_channel = candidates.length;
+    return { queued: 0, skipped };
+  }
 
   const checks = await Promise.all(
     candidates.map(async checkout => {

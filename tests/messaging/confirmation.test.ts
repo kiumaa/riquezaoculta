@@ -37,6 +37,14 @@ describe("orderConfirmationText", () => {
     expect(t).toContain("*Grupo VIP*");
     expect(orderConfirmationText("Ana", "https://x.test/acesso")).not.toContain("Grupo VIP");
   });
+
+  it("filtra o nome (anti-phishing): só o primeiro nome seguro, senão sem nome", () => {
+    expect(orderConfirmationText("João Silva", "https://x.test/acesso")).toContain("Olá *João*! 🎉");
+    const evil = orderConfirmationText("visita evil.co/x", "https://x.test/acesso");
+    expect(evil.startsWith("Olá *visita*!")).toBe(true);
+    expect(evil).not.toContain("evil.co");
+    expect(orderConfirmationText("evil.co/x", "https://x.test/acesso").startsWith("Olá! 🎉")).toBe(true);
+  });
 });
 
 describe("sendOrderConfirmation pelo canal", () => {

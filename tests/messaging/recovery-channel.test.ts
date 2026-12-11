@@ -5,7 +5,7 @@ const wa = vi.hoisted(() => ({ sendWhatsAppMessage: vi.fn() }));
 vi.mock("@/lib/env", () => envMock);
 vi.mock("@/lib/whatsapp", () => wa);
 
-import { channelHealth, sendMessage } from "@/lib/messaging/recovery-channel";
+import { channelHealth, isBaileysConfigured, sendMessage } from "@/lib/messaging/recovery-channel";
 
 const fetchMock = vi.fn();
 
@@ -90,6 +90,14 @@ describe("sendMessage sem Baileys (OpenWA)", () => {
   it("falha do OpenWA devolve o motivo", async () => {
     wa.sendWhatsAppMessage.mockResolvedValue({ ok: false, reason: "sem WhatsApp" });
     expect(await sendMessage(MSG)).toEqual({ ok: false, channel: "openwa", queued: false, error: "sem WhatsApp" });
+  });
+});
+
+describe("isBaileysConfigured", () => {
+  it("depende de BAILEYS_API_URL", () => {
+    expect(isBaileysConfigured()).toBe(false);
+    envMock.env = { BAILEYS_API_URL: "https://baileys.test" };
+    expect(isBaileysConfigured()).toBe(true);
   });
 });
 

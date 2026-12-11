@@ -10,8 +10,10 @@ vi.mock("@/lib/storage", async importOriginal => {
   const actual = await importOriginal<typeof import("@/lib/storage")>();
   return { ...actual, findCheckout: vi.fn(actual.findCheckout) };
 });
-const channel = vi.hoisted(() => ({ sendMessage: vi.fn(), channelHealth: vi.fn() }));
+const channel = vi.hoisted(() => ({ sendMessage: vi.fn(), channelHealth: vi.fn(), isBaileysConfigured: vi.fn() }));
 vi.mock("@/lib/messaging/recovery-channel", () => channel);
+const wa = vi.hoisted(() => ({ sendWhatsAppMessage: vi.fn() }));
+vi.mock("@/lib/whatsapp", () => wa);
 vi.mock("@/lib/recovery/resume-token", () => ({
   signResumeToken: vi.fn(async (ref: string) => `tok-${ref}`),
   verifyResumeToken: vi.fn()
@@ -75,6 +77,9 @@ beforeEach(() => {
   vi.setSystemTime(NOW);
   channel.sendMessage.mockReset();
   channel.sendMessage.mockResolvedValue({ ok: true, channel: "baileys", queued: true });
+  channel.isBaileysConfigured.mockReset();
+  channel.isBaileysConfigured.mockReturnValue(true);
+  wa.sendWhatsAppMessage.mockReset();
   vi.mocked(storage.findCheckout).mockClear();
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -211,11 +216,14 @@ describe("runRecovery", () => {
     expect((data.checkouts[0].providerPayload as { recovery?: unknown }).recovery).toBeUndefined();
   });
 
-  it("OpenWA (sem fila) → log sent", async () => {
+  it("sem Baileys configurado → 0 envios, OpenWA nunca chamado (spec §7)", async () => {
+    channel.isBaileysConfigured.mockReturnValue(false);
     seed({ checkouts: [mk()] });
-    channel.sendMessage.mockResolvedValue({ ok: true, channel: "openwa", queued: false });
-    await run.runRecovery(NOW);
-    expect(readData().communicationLogs[0]).toMatchObject({ status: "sent" });
+    const res = await run.runRecovery(NOW);
+    expect(res).toEqual({ queued: 0, skipped: { no_channel: 1 } });
+    expect(channel.sendMessage).not.toHaveBeenCalled();
+    expect(wa.sendWhatsAppMessage).not.toHaveBeenCalled();
+    expect(readData().communicationLogs).toHaveLength(0);
   });
 
   it("ignora checkouts com valor divergente (cliente pagou)", async () => {
@@ -223,6 +231,14 @@ describe("runRecovery", () => {
     const res = await run.runRecovery(NOW);
     expect(channel.sendMessage).not.toHaveBeenCalled();
     expect(res.skipped.amount_mismatch).toBe(1);
+  });
+
+  it("nome malicioso não entra na mensagem (envia sem nome)", async () => {
+    seed({ checkouts: [mk({ name: "evil.co/x promo" })] });
+    await run.runRecovery(NOW);
+    const text = channel.sendMessage.mock.calls[0][0].text as string;
+    expect(text).not.toContain("evil.co");
+    expect(text).not.toContain("promo");
   });
 
   it("checkouts failed também recebem recuperação", async () => {

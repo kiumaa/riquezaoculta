@@ -21,11 +21,19 @@ beforeEach(() => {
 describe("GET /checkout/retomar/[token]", () => {
   it("token válido → evento recovery_link_open e 302 para o checkout com produto e token", async () => {
     token.verifyResumeToken.mockResolvedValue("R1");
-    storage.findCheckout.mockResolvedValue({ reference: "R1", phone: "244923000111", providerPayload: { product: "quiz" } });
+    storage.findCheckout.mockResolvedValue({ reference: "R1", phone: "244923000111", status: "pending", providerPayload: { product: "quiz" } });
     const res = await open("a.b+c");
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe("https://loja.test/checkout/pagamento?product=quiz&r=a.b%2Bc");
     expect(storage.insertFunnelEvent).toHaveBeenCalledWith({ event: "recovery_link_open", reference: "R1", phone: "244923000111" });
+  });
+
+  it("checkout já pago → página de acesso, nunca um checkout novo", async () => {
+    token.verifyResumeToken.mockResolvedValue("R 1");
+    storage.findCheckout.mockResolvedValue({ reference: "R 1", phone: "x", status: "paid", providerPayload: { product: "quiz" } });
+    const res = await open("t");
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("https://loja.test/acesso?ref=R%201");
   });
 
   it("produto desconhecido → ebook", async () => {
