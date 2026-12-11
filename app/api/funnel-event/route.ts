@@ -3,6 +3,7 @@ import { z } from "zod";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { computeCharge } from "@/lib/payment/pricing";
 import { isModalFlow } from "@/lib/payment/finalize";
+import { env } from "@/lib/env";
 import { logError } from "@/lib/logger";
 import { findCheckout, getPaymentFlowSettings, getSettings, hasFunnelEvent, insertFunnelEvent } from "@/lib/storage";
 import type { CheckoutRecord } from "@/lib/types";
@@ -24,7 +25,7 @@ async function alertHumanClose(checkout: CheckoutRecord) {
   // Dedupe primeiro: grava o evento ANTES de enviar o alerta.
   await insertFunnelEvent({ event: "human_alert_sent", reference: checkout.reference, phone: checkout.phone });
 
-  const url = process.env.PUSHCUT_URL;
+  const url = env.PUSHCUT_URL;
   if (!url) return;
 
   const p = (checkout.providerPayload ?? {}) as { product?: unknown; orderBump?: unknown };
@@ -32,14 +33,20 @@ async function alertHumanClose(checkout: CheckoutRecord) {
   const settings = await getSettings();
   const { description } = computeCharge({ product, orderBump: p.orderBump === true, settings });
 
-  void fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      title: "🛒 Pagamento por fechar",
-      text: `${checkout.name} · ${checkout.phone} · ${description} · ${Math.round(checkout.amount)} Kz`
-    })
-  }).catch(() => {});
+  // Aguardado (com timeout): em serverless o pedido pode ser congelado após a resposta e o alerta perder-se.
+  try {
+    await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: "🛒 Pagamento por fechar",
+        text: `${checkout.name} · ${checkout.phone} · ${description} · ${Math.round(checkout.amount)} Kz`
+      }),
+      signal: AbortSignal.timeout(5000)
+    });
+  } catch (error) {
+    logError("FunnelEvent", "Falha ao enviar alerta Pushcut", error instanceof Error ? error.message : "erro");
+  }
 }
 
 export async function POST(req: NextRequest) {

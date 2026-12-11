@@ -18,6 +18,7 @@ import { chargeBodySchema, createOrReuseModalCharge } from "@/lib/payment/charge
 import { extractMetaMatch } from "@/lib/capi";
 import { signResumeToken } from "@/lib/recovery/resume-token";
 
+const none = { ownedRefs: [] as string[] };
 const base = { name: "Ana Silva", phone: "923 000 000", product: "ebook" as const, orderBump: false };
 
 function pending(over: Partial<CheckoutRecord> = {}): CheckoutRecord {
@@ -61,19 +62,19 @@ describe("chargeBodySchema", () => {
 
 describe("createOrReuseModalCharge", () => {
   it("orderBump true com priceOrderBump 999 → amount 3498", async () => {
-    const r = await createOrReuseModalCharge({ ...base, orderBump: true }, {});
+    const r = await createOrReuseModalCharge({ ...base, orderBump: true }, none);
     expect(r.reused).toBe(false);
     expect(storage.insertCheckout).toHaveBeenCalledTimes(1);
     expect(storage.insertCheckout.mock.calls[0][0].amount).toBe(3498);
     expect(paykb.createModalCharge.mock.calls[0][0].amount).toBe(3498);
-    expect(r.reference).toMatch(/^ROV2-[0-9A-Z]+-[0-9A-Z]{5}$/);
+    expect(r.reference).toMatch(/^ROV2-[0-9A-Z]+-[0-9A-Z]{8}$/);
   });
 
   it("insere o checkout ANTES de chamar a PayKB e grava modalUrl + pay_click", async () => {
     const order: string[] = [];
     storage.insertCheckout.mockImplementation(async () => { order.push("insert"); });
     paykb.createModalCharge.mockImplementation(async () => { order.push("paykb"); return { mode: "live", modalUrl: "https://pay.example/m/new", raw: { id: 1 } }; });
-    const r = await createOrReuseModalCharge({ ...base, fbp: "fb.1.123", fbc: "fb.1.456" }, { ip: "1.2.3.4", userAgent: "UA" });
+    const r = await createOrReuseModalCharge({ ...base, fbp: "fb.1.123", fbc: "fb.1.456" }, { ip: "1.2.3.4", userAgent: "UA", ownedRefs: [] });
     expect(order).toEqual(["insert", "paykb"]);
     const rec = storage.insertCheckout.mock.calls[0][0];
     expect(rec.entity).toBe("modal");
@@ -86,7 +87,7 @@ describe("createOrReuseModalCharge", () => {
 
   it("reutiliza checkout modal pending recente do mesmo telefone/produto/bump", async () => {
     storage.findRecentPendingModalCheckout.mockResolvedValue(pending());
-    const first = await createOrReuseModalCharge({ ...base, phone: "+244 923 000 000" }, {});
+    const first = await createOrReuseModalCharge({ ...base, phone: "+244 923 000 000" }, { ownedRefs: ["ROV2-OLD"] });
     expect(first).toEqual({ reference: "ROV2-OLD", modalUrl: "https://pay.example/m/old?token=secret", reused: true });
     expect(paykb.createModalCharge).not.toHaveBeenCalled();
     expect(storage.insertCheckout).not.toHaveBeenCalled();
@@ -95,9 +96,34 @@ describe("createOrReuseModalCharge", () => {
     );
   });
 
+  it("mesmo cenário SEM a ref em ownedRefs → nova cobrança (sem IDOR)", async () => {
+    storage.findRecentPendingModalCheckout.mockResolvedValue(pending());
+    const r = await createOrReuseModalCharge({ ...base, phone: "+244 923 000 000" }, none);
+    expect(r.reused).toBe(false);
+    expect(r.reference).not.toBe("ROV2-OLD");
+    expect(paykb.createModalCharge).toHaveBeenCalledTimes(1);
+  });
+
+  it("retryReference não possuída → nova cobrança", async () => {
+    storage.findCheckout.mockResolvedValue(pending());
+    const r = await createOrReuseModalCharge({ ...base, retryReference: "ROV2-OLD" }, none);
+    expect(r.reused).toBe(false);
+  });
+
+  it("retryReference possuída mas orderBump diferente → nova cobrança", async () => {
+    storage.findCheckout.mockResolvedValue(pending());
+    const r = await createOrReuseModalCharge({ ...base, orderBump: true, retryReference: "ROV2-OLD" }, { ownedRefs: ["ROV2-OLD"] });
+    expect(r.reused).toBe(false);
+    expect(storage.insertCheckout.mock.calls[0][0].amount).toBe(3498);
+  });
+
+  it("telefone inválido é rejeitado pelo schema", () => {
+    expect(chargeBodySchema.safeParse({ ...base, phone: "abcdefgh" }).success).toBe(false);
+  });
+
   it("retryReference pending do mesmo telefone com modalUrl → reutiliza", async () => {
     storage.findCheckout.mockResolvedValue(pending());
-    const r = await createOrReuseModalCharge({ ...base, retryReference: "ROV2-OLD" }, {});
+    const r = await createOrReuseModalCharge({ ...base, retryReference: "ROV2-OLD" }, { ownedRefs: ["ROV2-OLD"] });
     expect(r.reused).toBe(true);
     expect(r.reference).toBe("ROV2-OLD");
     expect(paykb.createModalCharge).not.toHaveBeenCalled();
@@ -105,31 +131,31 @@ describe("createOrReuseModalCharge", () => {
 
   it("retryReference de checkout pago → não reutiliza, cria nova cobrança", async () => {
     storage.findCheckout.mockResolvedValue(pending({ status: "paid" }));
-    const r = await createOrReuseModalCharge({ ...base, retryReference: "ROV2-OLD" }, {});
+    const r = await createOrReuseModalCharge({ ...base, retryReference: "ROV2-OLD" }, { ownedRefs: ["ROV2-OLD"] });
     expect(r.reused).toBe(false);
     expect(paykb.createModalCharge).toHaveBeenCalledTimes(1);
   });
 
   it("retryReference de outro telefone → não reutiliza", async () => {
     storage.findCheckout.mockResolvedValue(pending({ phone: "244911111111" }));
-    const r = await createOrReuseModalCharge({ ...base, retryReference: "ROV2-OLD" }, {});
+    const r = await createOrReuseModalCharge({ ...base, retryReference: "ROV2-OLD" }, { ownedRefs: ["ROV2-OLD"] });
     expect(r.reused).toBe(false);
   });
 
   it("resumeToken válido grava recoveredFrom", async () => {
     const resumeToken = await signResumeToken("ROV2-PREV");
-    await createOrReuseModalCharge({ ...base, resumeToken }, {});
+    await createOrReuseModalCharge({ ...base, resumeToken }, none);
     expect(storage.insertCheckout.mock.calls[0][0].providerPayload.recoveredFrom).toBe("ROV2-PREV");
   });
 
   it("resumeToken inválido é ignorado sem erro", async () => {
-    await createOrReuseModalCharge({ ...base, resumeToken: "lixo" }, {});
+    await createOrReuseModalCharge({ ...base, resumeToken: "lixo" }, none);
     expect(storage.insertCheckout.mock.calls[0][0].providerPayload.recoveredFrom).toBeUndefined();
   });
 
   it("falha da PayKB → checkout failed com charge_error e o erro sobe", async () => {
     paykb.createModalCharge.mockRejectedValue(new Error("boom"));
-    await expect(createOrReuseModalCharge(base, {})).rejects.toThrow("boom");
+    await expect(createOrReuseModalCharge(base, none)).rejects.toThrow("boom");
     const ref = storage.insertCheckout.mock.calls[0][0].reference;
     expect(storage.updateCheckoutStatus).toHaveBeenCalledWith(ref, "failed", { reason: "charge_error" });
     expect(storage.insertFunnelEvent).not.toHaveBeenCalled();

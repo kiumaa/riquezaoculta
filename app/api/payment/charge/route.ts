@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { chargeBodySchema, createOrReuseModalCharge } from "@/lib/payment/charge-service";
+import { CHECKOUT_COOKIE, readOwnedRefs, signOwnedRefs } from "@/lib/payment/checkout-ownership";
+import { isProd } from "@/lib/env";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { logError, logInfo } from "@/lib/logger";
 
@@ -28,12 +30,26 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const ownedRefs = await readOwnedRefs(req.cookies.get(CHECKOUT_COOKIE)?.value);
     const result = await createOrReuseModalCharge(parsed.data, {
       ip,
-      userAgent: req.headers.get("user-agent") ?? undefined
+      userAgent: req.headers.get("user-agent") ?? undefined,
+      ownedRefs
     });
     logInfo("PaymentCharge", "Cobrança modal pronta", { reference: result.reference, reused: result.reused });
-    return NextResponse.json({ reference: result.reference, modalUrl: result.modalUrl });
+    const res = NextResponse.json({ reference: result.reference, modalUrl: result.modalUrl });
+    try {
+      res.cookies.set(CHECKOUT_COOKIE, await signOwnedRefs([...ownedRefs.filter(r => r !== result.reference), result.reference]), {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: isProd,
+        path: "/",
+        maxAge: 7200
+      });
+    } catch (error) {
+      logError("PaymentCharge", "Falha ao assinar cookie de checkout (a cobrança segue)", error instanceof Error ? error.message : "erro");
+    }
+    return res;
   } catch (error) {
     logError("PaymentCharge", "Falha ao iniciar cobrança modal", error instanceof Error ? error.message : "erro");
     return NextResponse.json({ error: "Não foi possível iniciar o pagamento. Tenta outra vez." }, { status: 502 });

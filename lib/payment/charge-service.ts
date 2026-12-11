@@ -1,8 +1,9 @@
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { createModalCharge } from "@/lib/providers/payment/paykb";
 import { computeCharge } from "@/lib/payment/pricing";
 import { verifyResumeToken } from "@/lib/recovery/resume-token";
-import { normalizePhone } from "@/lib/phone";
+import { isValidPhone, normalizePhone } from "@/lib/phone";
 import { logError } from "@/lib/logger";
 import {
   findCheckout,
@@ -18,7 +19,7 @@ import type { CheckoutRecord } from "@/lib/types";
 export const chargeBodySchema = z
   .object({
     name: z.string().min(2).max(80),
-    phone: z.string().min(7).max(24),
+    phone: z.string().min(7).max(24).refine(isValidPhone, "Telefone inválido"),
     product: z.enum(["ebook", "quiz", "ebook_upsell"]).default("ebook"),
     orderBump: z.boolean().default(false),
     affiliateToken: z.string().max(32).optional(),
@@ -37,7 +38,8 @@ export type ChargeResult = { reference: string; modalUrl: string; reused: boolea
 const REUSE_WINDOW_MS = 30 * 60_000;
 
 function makeReference() {
-  const random = Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, "0");
+  // A reference é uma chave de acesso: parte aleatória criptográfica.
+  const random = Array.from(randomBytes(8), b => (b % 36).toString(36)).join("").toUpperCase();
   return `ROV2-${Date.now().toString(36).toUpperCase()}-${random}`;
 }
 
@@ -55,15 +57,22 @@ function samePhone(a: string, b: string): boolean {
 
 export async function createOrReuseModalCharge(
   input: ChargeBody,
-  meta: { ip?: string; userAgent?: string }
+  meta: { ip?: string; userAgent?: string; ownedRefs: string[] }
 ): Promise<ChargeResult> {
   const phone = normalizePhone(input.phone);
 
-  // 1) Reutilização: retryReference (mesmo telefone, pending, modal) ou checkout modal recente equivalente.
-  if (input.retryReference) {
+  // 1) Reutilização, só com prova de posse: a reference tem de ter sido criada por ESTE browser
+  //    (cookie assinado). Só o telefone nunca basta — a reference dá acesso a download/estado.
+  const owns = (ref: string) => meta.ownedRefs.includes(ref);
+
+  if (input.retryReference && owns(input.retryReference)) {
     const prev = await findCheckout(input.retryReference);
     const url = prev ? storedModalUrl(prev) : null;
-    if (prev && url && prev.status === "pending" && samePhone(prev.phone, phone)) {
+    const p = (prev?.providerPayload ?? {}) as { product?: unknown; orderBump?: unknown };
+    if (
+      prev && url && prev.status === "pending" && samePhone(prev.phone, phone) &&
+      p.product === input.product && p.orderBump === input.orderBump
+    ) {
       return { reference: prev.reference, modalUrl: url, reused: true };
     }
   }
@@ -75,7 +84,7 @@ export async function createOrReuseModalCharge(
     sinceMs: REUSE_WINDOW_MS
   });
   const recentUrl = recent ? storedModalUrl(recent) : null;
-  if (recent && recentUrl) {
+  if (recent && recentUrl && owns(recent.reference)) {
     return { reference: recent.reference, modalUrl: recentUrl, reused: true };
   }
 
