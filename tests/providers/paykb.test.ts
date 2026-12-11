@@ -1,0 +1,130 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const ORIGINAL_ENV = { ...process.env };
+
+async function load(env: Record<string, string | undefined> = {}) {
+  process.env = { ...ORIGINAL_ENV };
+  delete process.env.PAYKB_SECRET_KEY;
+  for (const [k, v] of Object.entries(env)) {
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  }
+  vi.resetModules();
+  return import("@/lib/providers/payment/paykb");
+}
+
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status });
+}
+
+beforeEach(() => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  process.env = { ...ORIGINAL_ENV };
+});
+
+describe("normalizePaykbStatus", () => {
+  it.each([
+    [{ status: "paid" }, "paid"],
+    [{ paid: true }, "paid"],
+    [{ is_paid: true }, "paid"],
+    [{ status: "completed" }, "paid"],
+    [{ status: "SUCCESS" }, "paid"],
+    [{ status: "expired" }, "failed"],
+    [{ status: "failed" }, "failed"],
+    [{ status: "canceled" }, "failed"],
+    [{ status: "weird" }, "pending"],
+    [null, "pending"],
+  ])("%j -> %s", async (raw, expected) => {
+    const { normalizePaykbStatus } = await load({ PAYKB_SECRET_KEY: "sk_test" });
+    expect(normalizePaykbStatus(raw).status).toBe(expected);
+  });
+
+  it("lê status e amount dentro de data", async () => {
+    const { normalizePaykbStatus } = await load({ PAYKB_SECRET_KEY: "sk_test" });
+    expect(normalizePaykbStatus({ data: { status: "paid", amount: "3498.00" } })).toEqual({
+      status: "paid",
+      amount: 3498,
+    });
+  });
+
+  it("amount inválido -> null", async () => {
+    const { normalizePaykbStatus } = await load({ PAYKB_SECRET_KEY: "sk_test" });
+    expect(normalizePaykbStatus({ status: "paid", amount: "abc" }).amount).toBeNull();
+    expect(normalizePaykbStatus({ status: "paid", amount: 2499 }).amount).toBe(2499);
+  });
+});
+
+describe("createModalCharge", () => {
+  it("envia checkout_type modal, Idempotency-Key e devolve modal_url", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ modal_url: "https://pay.kbagency.me/m/abc" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const { createModalCharge } = await load({
+      PAYKB_SECRET_KEY: "sk_test",
+      NEXT_PUBLIC_APP_URL: "https://app.example.com",
+    });
+
+    const out = await createModalCharge({ amount: 3498, reference: "ref1", description: "Guia" });
+
+    expect(out.mode).toBe("live");
+    expect(out.modalUrl).toBe("https://pay.kbagency.me/m/abc");
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://pay.kbagency.me/api/v1/charge");
+    const headers = init.headers as Record<string, string>;
+    expect(headers["Idempotency-Key"]).toBe("ref1");
+    expect(headers.Authorization).toBe("Bearer sk_test");
+    expect(JSON.parse(init.body as string)).toEqual({
+      amount: 3498,
+      currency: "AOA",
+      reference: "ref1",
+      checkout_type: "modal",
+      description: "Guia",
+      return_url: "https://app.example.com/checkout/pagamento?ref=ref1",
+      webhook_url: "https://app.example.com/api/webhooks/kbagency",
+    });
+  });
+
+  it("lança erro sem modal_url/iframe_url/checkout_url", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({ id: "x" })));
+    const { createModalCharge } = await load({ PAYKB_SECRET_KEY: "sk_test" });
+    await expect(
+      createModalCharge({ amount: 1, reference: "r", description: "d" }),
+    ).rejects.toThrow();
+  });
+
+  it("sem chave em produção lança erro", async () => {
+    const { createModalCharge } = await load({ NODE_ENV: "production" });
+    await expect(
+      createModalCharge({ amount: 1, reference: "r", description: "d" }),
+    ).rejects.toThrow(/PAYKB_SECRET_KEY/);
+  });
+
+  it("sem chave fora de produção devolve simulado", async () => {
+    const { createModalCharge, getPaykbStatus } = await load({ NODE_ENV: "test" });
+    const out = await createModalCharge({ amount: 1, reference: "r1", description: "d" });
+    expect(out.mode).toBe("simulated");
+    expect(out.modalUrl).toBe("/checkout/simulado?ref=r1");
+    expect((await getPaykbStatus("r1")).status).toBe("pending");
+  });
+});
+
+describe("getPaykbStatus", () => {
+  it("lê o estado da API", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ data: { status: "paid", amount: "3498.00" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const { getPaykbStatus } = await load({ PAYKB_SECRET_KEY: "sk_test" });
+    const out = await getPaykbStatus("ref 1");
+    expect(out).toMatchObject({ mode: "live", status: "paid", amount: 3498 });
+    expect((fetchMock.mock.calls[0] as unknown[])[0]).toBe("https://pay.kbagency.me/api/v1/status/ref%201");
+  });
+
+  it("erro de rede -> pending", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("boom"); }));
+    const { getPaykbStatus } = await load({ PAYKB_SECRET_KEY: "sk_test" });
+    expect((await getPaykbStatus("r")).status).toBe("pending");
+  });
+});

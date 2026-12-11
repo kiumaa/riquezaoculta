@@ -1,0 +1,167 @@
+import { env, isProd } from "@/lib/env";
+import { logError } from "@/lib/logger";
+
+// ── PayKB v1 · Checkout modal oficial da KB Agency ───────────────────────────
+//   POST /api/v1/charge            (checkout_type: "modal")
+//   GET  /api/v1/status/{reference}
+// Auth: Authorization: Bearer <PAYKB_SECRET_KEY>. O header nunca é registado nos logs.
+const PAYKB_BASE = "https://pay.kbagency.me/api/v1";
+
+export type PaykbStatus = "paid" | "failed" | "pending";
+
+function appUrl() {
+  return (env.NEXT_PUBLIC_APP_URL || "https://www.riquezaoculta.click").replace(/\/+$/, "");
+}
+
+const PAID = new Set(["paid", "success", "succeeded", "completed", "confirmed"]);
+const FAILED = new Set(["failed", "expired", "cancelled", "canceled", "rejected"]);
+
+function asRecord(v: unknown): Record<string, unknown> | undefined {
+  return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined;
+}
+
+function parseAmount(v: unknown): number | null {
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  if (typeof v === "string" && v.trim() !== "") {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+}
+
+// Lê status / paid / is_paid / amount, na raiz ou dentro de `data`.
+export function normalizePaykbStatus(raw: unknown): { status: PaykbStatus; amount: number | null } {
+  const root = asRecord(raw) ?? {};
+  const layers = [root, asRecord(root.data)].filter((l): l is Record<string, unknown> => !!l);
+
+  let status: PaykbStatus = "pending";
+  for (const l of layers) {
+    const s = typeof l.status === "string" ? l.status.toLowerCase() : "";
+    if (l.paid === true || l.is_paid === true || PAID.has(s)) {
+      status = "paid";
+      break;
+    }
+    if (FAILED.has(s)) status = "failed";
+  }
+
+  let amount: number | null = null;
+  for (const l of layers) {
+    amount = parseAmount(l.amount);
+    if (amount !== null) break;
+  }
+
+  return { status, amount };
+}
+
+async function readJson(res: Response, label: string): Promise<{ data: unknown; text: string }> {
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(`${label} failed: ${res.status} ${text.slice(0, 300)}`);
+  }
+  try {
+    return { data: JSON.parse(text), text };
+  } catch {
+    throw new Error(`${label} non-JSON: ${text.slice(0, 150)}`);
+  }
+}
+
+export type ModalChargeInput = {
+  amount: number;
+  reference: string;
+  description: string;
+};
+
+export type ModalChargeOutput = {
+  mode: "live" | "simulated";
+  modalUrl: string;
+  raw: unknown;
+};
+
+export async function createModalCharge(input: ModalChargeInput): Promise<ModalChargeOutput> {
+  const key = env.PAYKB_SECRET_KEY;
+
+  if (!key) {
+    // Em produção, NUNCA fingir sucesso: sem chave não há cobrança real.
+    if (isProd) {
+      throw new Error("PAYKB_SECRET_KEY em falta em produção — pagamento modal indisponível");
+    }
+    return {
+      mode: "simulated",
+      modalUrl: `/checkout/simulado?ref=${encodeURIComponent(input.reference)}`,
+      raw: { reason: "PAYKB_SECRET_KEY missing" }
+    };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12_000);
+
+  try {
+    const res = await fetch(`${PAYKB_BASE}/charge`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "Idempotency-Key": input.reference
+      },
+      body: JSON.stringify({
+        amount: input.amount,
+        currency: "AOA",
+        reference: input.reference,
+        checkout_type: "modal",
+        description: input.description,
+        return_url: `${appUrl()}/checkout/pagamento?ref=${input.reference}`,
+        webhook_url: `${appUrl()}/api/webhooks/kbagency`
+      }),
+      signal: controller.signal
+    });
+
+    const { data, text } = await readJson(res, "PayKB charge");
+    const rec = asRecord(data) ?? {};
+    const nested = asRecord(rec.data) ?? {};
+    const url = [rec.modal_url, rec.iframe_url, rec.checkout_url, nested.modal_url, nested.iframe_url, nested.checkout_url]
+      .find((v): v is string => typeof v === "string" && v.length > 0);
+    if (!url) {
+      throw new Error(`PayKB charge unexpected response: ${text.slice(0, 300)}`);
+    }
+
+    return { mode: "live", modalUrl: url, raw: data };
+  } catch (error) {
+    logError("Payment", `Failed to create PayKB modal charge for ${input.reference}`, error);
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function getPaykbStatus(reference: string): Promise<{
+  mode: "live" | "simulated";
+  status: PaykbStatus;
+  amount: number | null;
+  raw: unknown;
+}> {
+  const key = env.PAYKB_SECRET_KEY;
+
+  if (!key) {
+    return { mode: "simulated", status: "pending", amount: null, raw: { reason: "PAYKB_SECRET_KEY missing" } };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12_000);
+
+  try {
+    const res = await fetch(`${PAYKB_BASE}/status/${encodeURIComponent(reference)}`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
+      signal: controller.signal
+    });
+    const { data } = await readJson(res, "PayKB status");
+    return { mode: "live", ...normalizePaykbStatus(data), raw: data };
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    logError("Payment", `Failed to check PayKB status for ${reference}`, error);
+    return { mode: "live", status: "pending", amount: null, raw: { error: msg } };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
