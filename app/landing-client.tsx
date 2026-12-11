@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import type { Route } from "next";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
 import { trackFunnel } from "@/lib/funnel-tracking";
 
@@ -51,7 +50,7 @@ export default function LandingClient({ content }: { content: GanchoContent }) {
         {/* CTA */}
         <div className="animate-fade-up relative mx-auto max-w-sm space-y-3 [animation-delay:0.3s]">
           <Link
-            href={"/mensagem" as Route}
+            href="/mensagem"
             className="group relative inline-flex min-h-[56px] w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-6 py-4 text-base font-semibold text-[#04140c] shadow-hero transition-all duration-300 hover:scale-[1.02] hover:shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg motion-reduce:transition-none motion-reduce:hover:scale-100 sm:text-lg"
           >
             <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-[650ms] ease-in-out group-hover:translate-x-full motion-reduce:hidden" />
