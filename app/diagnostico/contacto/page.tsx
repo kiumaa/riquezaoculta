@@ -1,7 +1,8 @@
 import { getFunnelContentMap } from "@/lib/storage";
 import ContactoClient from "./client";
 
-export const dynamic = "force-dynamic";
+// Só lê os textos do admin (sem dados por pedido): ISR, revalida a cada 5 min.
+export const revalidate = 300;
 
 export default async function ContactoPage() {
   const c = await getFunnelContentMap("contacto");
