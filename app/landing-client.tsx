@@ -48,7 +48,10 @@ export default function LandingClient({ content }: { content: GanchoContent }) {
 
         {/* Título: o ponto focal. Destaque = texto entre *asteriscos* no admin, ou a última frase (lib/headline.ts).
             Cada palavra sobe e aparece em cascata; em movimento reduzido aparece tudo de uma vez. */}
-        <h1 className="relative text-balance text-[clamp(2.125rem,9.2vw,2.5rem)] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-5xl md:text-[3.5rem]">
+        {/* Título e subtítulo partilham a mesma largura: o bloco mede a linha mais larga do título
+            e o subtítulo ocupa exactamente essa largura (max-w em do bloco). */}
+        <div className="relative mx-auto max-w-[8.6em] space-y-5 sm:space-y-6 text-[clamp(2.125rem,9.2vw,2.5rem)] sm:text-5xl md:text-[3.5rem]">
+        <h1 className="relative text-balance text-[1em] font-semibold leading-[1.08] tracking-[-0.025em]">
           {words.map((w, i) => (
             <span key={i}>
               <span
@@ -66,11 +69,12 @@ export default function LandingClient({ content }: { content: GanchoContent }) {
 
         {/* Subtítulo */}
         <p
-          className="animate-fade-in relative mx-auto max-w-md text-pretty text-[15px] font-normal leading-relaxed text-soft/90 sm:text-lg"
+          className="animate-fade-in relative text-pretty text-[15px] font-normal leading-relaxed text-soft/90 sm:text-lg"
           style={{ animationDelay: `${subDelay}ms` }}
         >
           {content.subtitle}
         </p>
+        </div>
 
         {/* CTA */}
         <div className="animate-fade-in relative mx-auto max-w-sm space-y-3 pt-2" style={{ animationDelay: `${ctaDelay}ms` }}>
