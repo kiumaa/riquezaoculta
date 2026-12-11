@@ -4,7 +4,7 @@ import { stripEmoji } from "@/lib/no-emoji";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useFunnelStore } from "@/lib/store/funnel-store";
-import sofiaAvatar from "@/public/ChatGPT Image 11_03_2026, 17_06_24.png";
+import sofiaAvatar from "@/public/images/sofia.jpg";
 
 type Message = { role: "user" | "assistant"; content: string };
 

@@ -1188,7 +1188,7 @@ export async function getProfileConversion(): Promise<{ profile: string; leads: 
 
 // ── Funnel content ────────────────────────────────────────────────────────────
 
-export const DEFAULT_WHATSAPP_GROUP_LINK = "https://chat.whatsapp.com/EY84u93L1uy3CSOFF6mBl7";
+export const DEFAULT_WHATSAPP_GROUP_LINK = "https://chat.whatsapp.com/HSj9B9xATDLEv48u6Kugas";
 
 export const FUNNEL_CONTENT_DEFAULTS: Record<string, Record<string, string>> = {
   // ── Funil novo (pageTypes novos, para não herdar textos antigos da BD) ──
