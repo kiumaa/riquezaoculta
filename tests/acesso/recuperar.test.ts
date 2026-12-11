@@ -1,26 +1,89 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+type Ev = { id: number; event: string; phone: string | null; reference: string | null; meta?: unknown; createdAt: string };
+let events: Ev[] = [];
+let clock = Date.parse("2026-12-11T20:00:00Z");
+
 const findLatestPaidCheckoutByPhone = vi.fn();
-vi.mock("@/lib/storage", () => ({ findLatestPaidCheckoutByPhone }));
+const sendAccessCode = vi.fn();
 
-const { findAccessByPhone } = await import("@/lib/access-recovery");
+vi.mock("@/lib/storage", () => ({
+  findLatestPaidCheckoutByPhone,
+  insertFunnelEventStrict: vi.fn(async (e: { event: string; phone?: string; reference?: string; meta?: unknown }) => {
+    events.push({ id: events.length + 1, event: e.event, phone: e.phone ?? null, reference: e.reference ?? null, meta: e.meta, createdAt: new Date(clock).toISOString() });
+  }),
+  listFunnelEvents: vi.fn(async (q: { event: string; phone?: string; since: Date; limit?: number }) =>
+    events
+      .filter(e => e.event === q.event && (!q.phone || e.phone === q.phone) && Date.parse(e.createdAt) >= q.since.getTime())
+      .reverse()
+      .slice(0, q.limit ?? 50)
+  )
+}));
+vi.mock("@/lib/communication-service", () => ({ sendAccessCode }));
+vi.mock("@/lib/recovery/jwt-secret", () => ({ getTokenSecret: () => new TextEncoder().encode("segredo-de-teste") }));
 
-describe("findAccessByPhone", () => {
-  beforeEach(() => vi.clearAllMocks());
+const { requestAccessCode, verifyAccessCode, generateCode } = await import("@/lib/access-recovery");
 
-  it("número com compra paga devolve só a referência da compra", async () => {
-    findLatestPaidCheckoutByPhone.mockResolvedValue({ reference: "ROV2-ABC", name: "Ana Teste", phone: "244923000000" });
-    expect(await findAccessByPhone("923 000 000")).toEqual({ status: "found", reference: "ROV2-ABC" });
-    expect(findLatestPaidCheckoutByPhone).toHaveBeenCalledWith("244923000000");
+const PHONE = "923 000 000";
+const checkout = { reference: "ROV2-ABC", name: "Ana", phone: "244923000000" };
+
+describe("código de acesso", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    events = [];
+    clock = Date.parse("2026-12-11T20:00:00Z");
+    sendAccessCode.mockResolvedValue(true);
+    findLatestPaidCheckoutByPhone.mockResolvedValue(checkout);
   });
 
-  it("sem compra paga não encontra nada", async () => {
+  it("gera sempre 6 dígitos", () => {
+    for (let i = 0; i < 50; i++) expect(generateCode()).toMatch(/^\d{6}$/);
+  });
+
+  it("envia o código ao número da compra e guarda só o HMAC", async () => {
+    expect(await requestAccessCode(PHONE, clock, () => "123456")).toBe("sent");
+    expect(sendAccessCode).toHaveBeenCalledWith("244923000000", "123456", expect.objectContaining({ reference: "ROV2-ABC" }));
+    const sent = events.find(e => e.event === "access_code_sent")!;
+    expect(JSON.stringify(sent.meta)).not.toContain("123456");
+  });
+
+  it("código certo devolve a referência; usado uma vez, deixa de valer", async () => {
+    await requestAccessCode(PHONE, clock, () => "123456");
+    expect(await verifyAccessCode(PHONE, "123 456", clock)).toEqual({ status: "ok", reference: "ROV2-ABC" });
+    clock += 1000;
+    expect(await verifyAccessCode(PHONE, "123456", clock)).toEqual({ status: "expired" });
+  });
+
+  it("número sem compra não envia nada", async () => {
     findLatestPaidCheckoutByPhone.mockResolvedValue(null);
-    expect(await findAccessByPhone("923000001")).toEqual({ status: "not_found" });
+    expect(await requestAccessCode("923000001", clock)).toBe("not_found");
+    expect(sendAccessCode).not.toHaveBeenCalled();
   });
 
-  it("número inválido é recusado antes de procurar", async () => {
-    expect(await findAccessByPhone("12")).toEqual({ status: "invalid_phone" });
-    expect(findLatestPaidCheckoutByPhone).not.toHaveBeenCalled();
+  it("bloqueia o código ao fim de 5 tentativas erradas", async () => {
+    await requestAccessCode(PHONE, clock, () => "123456");
+    for (let left = 4; left >= 0; left--) {
+      expect(await verifyAccessCode(PHONE, "000000", clock)).toEqual({ status: "wrong", attemptsLeft: left });
+    }
+    expect(await verifyAccessCode(PHONE, "123456", clock)).toEqual({ status: "locked" });
+  });
+
+  it("código expira ao fim de 10 minutos", async () => {
+    await requestAccessCode(PHONE, clock, () => "123456");
+    clock += 10 * 60_000 + 1;
+    expect(await verifyAccessCode(PHONE, "123456", clock)).toEqual({ status: "expired" });
+  });
+
+  it("no máximo 5 pedidos por número por hora, haja ou não compra", async () => {
+    findLatestPaidCheckoutByPhone.mockResolvedValue(null);
+    for (let i = 0; i < 5; i++) expect(await requestAccessCode(PHONE, clock)).toBe("not_found");
+    expect(await requestAccessCode(PHONE, clock)).toBe("rate_limited");
+    clock += 60 * 60_000 + 1;
+    expect(await requestAccessCode(PHONE, clock)).toBe("not_found");
+  });
+
+  it("código de outro número não serve", async () => {
+    await requestAccessCode(PHONE, clock, () => "123456");
+    expect(await verifyAccessCode("923999999", "123456", clock)).toEqual({ status: "expired" });
   });
 });

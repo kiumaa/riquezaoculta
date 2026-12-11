@@ -55,7 +55,7 @@ async function sendSms(phone: string, text: string) {
 }
 
 export async function sendAccessSms(phone: string, accessCode: string) {
-  return sendSms(phone, `Teu codigo de acesso: ${accessCode}. Usa em ${env.NEXT_PUBLIC_APP_URL}/acesso`);
+  return sendSms(phone, `Riqueza Oculta: o teu codigo de acesso e ${accessCode}. Vale 10 minutos. Nao o partilhes.`);
 }
 
 /** SMS de confirmação com o link de acesso completo (?ref=) — fallback quando o WhatsApp falha. */

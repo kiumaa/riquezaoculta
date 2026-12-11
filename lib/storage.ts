@@ -521,6 +521,64 @@ export async function insertFunnelEvent(e: {
   }
 }
 
+/**
+ * Grava um evento e falha alto se não conseguir. Para os códigos de acesso: um envio ou uma
+ * tentativa que não fica registada não pode contar como permitida (os limites vivem aqui).
+ */
+export async function insertFunnelEventStrict(e: {
+  event: FunnelEventName;
+  reference?: string | null;
+  phone?: string | null;
+  meta?: unknown;
+}): Promise<void> {
+  const phone = e.phone ? normalizePhone(e.phone) : null;
+  if (db) {
+    await db.insert(funnelEvents).values({ reference: e.reference ?? null, phone, event: e.event, meta: e.meta ?? null });
+    return;
+  }
+  const data = await readFallback();
+  const events = data.funnelEvents ?? [];
+  events.push({
+    id: events.length ? Math.max(...events.map(x => x.id)) + 1 : 1,
+    reference: e.reference ?? null,
+    phone,
+    event: e.event,
+    meta: e.meta ?? null,
+    createdAt: new Date().toISOString()
+  });
+  data.funnelEvents = events;
+  await writeFallback(data);
+}
+
+/** Eventos de um tipo desde um instante (opcionalmente de um número), do mais recente para o mais antigo. Lança em erro. */
+export async function listFunnelEvents(q: {
+  event: FunnelEventName;
+  phone?: string;
+  since: Date;
+  limit?: number;
+}): Promise<FunnelEventRecord[]> {
+  const limit = q.limit ?? 50;
+  const phone = q.phone ? normalizePhone(q.phone) : undefined;
+  if (db) {
+    const conds = [eq(funnelEvents.event, q.event), gte(funnelEvents.createdAt, q.since)];
+    if (phone) conds.push(eq(funnelEvents.phone, phone));
+    const rows = await db.select().from(funnelEvents).where(and(...conds)).orderBy(desc(funnelEvents.createdAt)).limit(limit);
+    return rows.map(r => ({
+      id: r.id,
+      reference: r.reference,
+      phone: r.phone,
+      event: r.event as FunnelEventName,
+      meta: r.meta,
+      createdAt: r.createdAt.toISOString()
+    }));
+  }
+  const data = await readFallback();
+  return (data.funnelEvents ?? [])
+    .filter(x => x.event === q.event && (!phone || x.phone === phone) && Date.parse(x.createdAt) >= q.since.getTime())
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, limit);
+}
+
 export async function hasFunnelEvent(q: { event: FunnelEventName; reference?: string; sinceMs?: number }): Promise<boolean> {
   try {
     const since = q.sinceMs !== undefined ? new Date(Date.now() - q.sinceMs) : null;

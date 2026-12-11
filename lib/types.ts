@@ -78,7 +78,7 @@ export type CheckoutRecord = {
 };
 
 export type CommunicationChannel = "whatsapp" | "sms";
-export type CommunicationType = "confirmation" | "reminder_1h" | "reminder_6h" | "abandoned" | "recovery" | "recovery_10m" | "recovery_2h";
+export type CommunicationType = "confirmation" | "reminder_1h" | "reminder_6h" | "abandoned" | "recovery" | "recovery_10m" | "recovery_2h" | "access_code";
 export type CommunicationTrigger = "auto" | "manual";
 
 export type CommunicationLog = {
@@ -119,7 +119,11 @@ export type FunnelEventName =
   | "quiz_complete"
   | "lead_submit"
   | "result_view"
-  | "offer_click";
+  | "offer_click"
+  | "access_code_request"
+  | "access_code_sent"
+  | "access_code_fail"
+  | "access_code_used";
 
 export type FunnelEventRecord = {
   id: number;

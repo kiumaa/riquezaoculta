@@ -5,7 +5,7 @@ import {
 } from "@/lib/whatsapp";
 import { channelHealth, sendMessage } from "@/lib/messaging/recovery-channel";
 import { safeFirstName } from "@/lib/messaging/names";
-import { sendRecoveryMessage, sendOrderConfirmationSms } from "@/lib/providers/sms/bulkgate";
+import { sendRecoveryMessage, sendOrderConfirmationSms, sendAccessSms } from "@/lib/providers/sms/bulkgate";
 import { insertCommunicationLog, getWhatsAppGroupLink, getOptOutStatus, markConfirmationSent } from "@/lib/storage";
 import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -59,7 +59,8 @@ const LABELS: Record<CommunicationType, string> = {
   abandoned: "Recuperação de carrinho",
   recovery: "Recuperação (SMS)",
   recovery_10m: "Recuperação — 10 min",
-  recovery_2h: "Recuperação — 2 h"
+  recovery_2h: "Recuperação — 2 h",
+  access_code: "Código de acesso (recuperar)"
 };
 
 async function record(
@@ -186,4 +187,20 @@ export async function sendRecoverySms(
   const res = await sendRecoveryMessage(phone, name, offerUrl, ctx.productName ?? currentProductName());
   await record(phone, "recovery", res.success, ctx, "sms", smsReason(res));
   return res.success;
+}
+
+/**
+ * Código de 6 dígitos para recuperar o acesso: WhatsApp e, se falhar (ou o Baileys só pôs na
+ * fila com a sessão em baixo), SMS. O texto nunca leva o link de acesso.
+ */
+export async function sendAccessCode(phone: string, code: string, ctx: CommunicationContext = {}): Promise<boolean> {
+  if ((await getOptOutStatus(phone)) === "opted_out") return false;
+  const text = `Riqueza Oculta: o teu código de acesso é *${code}*. Vale 10 minutos. Não o partilhes com ninguém.`;
+  const wa = await sendMessage({ phone, text, dedupeKey: `access-code:${phone}:${Date.now()}` });
+  await record(phone, "access_code", wa.ok, ctx, "whatsapp", wa.error, wa.queued);
+  const needsSms = !wa.ok || (wa.channel === "baileys" && !(await baileysSessionUp()));
+  if (!needsSms) return true;
+  const sms = await sendAccessSms(phone, code);
+  await record(phone, "access_code", sms.success, ctx, "sms", smsReason(sms));
+  return wa.ok || sms.success;
 }
