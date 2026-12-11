@@ -1,6 +1,7 @@
 import { logError } from "./logger";
 import { safeFirstName } from "@/lib/messaging/names";
 import { productNames } from "@/lib/catalog";
+import { pickPhrase } from "@/lib/messaging/product-phrase";
 
 /** Nome por defeito: o dos checkouts antigos (sem `catalog`), para quem ainda não o passa. */
 const DEFAULT_PRODUCT_NAME = productNames("v1").main;
@@ -164,7 +165,7 @@ export function orderConfirmationText(
 
   return `${greeting}
 
-O teu pagamento do *${productName}* foi confirmado com sucesso!
+O teu pagamento ${pickPhrase(productName, "do", "de")} *${productName}* foi confirmado com sucesso!
 O teu acesso imediato está pronto.
 
 Acede e descarrega o teu guia aqui (link pessoal):
@@ -186,8 +187,8 @@ export async function sendReferenceReminderWhatsApp(
   productName: string = DEFAULT_PRODUCT_NAME
 ): Promise<{ ok: boolean; reason?: string }> {
   const intro = timeframe === "1h" 
-    ? `Olá *${name}*, reparámos que ainda não concluíste o pagamento do teu ${productName}.`
-    : `Olá *${name}*, a tua referência para o ${productName} está quase a expirar!`;
+    ? `Olá *${name}*, reparámos que ainda não concluíste o pagamento ${pickPhrase(productName, "do teu ", "de ")}${productName}.`
+    : `Olá *${name}*, a tua referência para ${pickPhrase(productName, "o ", "")}${productName} está quase a expirar!`;
 
   const text = `${intro}
 
@@ -211,7 +212,7 @@ export async function sendAbandonedCartWhatsApp(
   name: string,
   productName: string = DEFAULT_PRODUCT_NAME
 ): Promise<{ ok: boolean; reason?: string }> {
-  const text = `Olá *${name}*! Notámos que estiveste quase a garantir o teu acesso ao *${productName}*, mas algo aconteceu com o pagamento Express. 😕
+  const text = `Olá *${name}*! Notámos que estiveste quase a garantir o teu acesso ${pickPhrase(productName, "ao", "a")} *${productName}*, mas algo aconteceu com o pagamento Express. 😕
 
 Não te preocupes, guardámos a tua reserva.
 Queres tentar de novo ou tiveste alguma dificuldade com a aprovação no telemóvel?

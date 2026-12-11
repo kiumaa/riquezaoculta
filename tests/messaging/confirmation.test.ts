@@ -55,7 +55,7 @@ describe("nome do produto na confirmação", () => {
 
   it("com o nome do catálogo v2 usa-o e não menciona 1M", () => {
     const t = orderConfirmationText("Ana", "https://x.test/acesso", undefined, "Riqueza Oculta: o método");
-    expect(t).toContain("*Riqueza Oculta: o método*");
+    expect(t).toContain("O teu pagamento de *Riqueza Oculta: o método* foi confirmado com sucesso!");
     expect(t).not.toContain("1M");
   });
 
@@ -73,10 +73,12 @@ describe("nome do produto na confirmação", () => {
       await sendReferenceReminderWhatsApp("923000111", "Ana", "E1", "R1", 2499, "1h");
       expect(JSON.stringify(sent())).toContain("Guia 1M em Uma Semana");
       await sendReferenceReminderWhatsApp("923000111", "Ana", "E1", "R1", 2499, "6h", "Riqueza Oculta: o método");
-      expect(JSON.stringify(sent())).toContain("Riqueza Oculta: o método");
+      expect(JSON.stringify(sent())).toContain("a tua referência para Riqueza Oculta: o método está quase a expirar!");
       expect(JSON.stringify(sent())).not.toContain("1M");
+      await sendReferenceReminderWhatsApp("923000111", "Ana", "E1", "R1", 2499, "1h", "Riqueza Oculta: o método");
+      expect(JSON.stringify(sent())).toContain("concluíste o pagamento de Riqueza Oculta: o método.");
       await sendAbandonedCartWhatsApp("923000111", "Ana", "Riqueza Oculta: o método");
-      expect(JSON.stringify(sent())).toContain("*Riqueza Oculta: o método*");
+      expect(JSON.stringify(sent())).toContain("o teu acesso a *Riqueza Oculta: o método*");
       expect(JSON.stringify(sent())).not.toContain("1M");
     } finally {
       vi.unstubAllEnvs();

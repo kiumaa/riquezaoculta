@@ -36,7 +36,7 @@ describe("sendOrderConfirmationSms", () => {
 describe("nome do produto nas SMS", () => {
   it("confirmação com o nome v2 (sem acentos, SMS é ASCII)", async () => {
     await sendOrderConfirmationSms("923000111", "Ana", "https://x.test/acesso?ref=R1", "Riqueza Oculta: o método");
-    expect(sentText()).toBe("Ana! Pagamento confirmado. Descarrega o teu Riqueza Oculta: o metodo aqui: https://x.test/acesso?ref=R1");
+    expect(sentText()).toBe("Ana! Pagamento confirmado. Descarrega Riqueza Oculta: o metodo aqui: https://x.test/acesso?ref=R1");
     expect(sentText()).not.toContain("1M");
   });
 
@@ -54,13 +54,13 @@ describe("nome do produto nas SMS", () => {
   it("recuperação e referências com o nome v2", async () => {
     const v2 = "Riqueza Oculta: o método";
     await sendRecoveryMessage("923000111", "Ana Silva", "u.test", v2);
-    expect(sentText()).toContain("o teu acesso ao Riqueza Oculta: o metodo continua");
+    expect(sentText()).toContain("o teu acesso a Riqueza Oculta: o metodo continua reservado");
     fetchMock.mockClear();
     await sendPaymentReferenceSms("923000111", "Ana", "E1", "R1", 2499, v2);
-    expect(sentText()).toContain("a tua referencia Riqueza Oculta: o metodo:");
+    expect(sentText()).toContain("a tua referencia de Riqueza Oculta (o metodo): Entidade");
     fetchMock.mockClear();
     await sendReferenceReminderSms("923000111", "Ana", "E1", "R1", 2499, "1h", v2);
-    expect(sentText()).toContain("A tua ref Riqueza Oculta: o metodo:");
+    expect(sentText()).toContain("A tua ref de Riqueza Oculta (o metodo): Entidade");
     for (const c of fetchMock.mock.calls) expect(JSON.parse(c[1].body).text).not.toContain("1M");
   });
 });
