@@ -15,7 +15,7 @@ const schema = z.object({
   name: z.string().min(2).max(80),
   phone: z.string().min(7).max(24),
   expressPhone: z.string().min(9).max(15),
-  product: z.enum(["ebook", "quiz", "ebook_upsell"]).default("ebook"),
+  product: z.enum(["ebook", "ebook_upsell"]).default("ebook"), // "quiz" já não se vende (as compras antigas continuam a ser entregues)
   orderBump: z.number().min(0).max(5000).optional(),
   ab: z.record(z.string()).optional(),
   affiliateToken: z.string().max(32).optional(),

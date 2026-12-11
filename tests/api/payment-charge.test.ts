@@ -46,6 +46,18 @@ beforeEach(() => {
 });
 
 describe("POST /api/payment/charge", () => {
+  it("product=quiz numa cobrança nova → 400, sem chamar o serviço", async () => {
+    const res = await POST(
+      new NextRequest("http://localhost/api/payment/charge", {
+        method: "POST",
+        body: JSON.stringify({ ...body, product: "quiz" }),
+        headers: { "content-type": "application/json" }
+      })
+    );
+    expect(res.status).toBe(400);
+    expect(service.createOrReuseModalCharge).not.toHaveBeenCalled();
+  });
+
   it("produto já pago por este browser → 200 { paidReference }, sem modalUrl", async () => {
     service.createOrReuseModalCharge.mockResolvedValue({ paidReference: "ROV2-PAID" });
     const res = await POST(req("ro_checkout=tok"));
