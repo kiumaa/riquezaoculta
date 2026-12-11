@@ -24,14 +24,14 @@ A Vercel no plano Hobby só permite cron **diário**. O scheduler real é o **cr
    vão receber recuperação nesta execução (assim quem já pagou, p.ex. no ATM, não recebe
    mensagem), depois referências legadas, depois o resto. Fluxo modal consulta a PayKB; fluxo legado
    consulta a KB (API Ultra). Quem pagou é finalizado (acesso, confirmação, Purchase).
-3. **Recuperação por WhatsApp** (10 min e 2 h, via Baileys). **Saltada** quando o canal está
-   desligado ou o estado é desconhecido, e não envia nada sem `BAILEYS_API_URL`. Respeita
-   horas de silêncio (23h00–07h00 de Luanda), opt-outs, máximo 2 mensagens por telefone a cada
-   7 dias e 10 mensagens por execução.
-4. **Alertas humanos** (Pushcut) para checkouts modal `pending` há 3 min a 1 h — só com a
+3. **Saúde do canal / alerta de canal em baixo:** consulta o `/health` do Baileys; se estiver
+   desligado, alerta Pushcut (no máximo 1 por hora). Sem `BAILEYS_API_URL` não há verificação.
+4. **Recuperação por WhatsApp** (10 min e 2 h, via Baileys). **Saltada** quando, com o Baileys
+   configurado, o canal está desligado ou o estado é desconhecido; sem `BAILEYS_API_URL` corre mas
+   não envia nada. Respeita horas de silêncio (23h00–07h00 de Luanda), opt-outs, máximo 2 mensagens
+   por telefone a cada 7 dias e 10 mensagens por execução.
+5. **Alertas humanos** (Pushcut) para checkouts modal `pending` há 3 min a 1 h — só com a
    definição `humanCloseEnabled` ligada; no máximo 1 por checkout.
-5. **Saúde do canal / alerta de canal em baixo:** consulta o `/health` do Baileys; se estiver
-   desligado, alerta Pushcut (no máximo 1 por hora).
 6. **Reenvio de confirmações** a clientes que pagaram e ainda não têm confirmação enviada
    (idade mínima 5 min desde o pagamento, últimas 48 h, com orçamento de tempo de 25 s).
 

@@ -85,7 +85,7 @@ node scripts/test_pendings.ts
 ```
 PAYKB_SECRET_KEY        (chave secreta PayKB v1, Bearer)
 PAYKB_WEBHOOK_SECRET    (secret de assinatura do webhook)
-JWT_SECRET              (cookie de posse e link de retoma)
+JWT_SECRET              (obrigatório em produção: cookie de posse e link de retoma)
 BAILEYS_API_URL / BAILEYS_API_KEY   (recuperação; ver docs/baileys-contract.md)
 ```
 
@@ -109,10 +109,12 @@ Admin → Definições → fluxo de pagamento. Por defeito `legacy`. `modal` pas
 ### Testar pagamento novo (override por browser)
 
 Admin → Definições → **"Testar pagamento novo neste browser"**. Define o cookie `ro_pay_flow`
-(`modal`, `legacy`, ou `off` para o apagar), httpOnly, 2 h. O cookie ganha sobre a definição
+(a API aceita `modal`, `legacy` e `off` para o apagar; a UI do admin só oferece `modal` e `off`), httpOnly, 2 h. O cookie ganha sobre a definição
 `paymentFlow` **só nesse browser**, por isso dá para testar o modal com o interruptor ainda em `legacy`.
 
 ### Validar com um pagamento real mínimo
+
+O preço é calculado no servidor a partir das definições; o produto mais barato (o quiz, `priceQuiz`, 1000 Kz por defeito em Definições) serve de pagamento mínimo de teste.
 
 1. Com o override a `modal`, faz um checkout no site.
 2. Paga o valor mínimo por **Express** e noutro teste por **Referência**.
@@ -125,10 +127,12 @@ Admin → Definições → **"Testar pagamento novo neste browser"**. Define o c
 Cookie assinado (JWT, 2 h, httpOnly) com as últimas 5 references criadas por este browser. Serve de
 prova de posse: "Tentar outra vez" só reutiliza um checkout `pending` se a reference estiver neste cookie.
 Se faltar (outro browser, expirou), cria-se um checkout novo; não é erro.
+Sem `JWT_SECRET` em produção o cookie não é assinado (não há reutilização de cobrança) e os
+tokens de retoma falham, por isso os links de recuperação não são gerados e a recuperação não envia.
 
 ### Modo simulado
 
-Sem `PAYKB_SECRET_KEY`, **fora de produção**, a cobrança devolve `mode: "simulated"` e abre
+Sem `PAYKB_SECRET_KEY`, **fora de produção**, a cobrança responde `{ reference, modalUrl }` com `modalUrl` a apontar para
 `/checkout/simulado?ref=...` (nada é cobrado). **Em produção** sem a chave a cobrança falha
 (`/api/payment/charge` responde 502) — nunca finge sucesso.
 
@@ -138,7 +142,7 @@ Sem `PAYKB_SECRET_KEY`, **fora de produção**, a cobrança devolve `mode: "simu
 
 A migração `db/migrations/0003_funnel_events_optouts.sql` cria `funnel_events` e `messaging_optouts`
 (aditiva, `IF NOT EXISTS`, idempotente). Tem de estar aplicada em produção **antes do deploy**.
-Comando (do uso do `scripts/apply-sql.mjs`):
+Comando (conforme o uso de `scripts/apply-sql.mjs`):
 
 ```bash
 DATABASE_URL=... node scripts/apply-sql.mjs db/migrations/0003_funnel_events_optouts.sql

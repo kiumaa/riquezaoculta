@@ -12,12 +12,13 @@ Variáveis no site (só nomes): `BAILEYS_API_URL` (URL base, sem barra final) e 
 
 - Header: `Authorization: Bearer <BAILEYS_API_KEY>` e `Content-Type: application/json`.
 - Corpo: `{ "to": "2449XXXXXXXX", "text": "...", "dedupeKey": "<reference>:<passo>" }`
-  (`to` já normalizado, formato `244` + 9 dígitos).
+  (`to`: só dígitos, normalizado por `normalizePhone`; normalmente `244` + 9 dígitos).
 - Resposta: **200 ou 202** quando a mensagem ficou na fila (o site trata ambos como sucesso;
   qualquer outro código é falha). Resposta sugerida: `202 { "queued": true, "id": "..." }`.
 - **Idempotência obrigatória:** um `dedupeKey` repetido devolve 200/202 **sem enviar outra vez**.
-  O site repete pedidos em caso de timeout (5 s) e não tem fallback para o OpenWA, por isso uma
-  duplicação aqui seria mensagem dupla ao cliente.
+  Não há repetição dentro do mesmo pedido; um mesmo `dedupeKey` volta a chegar numa execução
+  posterior do cron ou no reenvio de confirmações (por exemplo após um timeout de 5 s). Sem fallback
+  para o OpenWA, uma duplicação aqui seria mensagem dupla ao cliente.
 - O pedido tem de responder em menos de 5 s (timeout do site). Pôr na fila e responder logo.
 
 ### `GET {BAILEYS_API_URL}/health`
@@ -63,7 +64,7 @@ automaticamente (ainda não existe esse endpoint no site).
 
 | Situação | Recuperação (10 min / 2 h) | Confirmação de compra |
 |---|---|---|
-| `BAILEYS_API_URL` ausente | Não envia nada (o OpenWA nunca é usado para recuperação) | Sai pelo OpenWA, sem SMS adicional |
+| `BAILEYS_API_URL` ausente | Não envia nada (o OpenWA nunca é usado para recuperação) | Sai pelo OpenWA; só um envio OpenWA bem-sucedido dispensa o SMS (se o OpenWA falhar, sai por SMS) |
 | Baileys configurado e a funcionar | Enfileira no Baileys | Enfileira no Baileys |
 | Baileys configurado mas `/send` falha | Falha registada, sem fallback; tenta noutra execução se ainda dentro da janela | Sem fallback para o OpenWA (evita duplicação); sai por SMS com o mesmo link; se tudo falhar o cron reenvia |
 | Baileys configurado, sessão em baixo (`/health` com `connected` diferente de `true`) | O cron salta a recuperação e envia alerta Pushcut (máx. 1 por hora) | Aceite na fila **e também** SMS com o mesmo link |
