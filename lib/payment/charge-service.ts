@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { createModalCharge } from "@/lib/providers/payment/paykb";
 import { computeCharge } from "@/lib/payment/pricing";
+import { isAllowedModalUrl } from "@/lib/payment/modal-url";
 import { verifyResumeToken } from "@/lib/recovery/resume-token";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
 import { logError } from "@/lib/logger";
@@ -50,7 +51,7 @@ function storedModalUrl(c: CheckoutRecord): string | null {
   const p = c.providerPayload;
   if (!p || typeof p !== "object") return null;
   const rec = p as { flow?: unknown; modalUrl?: unknown };
-  return rec.flow === "modal" && typeof rec.modalUrl === "string" && rec.modalUrl ? rec.modalUrl : null;
+  return rec.flow === "modal" && typeof rec.modalUrl === "string" && isAllowedModalUrl(rec.modalUrl) ? rec.modalUrl : null;
 }
 
 function samePhone(a: string, b: string): boolean {
@@ -158,6 +159,15 @@ export async function createOrReuseModalCharge(
       logError("Payment", `Falha ao marcar checkout ${reference} como failed`, err)
     );
     throw error;
+  }
+
+  // O URL vai para um <iframe> no nosso domínio: só hosts PayKB conhecidos (ou o simulador fora de produção).
+  if (!isAllowedModalUrl(charge.modalUrl)) {
+    logError("Payment", `modalUrl recusado para ${reference} (host fora da allowlist)`);
+    await updateCheckoutStatus(reference, "failed", { reason: "modal_url_not_allowed" }).catch(err =>
+      logError("Payment", `Falha ao marcar checkout ${reference} como failed`, err)
+    );
+    throw new Error("PayKB devolveu um modalUrl fora da allowlist");
   }
 
   await updateCheckoutStatus(reference, "pending", { modalUrl: charge.modalUrl, charge: charge.raw });
