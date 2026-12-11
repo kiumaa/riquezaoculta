@@ -79,4 +79,41 @@ describe("trackFunnel", () => {
     const { trackFunnel } = await import("@/lib/funnel-tracking");
     expect(() => trackFunnel("quiz_start")).not.toThrow();
   });
+
+  it("dedupe em memória quando o sessionStorage rebenta", async () => {
+    const boom = () => { throw new Error("blocked"); };
+    Object.assign(globalThis, { sessionStorage: { getItem: boom, setItem: boom, removeItem: boom } });
+    const { trackFunnel } = await import("@/lib/funnel-tracking");
+    trackFunnel("hook_view");
+    trackFunnel("hook_view");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("não rebenta se o pixel lançar erro", async () => {
+    trackEvent.mockImplementation(() => { throw new Error("pixel"); });
+    const { trackFunnel } = await import("@/lib/funnel-tracking");
+    expect(() => trackFunnel("vsl_play")).not.toThrow();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("getVisitorId fallbacks", () => {
+  it("mantém o mesmo id quando o localStorage rebenta", async () => {
+    const boom = () => { throw new Error("blocked"); };
+    Object.assign(globalThis, { localStorage: { getItem: boom, setItem: boom, removeItem: boom } });
+    const { getVisitorId } = await import("@/lib/funnel-tracking");
+    const a = getVisitorId();
+    expect(getVisitorId()).toBe(a);
+  });
+
+  it("sem crypto.randomUUID usa id simples válido", async () => {
+    const orig = crypto.randomUUID;
+    Object.defineProperty(crypto, "randomUUID", { value: undefined, configurable: true });
+    try {
+      const { getVisitorId } = await import("@/lib/funnel-tracking");
+      expect(getVisitorId()).toMatch(/^[a-z0-9-]{8,64}$/);
+    } finally {
+      Object.defineProperty(crypto, "randomUUID", { value: orig, configurable: true });
+    }
+  });
 });

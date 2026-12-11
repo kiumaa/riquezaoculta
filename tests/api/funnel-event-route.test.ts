@@ -61,4 +61,17 @@ describe("/api/funnel-event", () => {
   it("400 com visitorId inválido", async () => {
     expect((await POST(req({ event: "vsl_50", visitorId: "CURTO" }))).status).toBe(400);
   });
+
+  it("400 com visitorId de 65 caracteres", async () => {
+    expect((await POST(req({ event: "vsl_50", visitorId: "a".repeat(65) }))).status).toBe(400);
+  });
+
+  it("400 com corpo que não é JSON", async () => {
+    const bad = new NextRequest("http://localhost/api/funnel-event", {
+      method: "POST",
+      headers: { "x-forwarded-for": `10.1.0.${++ipSeq}` },
+      body: "isto nao e json"
+    });
+    expect((await POST(bad)).status).toBe(400);
+  });
 });
