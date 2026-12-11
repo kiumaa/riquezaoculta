@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { bumpDeliverableId, checkoutCopy, mainDeliverableId } from "@/lib/catalog";
+import { bumpDeliverableId, checkoutCopy, mainDeliverableId, paidCheckoutView } from "@/lib/catalog";
 
 vi.mock("@/lib/db", () => ({ db: null }));
 
@@ -14,7 +14,7 @@ describe("checkoutCopy", () => {
     expect(copy.mainName).toBe("Riqueza Oculta: o método");
     expect(copy.mainCover).toBe("riqueza");
     expect(copy.bumpCover).toBe("guia1m");
-    expect(copy.bumpTitle).toBe("+999 Kz · 1M em Uma Semana");
+    expect(copy.bumpTitle).toBe("Junta o 1M em Uma Semana");
     expect(copy.bumpSubtitle).toBe("Acelera: lança uma renda extra em 7 dias.");
     expect(copy.benefit1).toBe("Acesso imediato ao método Riqueza Oculta");
   });
@@ -49,5 +49,51 @@ describe("ids dos entregáveis por catálogo", () => {
   it("v1: principal guia1m, bump riqueza", () => {
     expect(mainDeliverableId("v1")).toBe("guia1m");
     expect(bumpDeliverableId("v1")).toBe("riqueza");
+  });
+});
+
+describe("paidCheckoutView (ecrã de sucesso do checkout)", () => {
+  const v2Items = [
+    { id: "riqueza", title: "Riqueza Oculta: o método" },
+    { id: "guia1m", title: "Bónus: 1M em Uma Semana" }
+  ];
+
+  it("sem resposta do verify (DB em baixo, sem ref) → texto neutro, sem capa e sem bump", () => {
+    for (const r of [null, undefined, {}, { paid: false, items: [], catalog: null }, { paid: true, items: v2Items }]) {
+      const v = paidCheckoutView(r);
+      expect(v.heading).toBe("Bem-vindo!");
+      expect(v.mainLabel).toBe("Descarregar o teu guia");
+      expect(v.mainCover).toBeNull();
+      expect(v.bump).toBeNull();
+    }
+  });
+
+  it("compra v1 antiga → nomes e capa do 1M, nunca do Riqueza Oculta como principal", () => {
+    const v = paidCheckoutView({ paid: true, catalog: "v1", items: [{ id: "guia1m", title: "Guia 1M em Uma Semana" }] });
+    expect(v.heading).toBe("Bem-vindo ao Guia 1M em Uma Semana!");
+    expect(v.mainLabel).toBe("Descarregar Guia 1M em Uma Semana");
+    expect(v.mainCover).toBe("guia1m");
+    expect(v.bump).toBeNull();
+  });
+
+  it("compra v1 com bump → botão de bónus para riqueza", () => {
+    const v = paidCheckoutView({
+      paid: true,
+      catalog: "v1",
+      items: [{ id: "guia1m", title: "Guia 1M em Uma Semana" }, { id: "riqueza", title: "Bónus: Riqueza Oculta" }]
+    });
+    expect(v.bump).toEqual({ id: "riqueza", label: "Descarregar Bónus: Riqueza Oculta" });
+  });
+
+  it("compra v2 com bump → principal Riqueza Oculta e bónus 1M, vindo do verify (não do estado em memória)", () => {
+    const v = paidCheckoutView({ paid: true, catalog: "v2", items: v2Items });
+    expect(v.heading).toBe("Bem-vindo ao Riqueza Oculta: o método!");
+    expect(v.mainCover).toBe("riqueza");
+    expect(v.bump).toEqual({ id: "guia1m", label: "Descarregar Bónus: 1M em Uma Semana" });
+  });
+
+  it("compra v2 sem bump → sem botão de bónus", () => {
+    const v = paidCheckoutView({ paid: true, catalog: "v2", items: [v2Items[0]] });
+    expect(v.bump).toBeNull();
   });
 });

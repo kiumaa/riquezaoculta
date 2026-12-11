@@ -112,7 +112,6 @@ const PAYMENT_FIELDS = [
   { key: "support_label",         label: "Texto de Suporte WA (label)",       rows: 2 },
   { key: "support_cta",           label: "Texto Botão Suporte WA",            rows: 1 },
   { key: "support_context",       label: "Contexto Suporte (sub-texto)",       rows: 1 },
-  { key: "benefit_1",             label: "Benefício 1 (pós-compra)",          rows: 1 },
   { key: "benefit_2",             label: "Benefício 2 (pós-compra)",          rows: 1 },
   { key: "benefit_3",             label: "Benefício 3 (pós-compra)",          rows: 1 },
   { key: "quick_reply_1",         label: "Resposta Rápida 1 (chat Sofia)",    rows: 1 },
@@ -123,8 +122,6 @@ const PAYMENT_FIELDS = [
   { key: "vip_context_payment",   label: "Contexto VIP (durante pagamento)",  rows: 2 },
   { key: "vip_context_confirmed", label: "Contexto VIP (pós-confirmação)",    rows: 2 },
   { key: "countdown_text",        label: "Texto do Relógio (Escassez)",       rows: 1 },
-  { key: "order_bump_title",      label: "Título do Bónus (Order Bump)",      rows: 1 },
-  { key: "order_bump_subtitle",   label: "Descrição do Bónus",                rows: 2 },
   { key: "order_bump_label",      label: "Etiqueta do Bónus (ex: Oferta Única)", rows: 1 },
 ];
 

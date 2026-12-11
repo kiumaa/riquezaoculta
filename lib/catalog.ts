@@ -62,7 +62,7 @@ const V1_COPY: Omit<CheckoutCopy, "mainCover" | "bumpCover"> = {
 /** Valores v2 por omissão (iguais aos defaults de `produto` em lib/storage). */
 const V2_FALLBACK: Omit<CheckoutCopy, "mainCover" | "bumpCover"> = {
   mainName: NAMES.v2.main,
-  bumpTitle: `+{preço} · ${NAMES.v2.bump}`,
+  bumpTitle: `Junta o ${NAMES.v2.bump}`,
   bumpSubtitle: "Acelera: lança uma renda extra em 7 dias.",
   benefit1: "Acesso imediato ao método Riqueza Oculta"
 };
@@ -86,5 +86,49 @@ export function checkoutCopy(catalog: Catalog, produto: Record<string, string>):
     bumpSubtitle: pick("bump_subtitle", V2_FALLBACK.bumpSubtitle),
     benefit1: pick("benefit_1", V2_FALLBACK.benefit1),
     ...covers
+  };
+}
+
+export type PaidCheckoutView = {
+  heading: string;
+  mainLabel: string;
+  /** Capa do principal; null enquanto o catálogo da compra não é conhecido. */
+  mainCover: CatalogItemId | null;
+  /** Botão do bónus, só se o verify disser que o bump foi pago. */
+  bump: { id: CatalogItemId; label: string } | null;
+};
+
+const NEUTRAL_VIEW: PaidCheckoutView = {
+  heading: "Bem-vindo!",
+  mainLabel: "Descarregar o teu guia",
+  mainCover: null,
+  bump: null
+};
+
+/**
+ * Textos do ecrã de sucesso do checkout a partir da resposta de /api/payment/verify/<ref>.
+ * Segue o catálogo da COMPRA (um comprador v1 vê o 1M), nunca o atual. Sem resposta válida
+ * (a carregar, sem ref, erro) devolve texto neutro: nenhum botão nomeia um produto que o
+ * download não serve.
+ */
+export function paidCheckoutView(verify: unknown): PaidCheckoutView {
+  if (!verify || typeof verify !== "object") return NEUTRAL_VIEW;
+  const v = verify as { paid?: unknown; catalog?: unknown; items?: unknown };
+  if (v.paid !== true || (v.catalog !== "v1" && v.catalog !== "v2") || !Array.isArray(v.items)) return NEUTRAL_VIEW;
+  const catalog: Catalog = v.catalog;
+  const items = v.items.filter(
+    (it): it is { id: string; title: string } =>
+      !!it && typeof it === "object" && typeof (it as { id?: unknown }).id === "string" && typeof (it as { title?: unknown }).title === "string"
+  );
+  const mainId = mainDeliverableId(catalog);
+  const main = items.find(it => it.id === mainId);
+  if (!main) return NEUTRAL_VIEW;
+  const bumpId = bumpDeliverableId(catalog);
+  const bump = items.find(it => it.id === bumpId);
+  return {
+    heading: `Bem-vindo ao ${NAMES[catalog].main}!`,
+    mainLabel: `Descarregar ${main.title}`,
+    mainCover: mainId,
+    bump: bump ? { id: bumpId, label: `Descarregar ${bump.title}` } : null
   };
 }

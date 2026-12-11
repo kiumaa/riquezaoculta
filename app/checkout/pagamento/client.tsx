@@ -21,7 +21,7 @@ import { formatPriceKz } from "@/lib/format";
 import { SocialProofBar } from "@/components/funnel/social-proof-bar";
 import { ChatWidget } from "@/components/funnel/chat-widget";
 import { ModalPay } from "@/components/checkout/modal-pay";
-import { CURRENT_CATALOG, checkoutCopy, productNames } from "@/lib/catalog";
+import { CURRENT_CATALOG, checkoutCopy, paidCheckoutView, productNames } from "@/lib/catalog";
 import dynamic from "next/dynamic";
 import animationData from "@/assets/Future tech Ui.json";
 import Link from "next/link";
@@ -79,7 +79,6 @@ type PaymentContent = {
   support_label: string;
   support_cta: string;
   support_context: string;
-  benefit_1: string;
   benefit_2: string;
   benefit_3: string;
   quick_replies: string[];
@@ -90,8 +89,6 @@ type PaymentContent = {
   testimonial_2_name: string; testimonial_2_text: string; testimonial_2_stars: string;
   testimonial_3_name: string; testimonial_3_text: string; testimonial_3_stars: string;
   countdown_text: string;
-  order_bump_title: string;
-  order_bump_subtitle: string;
   order_bump_label: string;
 };
 
@@ -182,6 +179,23 @@ function CheckoutPagamentoInner({
   const contentName = product === "quiz" ? QUIZ_CONTENT_NAME : copy.mainName;
 
   const isProductPaid = product === "quiz" ? quizPaid : ebookPaid;
+
+  // Ecrã de sucesso: nomes, capa e botões seguem o catálogo da COMPRA (verify), não o atual.
+  // `ebookPaid` é persistido e pode ser de uma compra v1 antiga; até o verify responder, texto neutro.
+  const [paidVerify, setPaidVerify] = useState<unknown>(null);
+  useEffect(() => {
+    if (!isProductPaid || product === "quiz" || !paymentReference) {
+      setPaidVerify(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(`/api/payment/verify/${encodeURIComponent(paymentReference)}`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (!cancelled) setPaidVerify(d); })
+      .catch(() => { if (!cancelled) setPaidVerify(null); });
+    return () => { cancelled = true; };
+  }, [isProductPaid, product, paymentReference]);
+  const paidView = paidCheckoutView(paidVerify);
 
   useEffect(() => {
     if (!isProductPaid && paymentStatus === "paid") {
@@ -573,7 +587,7 @@ function CheckoutPagamentoInner({
                 {isQuiz ? "Análise Desbloqueada" : "Acesso libertado"}
               </p>
               <h1 className="text-2xl font-semibold leading-tight sm:text-3xl">
-                {isQuiz ? "Relatório Desbloqueado!" : `Bem-vindo ao ${copy.mainName}!`}
+                {isQuiz ? "Relatório Desbloqueado!" : paidView.heading}
               </h1>
               <p className="text-sm leading-relaxed text-soft">
                 {isQuiz 
@@ -582,15 +596,17 @@ function CheckoutPagamentoInner({
               </p>
             </div>
 
-            <div className="mx-auto w-44 drop-shadow-[0_24px_48px_rgba(32,230,126,0.18)] sm:w-52">
-              {isQuiz ? (
-                <div className="w-40 h-40 mx-auto">
-                  <Lottie animationData={animationData} loop={true} />
-                </div>
-              ) : (
-                <Image src={COVERS[copy.mainCover]} alt={copy.mainName} className="w-full rounded-lg object-contain" />
-              )}
-            </div>
+            {(isQuiz || paidView.mainCover) && (
+              <div className="mx-auto w-44 drop-shadow-[0_24px_48px_rgba(32,230,126,0.18)] sm:w-52">
+                {isQuiz ? (
+                  <div className="w-40 h-40 mx-auto">
+                    <Lottie animationData={animationData} loop={true} />
+                  </div>
+                ) : paidView.mainCover ? (
+                  <Image src={COVERS[paidView.mainCover]} alt="" className="w-full rounded-lg object-contain" />
+                ) : null}
+              </div>
+            )}
 
             <div className="mx-auto w-full max-w-sm space-y-3">
               {isQuiz ? (
@@ -603,10 +619,11 @@ function CheckoutPagamentoInner({
                     VER RELATÓRIO COMPLETO
                   </span>
                 </Link>
-              ) : (
+              ) : paymentReference ? (
                 <>
+                  {/* Sem `item`: o servidor serve o principal do catálogo desta compra. */}
                   <a
-                    href={`/api/download/${paymentReference}`}
+                    href={`/api/download/${encodeURIComponent(paymentReference)}`}
                     className="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brandDark via-brand to-accent px-6 py-4 text-sm font-bold uppercase tracking-wider text-[#04140c] transition-all duration-300 hover:scale-[1.02] hover:shadow-glow"
                   >
                     <span className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-[650ms] ease-in-out group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent" />
@@ -616,12 +633,12 @@ function CheckoutPagamentoInner({
                         <polyline points="7 10 12 15 17 10"/>
                         <line x1="12" y1="15" x2="12" y2="3"/>
                       </svg>
-                      DESCARREGAR {copy.mainName.toUpperCase()}
+                      {paidView.mainLabel}
                     </span>
                   </a>
-                  {orderBumpChecked && (
+                  {paidView.bump && (
                     <a
-                      href={`/api/download/${paymentReference}?item=${copy.bumpCover}`}
+                      href={`/api/download/${encodeURIComponent(paymentReference)}?item=${paidView.bump.id}`}
                       className="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl border border-yellow-400/40 bg-yellow-400/[0.10] px-6 py-4 text-sm font-bold uppercase tracking-wider text-yellow-300 transition-all duration-300 hover:scale-[1.02]"
                     >
                       <span className="relative flex items-center gap-2">
@@ -630,12 +647,12 @@ function CheckoutPagamentoInner({
                           <polyline points="7 10 12 15 17 10"/>
                           <line x1="12" y1="15" x2="12" y2="3"/>
                         </svg>
-                        DESCARREGAR BÓNUS: {names.bump.toUpperCase()}
+                        {paidView.bump.label}
                       </span>
                     </a>
                   )}
                 </>
-              )}
+              ) : null}
 
               <div className="space-y-1">
                 <a

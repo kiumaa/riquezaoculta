@@ -51,7 +51,8 @@ describe("textos do funil novo (defaults)", () => {
     expect(c.subtitle).toBeTruthy();
     const p = await getFunnelContentMap("produto");
     expect(p.main_name).toBe("Riqueza Oculta: o método");
-    expect(p.bump_title).toBe("+999 Kz · 1M em Uma Semana");
+    expect(p.bump_title).toBe("Junta o 1M em Uma Semana");
+    expect(p.bump_title).not.toMatch(/Kz|999/);
     expect(p.bump_subtitle).toBe("Acelera: lança uma renda extra em 7 dias.");
     expect(p.benefit_1).toBe("Acesso imediato ao método Riqueza Oculta");
   });

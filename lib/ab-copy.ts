@@ -50,14 +50,11 @@ export const AB_COPY = {
     subtitle:
       "Conversas reais de quem comprou o Guia e aplicou. O próximo print aqui podes ser tu."
   },
+  // Nome do produto, bump e 1.º benefício vêm de `produto` (lib/catalog checkoutCopy), nunca daqui.
   checkout: {
-    benefit_1: "Acesso imediato ao Guia 1M em Uma Semana (logo após pagar)",
     benefit_2: "Entrada no Grupo VIP no WhatsApp com os outros alunos",
     benefit_3: "7 dias de garantia — ou devolvemos tudo",
     countdown_text: "O preço promocional segura por:",
-    order_bump_title: "SIM! Quero também o Guia Riqueza Oculta",
-    order_bump_subtitle:
-      "Só nesta página: por +{preço} levas as estratégias avançadas para encontrar dinheiro que já é teu. Quando saíres do checkout, esta oferta desaparece.",
     order_bump_label: "Só aqui, só agora"
   }
 };

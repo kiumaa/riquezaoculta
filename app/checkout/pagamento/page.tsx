@@ -55,7 +55,6 @@ export default async function CheckoutPagamentoPage({
         support_label:         c.support_label         ?? "Precisas de ajuda para pagar? Tem alguma dúvida?",
         support_cta:           c.support_cta           ?? "Falar com a equipa no WhatsApp",
         support_context:       c.support_context       ?? "Atendimento humano imediato",
-        benefit_1:             c.benefit_1             ?? "Download imediato do Guia Definitivo",
         benefit_2:             c.benefit_2             ?? "Acesso ao Grupo VIP no WhatsApp",
         benefit_3:             c.benefit_3             ?? "Garantia de 7 dias sem risco",
         quick_replies: [
@@ -77,8 +76,6 @@ export default async function CheckoutPagamentoPage({
         testimonial_3_text:  c.testimonial_3_text  ?? "Conteúdo directo ao ponto. Sem teorias, só estratégias que funcionam mesmo.",
         testimonial_3_stars: c.testimonial_3_stars ?? "5",
         countdown_text:      c.countdown_text      ?? "A tua reserva expira em:",
-        order_bump_title:    c.order_bump_title    ?? "SIM! Quero adicionar o Guia Riqueza Oculta à minha encomenda",
-        order_bump_subtitle: c.order_bump_subtitle ?? "Por apenas mais {preço}, descobre como encontrar o dinheiro que estás a deixar na mesa.",
         order_bump_label:    c.order_bump_label    ?? "Oferta Única",
       }}
     />
