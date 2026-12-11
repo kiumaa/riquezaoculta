@@ -15,6 +15,7 @@ vi.mock("@/lib/storage", () => storage);
 vi.mock("@/lib/providers/payment/paykb", () => paykb);
 
 import { chargeBodySchema, createOrReuseModalCharge } from "@/lib/payment/charge-service";
+import { extractMetaMatch } from "@/lib/capi";
 import { signResumeToken } from "@/lib/recovery/resume-token";
 
 const base = { name: "Ana Silva", phone: "923 000 000", product: "ebook" as const, orderBump: false };
@@ -72,12 +73,13 @@ describe("createOrReuseModalCharge", () => {
     const order: string[] = [];
     storage.insertCheckout.mockImplementation(async () => { order.push("insert"); });
     paykb.createModalCharge.mockImplementation(async () => { order.push("paykb"); return { mode: "live", modalUrl: "https://pay.example/m/new", raw: { id: 1 } }; });
-    const r = await createOrReuseModalCharge(base, { ip: "1.2.3.4", userAgent: "UA" });
+    const r = await createOrReuseModalCharge({ ...base, fbp: "fb.1.123", fbc: "fb.1.456" }, { ip: "1.2.3.4", userAgent: "UA" });
     expect(order).toEqual(["insert", "paykb"]);
     const rec = storage.insertCheckout.mock.calls[0][0];
     expect(rec.entity).toBe("modal");
     expect(rec.phone).toBe("244923000000");
     expect(rec.providerPayload).toMatchObject({ flow: "modal", product: "ebook", orderBump: false, clientIpAddress: "1.2.3.4", clientUserAgent: "UA" });
+    expect(extractMetaMatch(rec.providerPayload)).toEqual({ fbp: "fb.1.123", fbc: "fb.1.456", clientIpAddress: "1.2.3.4", clientUserAgent: "UA" });
     expect(storage.updateCheckoutStatus).toHaveBeenCalledWith(r.reference, "pending", { modalUrl: "https://pay.example/m/new", charge: { id: 1 } });
     expect(storage.insertFunnelEvent).toHaveBeenCalledWith({ event: "pay_click", reference: r.reference, phone: "244923000000" });
   });

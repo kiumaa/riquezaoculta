@@ -104,6 +104,8 @@ export async function createOrReuseModalCharge(
       fbc: input.fbc,
       clientIpAddress: meta.ip,
       clientUserAgent: meta.userAgent,
+      // Mesma forma que a rota legada: lida por extractMetaMatch para o Purchase do CAPI.
+      _mq: { fbp: input.fbp, fbc: input.fbc, clientIpAddress: meta.ip, clientUserAgent: meta.userAgent },
       ...(recoveredFrom ? { recoveredFrom } : {})
     },
     affiliateToken: input.affiliateToken ?? null,
