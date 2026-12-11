@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8" />
+<title>Capa: Riqueza Oculta, O Método</title>
+<style>
+  /* Inter vem do @fontsource já instalado (sem rede). */
+  @font-face { font-family: "InterCapa"; font-weight: 400; src: url("../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "InterCapa"; font-weight: 500; src: url("../../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "InterCapa"; font-weight: 600; src: url("../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "InterCapa"; font-weight: 800; src: url("../../node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2") format("woff2"); }
+
+  :root {
+    --bg: #030806;
+    --brand: #20e67e;
+    --brand-dark: #15b663;
+    --brand-bright: #9bffcb;
+    --ink: #ebfff3;
+    --w: 360px;
+    --h: 540px;
+    --depth: 40px;
+  }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body { font-family: "InterCapa", sans-serif; -webkit-font-smoothing: antialiased; }
+
+  /* ── Capa plana ── */
+  .cover {
+    position: relative;
+    width: var(--w);
+    height: var(--h);
+    overflow: hidden;
+    background:
+      radial-gradient(120% 70% at 50% 8%, rgba(32, 230, 126, 0.16), transparent 60%),
+      radial-gradient(90% 50% at 50% 100%, rgba(21, 182, 99, 0.12), transparent 70%),
+      var(--bg);
+    color: var(--ink);
+  }
+  .cover::before {
+    /* grelha fina, quase invisível */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(155, 255, 203, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(155, 255, 203, 0.045) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(80% 60% at 50% 55%, #000 30%, transparent 80%);
+  }
+  .frame {
+    position: absolute;
+    inset: 14px;
+    border: 1px solid rgba(32, 230, 126, 0.28);
+    border-radius: 4px;
+  }
+  .content {
+    position: absolute;
+    inset: 0;
+    padding: 44px 36px 40px;
+    display: flex;
+    flex-direction: column;
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--brand-bright);
+    opacity: 0.85;
+  }
+  .title {
+    margin: 18px 0 0;
+    font-size: 58px;
+    line-height: 0.96;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+  .subtitle {
+    margin: 14px 0 0;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--brand);
+  }
+  .art {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .art svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 6px rgba(32, 230, 126, 0.45)); }
+  .rule { height: 1px; background: linear-gradient(90deg, rgba(32, 230, 126, 0.6), rgba(32, 230, 126, 0)); }
+  .tagline {
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--brand-bright);
+  }
+
+  /* ── Maquete 3D ── */
+  .stage {
+    width: 470px;
+    height: 640px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1700px;
+    position: relative;
+  }
+  .shadow {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+    width: 380px;
+    height: 44px;
+    transform: translateX(-46%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+    filter: blur(6px);
+  }
+  .book {
+    position: relative;
+    width: var(--w);
+    height: var(--h);
+    transform-style: preserve-3d;
+    transform: rotateY(-26deg) rotateX(2deg) rotateZ(0.5deg);
+  }
+  .book > .face { position: absolute; top: 0; left: 0; }
+  .front {
+    transform: translateZ(calc(var(--depth) / 2));
+    border-radius: 2px 6px 6px 2px;
+    overflow: hidden;
+    box-shadow: inset 4px 0 6px rgba(0, 0, 0, 0.6);
+  }
+  .front .cover { border-radius: 2px 6px 6px 2px; }
+  .front::after {
+    /* vinco da lombada e brilho suave */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.6) 0, rgba(155, 255, 203, 0.10) 7px, rgba(0, 0, 0, 0.35) 12px, rgba(155, 255, 203, 0.05) 16px, transparent 24px),
+      linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0%, transparent 35%, transparent 70%, rgba(255, 255, 255, 0.03) 100%);
+    pointer-events: none;
+  }
+  .spine {
+    width: var(--depth);
+    height: var(--h);
+    transform: rotateY(-90deg) translateZ(calc(var(--depth) / 2));
+    transform-origin: center;
+    left: calc(var(--depth) / -2) !important;
+    background: linear-gradient(90deg, #020504, #0a1a12 45%, #04100a);
+    box-shadow: inset 0 0 0 1px rgba(32, 230, 126, 0.18);
+  }
+  .pages {
+    width: var(--depth);
+    height: calc(var(--h) - 8px);
+    top: 4px !important;
+    left: calc(var(--w) - var(--depth) / 2 - 3px) !important;
+    transform: rotateY(90deg);
+    background: repeating-linear-gradient(90deg, #e9efe9 0 1px, #cfd8d1 1px 2px);
+    box-shadow: inset 6px 0 10px rgba(0, 0, 0, 0.25), inset -4px 0 6px rgba(0, 0, 0, 0.18);
+  }
+  .back {
+    width: var(--w);
+    height: var(--h);
+    transform: translateZ(calc(var(--depth) / -2));
+    background: #020504;
+    border-radius: 2px 6px 6px 2px;
+  }
+  .top {
+    width: var(--w);
+    height: var(--depth);
+    top: calc(var(--depth) / -2) !important;
+    transform: rotateX(90deg);
+    background: repeating-linear-gradient(0deg, #e9efe9 0 1px, #cfd8d1 1px 2px);
+  }
+</style>
+</head>
+<body>
+  <template id="cover-tpl">
+    <div class="cover">
+      <div class="frame"></div>
+      <div class="content">
+        <div class="eyebrow">Livro e fichas</div>
+        <h1 class="title">Riqueza<br />Oculta</h1>
+        <p class="subtitle">O Método</p>
+        <div class="art">
+          <!-- Linha que sobe por três degraus (as três partes do método), sobre um arco de horizonte. -->
+          <svg viewBox="0 0 288 150" fill="none" stroke="#20e67e" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 132 H280" stroke-width="1" opacity="0.45" />
+            <path d="M44 132 A100 100 0 0 1 244 132" stroke-width="1" opacity="0.35" />
+            <path d="M74 132 A70 70 0 0 1 214 132" stroke-width="1" opacity="0.25" />
+            <rect x="70" y="104" width="32" height="28" rx="2" stroke-width="1.5" opacity="0.7" />
+            <rect x="128" y="80" width="32" height="52" rx="2" stroke-width="1.5" opacity="0.85" />
+            <rect x="186" y="50" width="32" height="82" rx="2" stroke-width="1.5" />
+            <path d="M40 116 L86 92 L144 70 L202 36 L246 16" stroke="#9bffcb" stroke-width="2" />
+            <path d="M232 14 L246 16 L240 29" stroke="#9bffcb" stroke-width="2" />
+            <circle cx="86" cy="92" r="3.5" fill="#030806" stroke="#9bffcb" stroke-width="1.5" />
+            <circle cx="144" cy="70" r="3.5" fill="#030806" stroke="#9bffcb" stroke-width="1.5" />
+            <circle cx="202" cy="36" r="3.5" fill="#030806" stroke="#9bffcb" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div class="rule"></div>
+        <p class="tagline">30 dias · com o salário que tens hoje</p>
+      </div>
+    </div>
+  </template>
+
+  <div id="root"></div>
+
+  <script>
+    const mode = new URLSearchParams(location.search).get("mode") || "mockup";
+    const tpl = document.getElementById("cover-tpl");
+    const root = document.getElementById("root");
+    if (mode === "flat") {
+      root.id = "shot";
+      root.appendChild(tpl.content.cloneNode(true));
+      root.style.width = "var(--w)";
+    } else {
+      root.innerHTML = `
+        <div class="stage" id="shot">
+          <div class="shadow"></div>
+          <div class="book">
+            <div class="face back"></div>
+            <div class="face pages"></div>
+            <div class="face front"></div>
+          </div>
+        </div>`;
+      root.querySelector(".front").appendChild(tpl.content.cloneNode(true));
+    }
+  </script>
+</body>
+</html>
