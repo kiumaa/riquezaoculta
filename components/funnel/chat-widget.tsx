@@ -17,6 +17,8 @@ const DEFAULT_QUICK_REPLIES = [
   "{preço} é muito caro?",
 ];
 
+const NUDGE_DELAY_MS = 5000;
+
 export function ChatWidget({
   quickReplies = DEFAULT_QUICK_REPLIES,
   pricePromo,
@@ -38,12 +40,13 @@ export function ChatWidget({
     ? `Olá ${firstName}! Sou a Sofia, assistente do Riqueza Oculta: O Método. Posso ajudar-te com alguma dúvida?`
     : "Olá! Sou a Sofia, assistente do Riqueza Oculta: O Método. Posso ajudar-te com alguma dúvida?";
 
-  // Nudge proativo NÃO-bloqueante: após 16s, se ainda não abriu, mostra um balão
+  // Nudge proativo NÃO-bloqueante: após 5 s, se ainda não abriu, mostra um balão
   // a convidar a perguntar — SEM auto-abrir o painel (que bloqueia o scroll do body).
+  // Fica até ser fechado (×) ou aberto; depois disso não volta nesta sessão.
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (sessionStorage.getItem("ro_sofia_nudge")) return;
-    const t = setTimeout(() => { if (!isOpen) setShowNudge(true); }, 16000);
+    const t = setTimeout(() => { if (!isOpen) setShowNudge(true); }, NUDGE_DELAY_MS);
     return () => clearTimeout(t);
   }, [isOpen]);
 
