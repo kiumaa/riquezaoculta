@@ -55,3 +55,11 @@ export function effectiveCtaSecond(ctaSecond: number, duration: number): number 
   if (!Number.isFinite(duration) || duration <= 0) return ctaSecond;
   return Math.min(ctaSecond, Math.max(duration - 1, 0));
 }
+
+/**
+ * Sem controlos não há como saltar, mas o sistema (notificação de média, teclado) pode tentar.
+ * Devolve o segundo para onde o vídeo volta, ou `null` quando o salto é só a reprodução normal.
+ */
+export function seekRevertTarget(lastT: number, t: number): number | null {
+  return Math.abs(t - lastT) > MAX_WATCH_STEP_S ? lastT : null;
+}

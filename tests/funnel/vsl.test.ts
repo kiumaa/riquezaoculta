@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWatched, effectiveCtaSecond, endedMilestones, pickVideoSource, progressMilestones, shouldShowCta } from "@/lib/vsl";
+import { advanceWatched, effectiveCtaSecond, endedMilestones, pickVideoSource, progressMilestones, seekRevertTarget, shouldShowCta } from "@/lib/vsl";
 
 const s = { hd: "/vsl/vsl-720.mp4", sd: "/vsl/vsl-480.mp4" };
 
@@ -80,5 +80,18 @@ describe("endedMilestones", () => {
   });
   it("duração desconhecida → nada", () => {
     expect(endedMilestones(60, NaN, new Set())).toEqual([]);
+  });
+});
+
+describe("seekRevertTarget", () => {
+  it("deixa passar a reprodução normal", () => {
+    expect(seekRevertTarget(10, 10.4)).toBeNull();
+    expect(seekRevertTarget(10, 11.5)).toBeNull();
+  });
+  it("devolve o ponto anterior quando se salta para a frente", () => {
+    expect(seekRevertTarget(10, 60)).toBe(10);
+  });
+  it("devolve o ponto anterior quando se recua", () => {
+    expect(seekRevertTarget(30, 5)).toBe(30);
   });
 });
