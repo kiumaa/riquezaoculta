@@ -136,19 +136,19 @@ export function ChatWidget({
       {/* Nudge proativo (não-bloqueante) */}
       {!isOpen && showNudge && (
         <div
-          className="fixed z-50 max-w-[230px] rounded-2xl rounded-br-sm border border-brand/25 bg-[#0c130e] px-3.5 py-2.5 shadow-xl animate-in fade-in slide-in-from-bottom-2"
-          style={{ bottom: "max(74px, calc(env(safe-area-inset-bottom, 20px) + 54px))", right: "16px" }}
+          className="fixed z-50 rounded-xl rounded-br-sm border border-brand/25 bg-[#0c130e] px-2.5 py-1.5 shadow-lg"
+          style={{ bottom: "max(66px, calc(env(safe-area-inset-bottom, 20px) + 46px))", right: "16px" }}
         >
           <button
             type="button"
             aria-label="Dispensar"
             onClick={dismissNudge}
-            className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-[11px] text-muted hover:text-white"
+            className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-white/10 text-[10px] leading-none text-muted hover:text-white before:absolute before:-inset-2 before:content-['']"
           >
             ×
           </button>
           <button type="button" onClick={openChat} className="block text-left">
-            <p className="text-[12px] leading-snug text-soft">
+            <p className="whitespace-nowrap text-[11px] leading-tight text-soft">
               {firstName ? `${firstName}, precisas de ajuda?` : "Precisas de ajuda?"}
             </p>
           </button>
