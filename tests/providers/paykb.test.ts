@@ -83,6 +83,7 @@ describe("createModalCharge", () => {
       reference: "ref1",
       checkout_type: "modal",
       description: "Guia",
+      redirect_url: "https://app.example.com/checkout/pagamento?success=true&ref=ref1",
       return_url: "https://app.example.com/checkout/pagamento?success=true&ref=ref1",
       webhook_url: "https://app.example.com/api/webhooks/kbagency",
     });
@@ -95,6 +96,16 @@ describe("createModalCharge", () => {
     await createModalCharge({ amount: 1, reference: "a b&c", description: "d" });
     const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(JSON.parse(init.body as string).return_url).toBe("https://app.example.com/checkout/pagamento?success=true&ref=a%20b%26c");
+  });
+
+  it("envia também redirect_url (o nome da doc PayKB v1), igual ao return_url", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ modal_url: "https://pay.kbagency.me/m/abc" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const { createModalCharge } = await load({ PAYKB_SECRET_KEY: "sk_test", NEXT_PUBLIC_APP_URL: "https://app.example.com" });
+    await createModalCharge({ amount: 1, reference: "r1", description: "d" });
+    const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(body.redirect_url).toBe("https://app.example.com/checkout/pagamento?success=true&ref=r1");
+    expect(body.redirect_url).toBe(body.return_url);
   });
 
   it("lança erro sem modal_url/iframe_url/checkout_url", async () => {

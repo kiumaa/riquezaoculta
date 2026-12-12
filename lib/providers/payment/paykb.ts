@@ -92,6 +92,7 @@ export async function createModalCharge(input: ModalChargeInput): Promise<ModalC
     };
   }
 
+  const returnUrl = `${appUrl()}/checkout/pagamento?success=true&ref=${encodeURIComponent(input.reference)}`;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12_000);
 
@@ -111,7 +112,9 @@ export async function createModalCharge(input: ModalChargeInput): Promise<ModalC
         checkout_type: "modal",
         description: input.description,
         // O checkout só trata o regresso com success=true (verifica o estado; nunca confia no redirect).
-        return_url: `${appUrl()}/checkout/pagamento?success=true&ref=${encodeURIComponent(input.reference)}`,
+        // A doc PayKB v1 chama-lhe `redirect_url`; `return_url` fica por compatibilidade com o que já está em produção.
+        redirect_url: returnUrl,
+        return_url: returnUrl,
         webhook_url: `${appUrl()}/api/webhooks/kbagency`
       }),
       signal: controller.signal

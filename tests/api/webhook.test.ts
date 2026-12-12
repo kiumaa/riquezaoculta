@@ -104,6 +104,17 @@ describe("webhook PayKB", () => {
     expect(finalize.finalizePaidCheckout).toHaveBeenCalledTimes(1);
   });
 
+  it("checkout já pago (reenvio do webhook): 200 sem finalizar nem consultar o provider", async () => {
+    storage.findCheckout.mockResolvedValue(mkCheckout({ status: "paid" }));
+    const body = JSON.stringify({ event: "payment.success", data: { reference: "R1", amount: 3498 } });
+    const res = await post(body, { "x-paykb-signature": "assinatura-errada" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: "ok" });
+    expect(finalize.finalizePaidCheckout).not.toHaveBeenCalled();
+    expect(paykb.getPaykbStatus).not.toHaveBeenCalled();
+    expect(kb.getChargeStatus).not.toHaveBeenCalled();
+  });
+
   it("payment.failed: 200 sem finalizar", async () => {
     const body = JSON.stringify({ event: "payment.failed", data: { reference: "R1" } });
     const res = await post(body, { "x-paykb-signature": sign(body) });

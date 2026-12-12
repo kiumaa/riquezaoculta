@@ -118,6 +118,32 @@ describe("GET /api/payment/status/[reference] — modal", () => {
     expect(typeof (r.providerPayload as { lastProviderStatusAt?: unknown }).lastProviderStatusAt).toBe("string");
   });
 
+  it("PayKB failed repetido: só escreve o payload na 1.ª vez (o polling não reescreve a cada 2,5 s)", async () => {
+    seed([mk()]);
+    paykb.getPaykbStatus.mockResolvedValue({ mode: "live", status: "failed", amount: null, raw: { status: "failed" } });
+    await get();
+    const first = row();
+    const mark = (first.providerPayload as { lastProviderStatusAt?: string }).lastProviderStatusAt;
+    await new Promise(r => setTimeout(r, 15));
+    expect((await get()).status).toBe("pending");
+    const again = row();
+    expect((again.providerPayload as { lastProviderStatusAt?: string }).lastProviderStatusAt).toBe(mark);
+    expect(again.updatedAt).toBe(first.updatedAt);
+  });
+
+  it("modal failed por charge_error nunca é reverificado na PayKB", async () => {
+    seed([mk({ status: "failed", providerPayload: { flow: "modal", reason: "charge_error" } })]);
+    paykb.getPaykbStatus.mockResolvedValue({ mode: "live", status: "paid", amount: 2499, raw: { status: "paid" } });
+    expect((await get()).status).toBe("failed");
+    expect(paykb.getPaykbStatus).not.toHaveBeenCalled();
+  });
+
+  it("modal failed por modal_url_not_allowed nunca é reverificado na PayKB", async () => {
+    seed([mk({ status: "failed", providerPayload: { flow: "modal", reason: "modal_url_not_allowed" } })]);
+    expect((await get()).status).toBe("failed");
+    expect(paykb.getPaykbStatus).not.toHaveBeenCalled();
+  });
+
   it("failed e depois paid → finaliza uma vez", async () => {
     seed([mk()]);
     paykb.getPaykbStatus.mockResolvedValueOnce({ mode: "live", status: "failed", amount: null, raw: { status: "failed" } });

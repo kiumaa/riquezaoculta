@@ -58,6 +58,12 @@ export async function POST(req: NextRequest) {
       return ok();
     }
 
+    // Já pago: nada a fazer (evita chamadas ao provider e um falso "valor divergente" num reenvio do webhook).
+    if (checkout.status === "paid") {
+      console.log("[Webhook] Checkout já pago — ignorado", { reference });
+      return ok();
+    }
+
     const claimsPaid =
       payload.event === "payment.success" ||
       isWebhookPaid(payload) ||

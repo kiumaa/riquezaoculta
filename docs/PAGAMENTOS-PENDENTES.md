@@ -17,12 +17,12 @@ Branch `feat/pagamento-modal`, revisão final concluída a 2026-12-11. Nada daqu
 - **Order bump depois de pagar.** A busca de "já pagou" compara só o produto. Quem pagou sem o bump não o consegue juntar nas 2 h seguintes, a não ser pelo upsell no `/acesso`.
 - **Valor do Purchase no pixel.** O valor vem do cliente. A rota de cobrança não devolve o valor cobrado.
 - **Payload do fornecedor.** É fundido na raiz de `providerPayload`. Uma chave do fornecedor com o nome `flow`, `product` ou `recovery` alteraria o comportamento. Deve passar a ficar aninhada.
-- **Webhook com pagamento já feito.** O webhook deixou de sair cedo quando o pagamento já está pago. Faz chamadas extra ao fornecedor e escreve um log enganador de `amount_mismatch`.
+- ~~**Webhook com pagamento já feito.**~~ Resolvido em 2026-12-12: o webhook sai cedo (200) quando o checkout já está pago.
 - **`amount` não numérico.** É aceite como "sem valor".
 
 ### Recuperação e cron
-- **Escritas a cada poll.** `reconcile-modal` reescreve o payload a cada poll enquanto o fornecedor diz `failed`. Pode apagar a marca de recuperação; o `dedupeKey` do Baileys evita a mensagem duplicada. Só deve escrever quando o estado muda.
-- **Re-verificações inúteis.** As linhas `charge_error` e `modal_url_not_allowed` entram na re-verificação de falhados, apesar de nunca terem tido um modal vivo.
+- ~~**Escritas a cada poll.**~~ Resolvido em 2026-12-12: `reconcile-modal` só escreve `lastProviderStatus` na 1.ª vez.
+- ~~**Re-verificações inúteis.**~~ Resolvido em 2026-12-12: `charge_error` e `modal_url_not_allowed` saem da re-verificação de falhados.
 - **Marca de envio.** É escrita através de `updateCheckoutStatus`. Pode repor `failed` para `pending` por instantes. Deve passar a ser uma escrita só do payload.
 - **Alertas sem a migração 0003.** Sem as tabelas, a deduplicação de alertas falha aberta e repete o Pushcut a cada 5 min. Manter `humanCloseEnabled` desligado até aplicar a 0003.
 - **Mais de 15 checkouts devidos às 07:00.** Os excedentes recebem mensagem sem reconciliação prévia nessa corrida.
