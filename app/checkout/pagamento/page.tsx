@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { findCheckout, getFunnelContentMap, getPaymentFlowSettings, getSettings, getWhatsAppGroupLink } from "@/lib/storage";
+import { findCheckout, getFunnelContentMap, getPaymentFlowSettings, getSettings } from "@/lib/storage";
 import { PAY_FLOW_COOKIE, resolveRequestPaymentFlow } from "@/lib/payment/flow";
 import { isAdmin } from "@/lib/admin-auth";
 import { verifyResumeToken } from "@/lib/recovery/resume-token";
@@ -14,10 +14,10 @@ async function loadPrefill(token: string): Promise<CheckoutPrefill | null> {
     if (!ref) return null;
     const checkout = await findCheckout(ref);
     if (!checkout) return null;
-    const payload = (checkout.providerPayload ?? {}) as { product?: unknown; orderBump?: unknown };
+    const payload = (checkout.providerPayload ?? {}) as { product?: unknown; orderBump?: unknown; vipBump?: unknown };
     const product =
       payload.product === "quiz" || payload.product === "ebook_upsell" ? payload.product : "ebook";
-    return { name: checkout.name, phone: checkout.phone, product, orderBump: payload.orderBump === true };
+    return { name: checkout.name, phone: checkout.phone, product, orderBump: payload.orderBump === true, vipBump: payload.vipBump === true };
   } catch {
     return null;
   }
@@ -28,11 +28,10 @@ export default async function CheckoutPagamentoPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const [prices, c, produto, whatsappLink, flowSettings, cookieStore, query] = await Promise.all([
+  const [prices, c, produto, flowSettings, cookieStore, query] = await Promise.all([
     getSettings(),
     getFunnelContentMap("payment"),
     getFunnelContentMap("produto"),
-    getWhatsAppGroupLink(),
     getPaymentFlowSettings(),
     cookies(),
     searchParams,
@@ -49,7 +48,6 @@ export default async function CheckoutPagamentoPage({
       prefill={prefill ?? undefined}
       resumeToken={prefill ? token : undefined}
       initialPrices={prices}
-      whatsappLink={whatsappLink}
       produto={produto}
       // Os defaults vêm de getFunnelContentMap("payment") (FUNNEL_CONTENT_DEFAULTS).
       content={{

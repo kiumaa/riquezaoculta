@@ -13,7 +13,7 @@ const schema = z.object({
   name: z.string().max(80).optional()
 });
 
-type ChatPrices = { pricePromo: number; priceOriginal: number; priceOrderBump: number };
+type ChatPrices = { pricePromo: number; priceOriginal: number; priceOrderBump: number; priceVipBump?: number };
 
 /** Formata um número em Kz com separador de milhares por ponto (ex.: 2499 -> "2.499"). */
 function kz(n: number): string {
@@ -45,7 +45,11 @@ COMPLEMENTO OPCIONAL (ORDER BUMP):
 - ${names.bump}: + ${kz(p.priceOrderBump)} Kz — um guia para lançares uma renda extra em 7 dias, que complementa o "${names.main}".
 - Só aparece no checkout e é opcional. Se o utilizador perguntar, explica isso, e que juntando os dois fica tudo por ${kz(p.pricePromo + p.priceOrderBump)} Kz.
 
-MÉTODOS DE PAGAMENTO DISPONÍVEIS:
+${Number.isFinite(p.priceVipBump) ? `SEGUNDO COMPLEMENTO OPCIONAL (GRUPO VIP):
+- Acesso ao grupo VIP do WhatsApp, para tirar dúvidas e ter acompanhamento: + ${kz(p.priceVipBump as number)} Kz.
+- Também só aparece no checkout e é opcional. O link do grupo só é entregue a quem o junta ao pedido; nunca dês o link nem digas que vem incluído no preço base.
+
+` : ""}MÉTODOS DE PAGAMENTO DISPONÍVEIS:
 1. Multicaixa Express — pagamento directo no telemóvel (mais rápido)
 2. Referência Multicaixa — pagar no ATM ou Internet Banking
 

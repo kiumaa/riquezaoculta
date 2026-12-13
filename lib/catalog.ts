@@ -29,6 +29,27 @@ const NAMES: Record<Catalog, { main: string; bump: string }> = {
   v2: { main: "Riqueza Oculta: O Método", bump: "1M em Uma Semana" }
 };
 
+/** Nome do segundo bump (acesso ao grupo VIP do WhatsApp), nas descrições de cobrança e no resumo. */
+export const VIP_BUMP_NAME = "Grupo VIP";
+
+/** Textos do cartão do segundo bump no checkout (o preço vem das settings). Sem promessas de resultados. */
+export const VIP_BUMP_COPY = {
+  label: "Acompanhamento",
+  title: "Grupo VIP no WhatsApp",
+  subtitle: "Tira dúvidas e tem acompanhamento."
+} as const;
+
+/**
+ * Direito ao grupo VIP do WhatsApp (segundo bump). `vipBump` é gravado pelo servidor em cada cobrança nova:
+ * `true` = comprou, `false` = não comprou. Um checkout sem a chave é anterior ao bump e mantém o acesso
+ * que já tinha (o botão do grupo aparecia a todos os compradores).
+ */
+export function hasVipAccess(providerPayload: unknown): boolean {
+  const p = providerPayload && typeof providerPayload === "object" ? (providerPayload as Record<string, unknown>) : null;
+  if (!p) return true;
+  return typeof p.vipBump === "boolean" ? p.vipBump : true;
+}
+
 export function productNames(catalog: Catalog): { main: string; bump: string } {
   return { ...NAMES[catalog] };
 }
@@ -107,6 +128,8 @@ export type PaidCheckoutView = {
   bump: { id: CatalogItemId; label: string } | null;
   /** Restantes entregáveis (as Fichas do Método), um botão cada. */
   extras: { id: string; label: string }[];
+  /** Link do grupo VIP; só vem do servidor a quem o comprou (ou a compras anteriores ao bump). */
+  vipLink: string | null;
 };
 
 const NEUTRAL_VIEW: PaidCheckoutView = {
@@ -114,7 +137,8 @@ const NEUTRAL_VIEW: PaidCheckoutView = {
   mainLabel: "Descarregar o teu guia",
   mainCover: null,
   bump: null,
-  extras: []
+  extras: [],
+  vipLink: null
 };
 
 /**
@@ -125,7 +149,7 @@ const NEUTRAL_VIEW: PaidCheckoutView = {
  */
 export function paidCheckoutView(verify: unknown): PaidCheckoutView {
   if (!verify || typeof verify !== "object") return NEUTRAL_VIEW;
-  const v = verify as { paid?: unknown; catalog?: unknown; items?: unknown };
+  const v = verify as { paid?: unknown; catalog?: unknown; items?: unknown; vipLink?: unknown };
   if (v.paid !== true || (v.catalog !== "v1" && v.catalog !== "v2") || !Array.isArray(v.items)) return NEUTRAL_VIEW;
   const catalog: Catalog = v.catalog;
   const items = v.items.filter(
@@ -144,6 +168,7 @@ export function paidCheckoutView(verify: unknown): PaidCheckoutView {
     bump: bump ? { id: bumpId, label: `Descarregar ${bump.title}` } : null,
     extras: items
       .filter(it => it.id !== mainId && it.id !== bumpId)
-      .map(it => ({ id: it.id, label: `Descarregar ${it.title}` }))
+      .map(it => ({ id: it.id, label: `Descarregar ${it.title}` })),
+    vipLink: typeof v.vipLink === "string" && v.vipLink ? v.vipLink : null
   };
 }

@@ -40,7 +40,7 @@ function pending(over: Partial<CheckoutRecord> = {}): CheckoutRecord {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("JWT_SECRET", "test-secret");
-  storage.getSettings.mockResolvedValue({ priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999 });
+  storage.getSettings.mockResolvedValue({ priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999, priceVipBump: 999 });
   storage.insertCheckout.mockResolvedValue(undefined);
   storage.updateCheckoutStatus.mockResolvedValue(true);
   storage.insertFunnelEvent.mockResolvedValue(undefined);
@@ -68,6 +68,39 @@ describe("createOrReuseModalCharge", () => {
     expect(storage.insertCheckout.mock.calls[0][0].amount).toBe(3498);
     expect(paykb.createModalCharge.mock.calls[0][0].amount).toBe(3498);
     expect(r.reference).toMatch(/^ROV2-[0-9A-Z]+-[0-9A-Z]{8}$/);
+  });
+
+  it("vipBump true → soma 999, grava vipBump e põe o Grupo VIP na descrição", async () => {
+    await createOrReuseModalCharge({ ...base, vipBump: true }, none);
+    const rec = storage.insertCheckout.mock.calls[0][0];
+    expect(rec.amount).toBe(3498);
+    expect(rec.providerPayload.vipBump).toBe(true);
+    expect(paykb.createModalCharge.mock.calls[0][0].description).toBe("Riqueza Oculta: O Método + Grupo VIP");
+  });
+
+  it("os dois bumps → 4497; sem vipBump grava vipBump false (não é um checkout antigo)", async () => {
+    await createOrReuseModalCharge({ ...base, orderBump: true, vipBump: true }, none);
+    expect(storage.insertCheckout.mock.calls[0][0].amount).toBe(4497);
+    await createOrReuseModalCharge({ ...base }, none);
+    expect(storage.insertCheckout.mock.calls[1][0].providerPayload.vipBump).toBe(false);
+  });
+
+  it("a procura de pending recente inclui vipBump", async () => {
+    await createOrReuseModalCharge({ ...base, vipBump: true }, none);
+    expect(storage.findRecentPendingModalCheckout).toHaveBeenCalledWith(expect.objectContaining({ vipBump: true }));
+  });
+
+  it("retryReference sem VIP e pedido com VIP → nova cobrança (o valor é outro)", async () => {
+    storage.findCheckout.mockResolvedValue(pending({ providerPayload: { flow: "modal", catalog: "v2", product: "ebook", orderBump: false, vipBump: false, modalUrl: "https://pay.kbagency.me/m/old" } }));
+    const r = await createOrReuseModalCharge({ ...base, vipBump: true, retryReference: "ROV2-OLD" }, { ownedRefs: ["ROV2-OLD"] });
+    expect(r.reused).toBe(false);
+    expect(storage.insertCheckout.mock.calls[0][0].amount).toBe(3498);
+  });
+
+  it("retryReference igual (com VIP) → reutiliza", async () => {
+    storage.findCheckout.mockResolvedValue(pending({ amount: 3498, providerPayload: { flow: "modal", catalog: "v2", product: "ebook", orderBump: false, vipBump: true, modalUrl: "https://pay.kbagency.me/m/old" } }));
+    const r = await createOrReuseModalCharge({ ...base, vipBump: true, retryReference: "ROV2-OLD" }, { ownedRefs: ["ROV2-OLD"] });
+    expect(r).toEqual({ reference: "ROV2-OLD", modalUrl: "https://pay.kbagency.me/m/old", reused: true });
   });
 
   it("grava catalog v2 e cobra com a descrição do catálogo v2", async () => {
@@ -164,6 +197,11 @@ describe("createOrReuseModalCharge", () => {
     const r = await createOrReuseModalCharge({ ...base, retryReference: "ROV2-OLD" }, { ownedRefs: ["ROV2-OLD"] });
     expect(r.reused).toBe(false);
     expect(paykb.createModalCharge).toHaveBeenCalledTimes(1);
+  });
+
+  it("o schema aceita vipBump boolean e rejeita outros tipos", () => {
+    expect(chargeBodySchema.safeParse({ name: "Ana Silva", phone: "923000000", vipBump: true }).success).toBe(true);
+    expect(chargeBodySchema.safeParse({ name: "Ana Silva", phone: "923000000", vipBump: 999 }).success).toBe(false);
   });
 
   it("telefone inválido é rejeitado pelo schema", () => {

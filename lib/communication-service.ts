@@ -48,6 +48,8 @@ export type CommunicationContext = {
   trigger?: CommunicationTrigger;
   /** Nome do produto do checkout (segue o catálogo dele). Sem ele, o do catálogo atual. */
   productName?: string;
+  /** O checkout inclui o grupo VIP (segundo bump). `false` → a confirmação não leva o link. Omitido = leva. */
+  vip?: boolean;
 };
 
 const currentProductName = () => productNames(CURRENT_CATALOG).main;
@@ -125,7 +127,7 @@ export async function sendOrderConfirmation(
   const accessUrl = ctx.reference
     ? `${base}/acesso?ref=${encodeURIComponent(ctx.reference)}`
     : `${base}/acesso`;
-  const vipLink = await getWhatsAppGroupLink().catch(() => undefined);
+  const vipLink = ctx.vip === false ? undefined : await getWhatsAppGroupLink().catch(() => undefined);
 
   // O Baileys ignora uma dedupeKey repetida: o envio automático é idempotente por checkout,
   // mas um reenvio manual do admin (ou sem reference) precisa de uma chave nova.

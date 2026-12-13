@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeCharge } from "@/lib/payment/pricing";
 
-const settings = { pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999 };
+const settings = { pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999, priceVipBump: 999 };
 
 describe("computeCharge — v1", () => {
   it("ebook sem bump", () => {
@@ -45,6 +45,29 @@ describe("computeCharge — v2", () => {
       amount: 3498,
       description: "Riqueza Oculta: O Método + 1M em Uma Semana",
     });
+  });
+
+  it("grupo VIP soma o preço do bump VIP e entra na descrição", () => {
+    expect(computeCharge({ product: "ebook", orderBump: false, vipBump: true, settings, catalog: "v2" })).toEqual({
+      amount: 3498,
+      description: "Riqueza Oculta: O Método + Grupo VIP",
+    });
+  });
+
+  it("os dois bumps somam-se", () => {
+    expect(computeCharge({ product: "ebook", orderBump: true, vipBump: true, settings, catalog: "v2" })).toEqual({
+      amount: 4497,
+      description: "Riqueza Oculta: O Método + 1M em Uma Semana + Grupo VIP",
+    });
+  });
+
+  it("o preço do VIP vem das settings", () => {
+    expect(computeCharge({ product: "ebook", orderBump: false, vipBump: true, settings: { ...settings, priceVipBump: 1500 } }).amount).toBe(3999);
+  });
+
+  it("quiz e catálogo v1 ignoram o grupo VIP", () => {
+    expect(computeCharge({ product: "quiz", orderBump: false, vipBump: true, settings, catalog: "v2" }).amount).toBe(1000);
+    expect(computeCharge({ product: "ebook", orderBump: false, vipBump: true, settings, catalog: "v1" }).amount).toBe(2499);
   });
 
   it("ebook_upsell usa o nome principal", () => {

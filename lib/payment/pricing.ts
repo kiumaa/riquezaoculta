@@ -1,4 +1,4 @@
-import { productNames, type Catalog } from "@/lib/catalog";
+import { productNames, VIP_BUMP_NAME, type Catalog } from "@/lib/catalog";
 
 export type PaymentProduct = "ebook" | "quiz" | "ebook_upsell";
 
@@ -6,11 +6,14 @@ export type PricingSettings = {
   pricePromo: number;
   priceQuiz: number;
   priceOrderBump: number;
+  priceVipBump: number;
 };
 
 export type ChargeInput = {
   product: PaymentProduct;
   orderBump: boolean;
+  /** Segundo bump (grupo VIP). Só no catálogo v2 e fora do quiz. */
+  vipBump?: boolean;
   settings: PricingSettings;
   /** Catálogo do checkout; por defeito o atual (v2). */
   catalog?: Catalog;
@@ -19,7 +22,7 @@ export type ChargeInput = {
 const QUIZ_DESCRIPTION = "Análise Completa do Quiz - 1M Em Uma Semana";
 
 // O valor é sempre calculado no servidor a partir das settings; nada vem do browser.
-export function computeCharge({ product, orderBump, settings, catalog = "v2" }: ChargeInput): {
+export function computeCharge({ product, orderBump, vipBump = false, settings, catalog = "v2" }: ChargeInput): {
   amount: number;
   description: string;
 } {
@@ -37,6 +40,11 @@ export function computeCharge({ product, orderBump, settings, catalog = "v2" }: 
   if (orderBump) {
     amount += settings.priceOrderBump;
     description += ` + ${names.bump}`;
+  }
+
+  if (vipBump && product !== "quiz") {
+    amount += settings.priceVipBump;
+    description += ` + ${VIP_BUMP_NAME}`;
   }
 
   return { amount, description };

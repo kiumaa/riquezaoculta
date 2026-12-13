@@ -1,4 +1,4 @@
-import { catalogOf, productNames } from "@/lib/catalog";
+import { catalogOf, hasVipAccess, productNames } from "@/lib/catalog";
 import { NextRequest, NextResponse } from "next/server";
 import { getPaidCheckoutsNeedingConfirmation, getPaymentFlowSettings, listCheckoutsSince, updateCheckoutStatus } from "@/lib/storage";
 import { getChargeStatus } from "@/lib/providers/payment/kbagency";
@@ -161,7 +161,8 @@ async function resendConfirmations(startedAt: number): Promise<number> {
     if (await sendOrderConfirmation(c.phone, c.name, {
       reference: c.reference,
       trigger: "auto",
-      productName: productNames(catalogOf(c.providerPayload)).main
+      productName: productNames(catalogOf(c.providerPayload)).main,
+      vip: hasVipAccess(c.providerPayload)
     })) resent++;
     await new Promise(resolve => setTimeout(resolve, 300));
   }

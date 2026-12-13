@@ -16,6 +16,8 @@ type ModalPayProps = {
   name: string;
   phone: string;
   orderBump: boolean;
+  /** Segundo bump: grupo VIP do WhatsApp. O servidor recalcula o valor. */
+  vipBump?: boolean;
   affiliateToken?: string | null;
   /** Token de retoma (?r=): segue só na primeira cobrança. */
   resumeToken?: string;
@@ -47,7 +49,7 @@ function sendFunnelEvent(event: FunnelEvent, reference?: string) {
 const BUTTON_CLASS =
   "inline-flex min-h-[52px] w-full items-center justify-center rounded-xl bg-[#0B7A47] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition hover:bg-[#096A3D] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B7A47] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
 
-export function ModalPay({ product, name, phone, orderBump, affiliateToken, resumeToken, amount, contentName: mainName, onPaid }: ModalPayProps) {
+export function ModalPay({ product, name, phone, orderBump, vipBump = false, affiliateToken, resumeToken, amount, contentName: mainName, onPaid }: ModalPayProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [reference, setReference] = useState<string | null>(null);
@@ -187,6 +189,7 @@ export function ModalPay({ product, name, phone, orderBump, affiliateToken, resu
     setLoading(true);
     try {
       const body: Record<string, unknown> = { name: cleanName, phone, product, orderBump };
+      if (vipBump) body.vipBump = true;
       if (affiliateToken) body.affiliateToken = affiliateToken;
       const ab = getActiveVariants();
       if (Object.keys(ab).length > 0) body.ab = ab;

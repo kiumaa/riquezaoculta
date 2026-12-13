@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findCheckout } from "@/lib/storage";
+import { findCheckout, getWhatsAppGroupLink } from "@/lib/storage";
 import { getDeliverables } from "@/lib/fulfillment";
-import { catalogOf } from "@/lib/catalog";
+import { catalogOf, hasVipAccess } from "@/lib/catalog";
 
 // GET /api/payment/verify/{reference}
 // Verificação read-only (sem efeitos colaterais) usada pela página /acesso para
@@ -26,5 +26,9 @@ export async function GET(
   // `catalog` diz ao /acesso qual dos entregáveis é o principal e qual é o bump.
   const catalog = paid && record ? catalogOf(record.providerPayload) : null;
 
-  return NextResponse.json({ paid, name: record?.name ?? null, items, catalog });
+  // O link do grupo só sai para quem tem direito (bump comprado ou compra anterior ao bump).
+  const vipLink =
+    paid && record && hasVipAccess(record.providerPayload) ? await getWhatsAppGroupLink().catch(() => null) : null;
+
+  return NextResponse.json({ paid, name: record?.name ?? null, items, catalog, vipLink });
 }

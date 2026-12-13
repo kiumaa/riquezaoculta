@@ -183,13 +183,13 @@ describe("cron recover-pending", () => {
     ]);
     await call("POST", "Bearer cron_test");
     expect(comm.sendOrderConfirmation).toHaveBeenCalledTimes(1);
-    expect(comm.sendOrderConfirmation.mock.calls[0][2]).toEqual({ reference: "OLD", trigger: "auto", productName: "Guia 1M em Uma Semana" });
+    expect(comm.sendOrderConfirmation.mock.calls[0][2]).toEqual({ reference: "OLD", trigger: "auto", productName: "Guia 1M em Uma Semana", vip: true });
   });
 
   it("mantém o reenvio de confirmações", async () => {
     storage.getPaidCheckoutsNeedingConfirmation.mockResolvedValue([mk({ reference: "P1", status: "paid" }, 10)]);
     const res = await call("POST", "Bearer cron_test");
-    expect(comm.sendOrderConfirmation).toHaveBeenCalledWith("244923000111", "Ana", { reference: "P1", trigger: "auto", productName: "Guia 1M em Uma Semana" });
+    expect(comm.sendOrderConfirmation).toHaveBeenCalledWith("244923000111", "Ana", { reference: "P1", trigger: "auto", productName: "Guia 1M em Uma Semana", vip: true });
     expect((await res.json()).confirmationsResent).toBe(1);
   });
 

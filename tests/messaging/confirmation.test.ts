@@ -173,3 +173,16 @@ describe("sendOrderConfirmation pelo canal", () => {
     expect(key.startsWith("R1:confirmation:manual:")).toBe(true);
   });
 });
+
+describe("grupo VIP na confirmação", () => {
+  it("vip false → a mensagem não leva o link do grupo", async () => {
+    await sendOrderConfirmation("244923000000", "Ana", { reference: "R1", vip: false });
+    expect(channel.sendMessage.mock.calls[0][0].text).not.toContain("Grupo VIP");
+    expect(storage.getWhatsAppGroupLink).not.toHaveBeenCalled();
+  });
+
+  it("vip omitido ou true → leva o link", async () => {
+    await sendOrderConfirmation("244923000000", "Ana", { reference: "R1", vip: true });
+    expect(channel.sendMessage.mock.calls[0][0].text).toContain("https://chat.whatsapp.com/VIP");
+  });
+});

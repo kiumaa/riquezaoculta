@@ -83,3 +83,5 @@ export async function getDeliverables(
   if (hasBump) items.push(deliverable("riqueza", "v1"), deliverable("fichas", "v1"));
   return items;
 }
+
+export { hasVipAccess } from "@/lib/catalog";

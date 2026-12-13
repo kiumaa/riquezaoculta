@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const storage = vi.hoisted(() => ({ getSettings: vi.fn() }));
 vi.mock("@/lib/storage", () => storage);
 
-import { getDeliverableById, getDeliverables } from "@/lib/fulfillment";
+import { getDeliverableById, getDeliverables, hasVipAccess } from "@/lib/fulfillment";
 
 const ids = async (payload: unknown, amount: number) =>
   (await getDeliverables(payload, amount)).map(d => d.id);
@@ -94,5 +94,27 @@ describe("getDeliverableById", () => {
     expect(getDeliverableById("riqueza")?.id).toBe("riqueza");
     expect(getDeliverableById("guia1m")?.id).toBe("guia1m");
     expect(getDeliverableById("outro")).toBeUndefined();
+  });
+});
+
+describe("hasVipAccess (grupo VIP, segundo bump)", () => {
+  it("vipBump true dá acesso; false não dá", () => {
+    expect(hasVipAccess({ catalog: "v2", vipBump: true })).toBe(true);
+    expect(hasVipAccess({ catalog: "v2", vipBump: false })).toBe(false);
+  });
+
+  it("checkout anterior ao bump (sem a chave) mantém o acesso que já tinha", () => {
+    expect(hasVipAccess({ catalog: "v2", product: "ebook", orderBump: true })).toBe(true);
+    expect(hasVipAccess({})).toBe(true);
+    expect(hasVipAccess(null)).toBe(true);
+    expect(hasVipAccess(undefined)).toBe(true);
+  });
+
+  it("valores que não são boolean não contam como compra", () => {
+    expect(hasVipAccess({ vipBump: "false" })).toBe(true);
+  });
+
+  it("o VIP não acrescenta ficheiros: os entregáveis não mudam", async () => {
+    expect(await ids({ catalog: "v2", product: "ebook", orderBump: false, vipBump: true }, 3498)).toEqual(["riqueza", "fichas"]);
   });
 });

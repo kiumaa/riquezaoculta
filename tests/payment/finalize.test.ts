@@ -87,6 +87,16 @@ describe("finalizePaidCheckout", () => {
     );
   });
 
+  it("confirmação: vip false quando o checkout não comprou o grupo VIP; true no bump e em checkouts antigos", async () => {
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    await finalizePaidCheckout(checkout({ providerPayload: { flow: "modal", catalog: "v2", vipBump: false } }), { data: { amount: 3498 } });
+    expect(comm.sendOrderConfirmation).toHaveBeenLastCalledWith("+244923000000", "Ana", expect.objectContaining({ vip: false }));
+    await finalizePaidCheckout(checkout({ reference: "R2", providerPayload: { flow: "modal", catalog: "v2", vipBump: true } }), { data: { amount: 3498 } });
+    expect(comm.sendOrderConfirmation).toHaveBeenLastCalledWith("+244923000000", "Ana", expect.objectContaining({ vip: true }));
+    await finalizePaidCheckout(checkout({ reference: "R3", providerPayload: { flow: "modal", catalog: "v2" } }), { data: { amount: 3498 } });
+    expect(comm.sendOrderConfirmation).toHaveBeenLastCalledWith("+244923000000", "Ana", expect.objectContaining({ vip: true }));
+  });
+
   it("checkout antigo (sem catalog): mantém o nome Guia 1M em Uma Semana", async () => {
     storage.markCheckoutPaid.mockResolvedValue(true);
     await finalizePaidCheckout(checkout(), { data: { amount: 3498 } });

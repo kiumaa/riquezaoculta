@@ -24,6 +24,7 @@ export const chargeBodySchema = z
     phone: z.string().min(7).max(24).refine(isValidPhone, "Telefone inválido"),
     product: z.enum(["ebook", "ebook_upsell"]).default("ebook"), // "quiz" já não se vende (as compras antigas continuam a ser entregues)
     orderBump: z.boolean().default(false),
+    vipBump: z.boolean().optional(), // grupo VIP do WhatsApp (sem valor = não)
     affiliateToken: z.string().max(32).optional(),
     ab: z.record(z.string()).optional(),
     fbp: z.string().max(255).optional(),
@@ -88,6 +89,7 @@ export async function createOrReuseModalCharge(
   meta: { ip?: string; userAgent?: string; ownedRefs: string[] }
 ): Promise<ChargeResult> {
   const phone = normalizePhone(input.phone);
+  const vipBump = input.vipBump === true;
 
   // 1) Reutilização, só com prova de posse: a reference tem de ter sido criada por ESTE browser
   //    (cookie assinado). Só o telefone nunca basta — a reference dá acesso a download/estado.
@@ -100,11 +102,11 @@ export async function createOrReuseModalCharge(
   if (input.retryReference && owns(input.retryReference)) {
     const prev = await findCheckout(input.retryReference);
     const url = prev ? storedModalUrl(prev) : null;
-    const p = (prev?.providerPayload ?? {}) as { product?: unknown; orderBump?: unknown };
+    const p = (prev?.providerPayload ?? {}) as { product?: unknown; orderBump?: unknown; vipBump?: unknown };
     if (
       prev && url && prev.status === "pending" && samePhone(prev.phone, phone) &&
       catalogOf(prev.providerPayload) === CURRENT_CATALOG &&
-      p.product === input.product && p.orderBump === input.orderBump
+      p.product === input.product && p.orderBump === input.orderBump && (p.vipBump === true) === vipBump
     ) {
       return { reference: prev.reference, modalUrl: url, reused: true };
     }
@@ -114,6 +116,7 @@ export async function createOrReuseModalCharge(
     phone,
     product: input.product,
     orderBump: input.orderBump,
+    vipBump,
     sinceMs: REUSE_WINDOW_MS
   });
   const recentUrl = recent ? storedModalUrl(recent) : null;
@@ -124,7 +127,7 @@ export async function createOrReuseModalCharge(
 
   // 2) Nova cobrança. O preço vem sempre do servidor.
   const settings = await getSettings();
-  const { amount, description } = computeCharge({ product: input.product, orderBump: input.orderBump, settings, catalog: CURRENT_CATALOG });
+  const { amount, description } = computeCharge({ product: input.product, orderBump: input.orderBump, vipBump, settings, catalog: CURRENT_CATALOG });
   const recoveredFrom = input.resumeToken ? await verifyResumeToken(input.resumeToken) : null;
   const reference = makeReference();
   const now = new Date().toISOString();
@@ -143,6 +146,7 @@ export async function createOrReuseModalCharge(
       catalog: CURRENT_CATALOG,
       product: input.product,
       orderBump: input.orderBump,
+      vipBump,
       ab: input.ab,
       fbp: input.fbp,
       fbc: input.fbc,

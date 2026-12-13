@@ -25,7 +25,7 @@ import { SocialProofBar } from "@/components/funnel/social-proof-bar";
 import { ChatWidget } from "@/components/funnel/chat-widget";
 import { ModalPay } from "@/components/checkout/modal-pay";
 import { AccessLoader } from "@/components/funnel/access-loader";
-import { CURRENT_CATALOG, checkoutCopy, isPaidForCurrentCatalog, paidCheckoutView, productNames } from "@/lib/catalog";
+import { CURRENT_CATALOG, VIP_BUMP_COPY, VIP_BUMP_NAME, checkoutCopy, isPaidForCurrentCatalog, paidCheckoutView, productNames } from "@/lib/catalog";
 import dynamic from "next/dynamic";
 import animationData from "@/assets/Future tech Ui.json";
 import Link from "next/link";
@@ -51,6 +51,7 @@ export type CheckoutPrefill = {
   phone: string;
   product: "ebook" | "quiz" | "ebook_upsell";
   orderBump: boolean;
+  vipBump?: boolean;
 };
 
 function LockIcon(props: SVGProps<SVGSVGElement>) {
@@ -198,15 +199,13 @@ function ReferenceDeadline() {
 
 function CheckoutPagamentoInner({
   initialPrices,
-  whatsappLink,
   content,
   produto,
   flow,
   prefill,
   resumeToken,
 }: {
-  initialPrices: { priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump: number };
-  whatsappLink: string;
+  initialPrices: { priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump: number; priceVipBump: number };
   content: PaymentContent;
   produto: Record<string, string>;
   flow: "modal" | "legacy";
@@ -238,6 +237,8 @@ function CheckoutPagamentoInner({
   const [isHowToPayOpen, setIsHowToPayOpen] = useState(false);
   const [testimonialSlide, setTestimonialSlide] = useState(0);
   const [orderBumpChecked, setOrderBumpChecked] = useState(false);
+  // Segundo bump: acesso ao grupo VIP do WhatsApp (só no fluxo modal).
+  const [vipBumpChecked, setVipBumpChecked] = useState(false);
   const [countdownSeconds, setCountdownSeconds] = useState(15 * 60); // 15 min
   const [expressWaitSec, setExpressWaitSec] = useState(0); // segundos à espera do push Express
 
@@ -371,7 +372,10 @@ function CheckoutPagamentoInner({
   const cdSs = String(countdownSeconds % 60).padStart(2, "0");
 
   const ORDER_BUMP_PRICE = initialPrices.priceOrderBump;
-  const totalPrice = prices.pricePromo + (orderBumpChecked ? ORDER_BUMP_PRICE : 0);
+  const VIP_BUMP_PRICE = initialPrices.priceVipBump;
+  const showVipBump = flow === "modal" && product !== "quiz";
+  const vipBumpOn = showVipBump && vipBumpChecked;
+  const totalPrice = prices.pricePromo + (orderBumpChecked ? ORDER_BUMP_PRICE : 0) + (vipBumpOn ? VIP_BUMP_PRICE : 0);
 
   const checkoutTestimonials = [
     { name: content.testimonial_1_name, text: content.testimonial_1_text, stars: Number(content.testimonial_1_stars) || 5 },
@@ -493,6 +497,7 @@ function CheckoutPagamentoInner({
     setStoreName(prefill.name);
     setStoreWhatsapp(prefill.phone);
     setOrderBumpChecked(prefill.orderBump);
+    setVipBumpChecked(prefill.vipBump === true);
   }, [flow, prefill, setStoreName, setStoreWhatsapp]);
 
   async function createSession(method: "express" | "reference") {
@@ -647,7 +652,7 @@ function CheckoutPagamentoInner({
               <p className="text-sm leading-relaxed text-[#64748B]">
                 {isQuiz
                   ? "Parabéns! O teu pagamento foi confirmado e a tua análise financeira está 100% libertada."
-                  : "O teu pagamento foi confirmado. Faz o download do guia e junta-te ao grupo VIP."}
+                  : "O teu pagamento foi confirmado. Faz o download do guia."}
               </p>
             </div>
 
@@ -696,17 +701,6 @@ function CheckoutPagamentoInner({
                 </>
               ) : null}
 
-              <div className="space-y-1">
-                <a
-                  href={whatsappLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center rounded-xl border border-[#BBE5CD] bg-[#F0FBF5] px-6 py-3.5 text-sm font-semibold text-[#0B7A47] transition hover:bg-[#E3F6EB]"
-                >
-                  {content.vip_cta}
-                </a>
-                <p className="text-center text-[12px] text-[#64748B]">{stripEmoji(content.vip_context_confirmed)}</p>
-              </div>
             </div>
           </div>
         </Card>
@@ -773,6 +767,12 @@ function CheckoutPagamentoInner({
             <div className="flex items-center justify-between gap-3">
               <dt className="min-w-0 truncate text-[#64748B]">{names.bump}</dt>
               <dd className="shrink-0 text-[#0F172A]">+{formatPriceKz(ORDER_BUMP_PRICE)}</dd>
+            </div>
+          )}
+          {vipBumpOn && (
+            <div className="flex items-center justify-between gap-3">
+              <dt className="min-w-0 truncate text-[#64748B]">{VIP_BUMP_NAME}</dt>
+              <dd className="shrink-0 text-[#0F172A]">+{formatPriceKz(VIP_BUMP_PRICE)}</dd>
             </div>
           )}
           <div className="flex items-center justify-between gap-3 border-t border-[#E6E8EC] pt-3">
@@ -858,7 +858,49 @@ function CheckoutPagamentoInner({
               />
             </div>
           </label>
-          {orderBumpChecked && (
+          {orderBumpChecked && !vipBumpOn && (
+            <p className="mt-1.5 text-center text-[12px] text-[#0B7A47]">Total: {formatPriceKz(totalPrice)}</p>
+          )}
+        </div>
+      )}
+
+      {/* ── Segundo bump: grupo VIP do WhatsApp ── */}
+      {uiState !== "reference_active" && showVipBump && (
+        <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <label
+            htmlFor="order-bump-vip"
+            className={`flex cursor-pointer items-start gap-3 rounded-[14px] border-2 border-dashed p-3.5 transition-colors ${
+              vipBumpChecked ? "border-[#0B7A47] bg-[#E6F7EE]" : "border-[#7CCBA0] bg-[#F0FBF5] hover:border-[#0B7A47]"
+            }`}
+          >
+            <div
+              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition ${
+                vipBumpChecked ? "border-[#0B7A47] bg-[#0B7A47] text-white" : "border-[#0B7A47]/60 bg-white"
+              }`}
+            >
+              {vipBumpChecked && <CheckSmallIcon className="h-4 w-4" />}
+            </div>
+            <input
+              id="order-bump-vip"
+              type="checkbox"
+              checked={vipBumpChecked}
+              onChange={(e) => setVipBumpChecked(e.target.checked)}
+              className="sr-only"
+            />
+
+            <div className="min-w-0 flex-1 text-left">
+              <span className="inline-flex items-center rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0B7A47]">
+                {VIP_BUMP_COPY.label} · +{formatPriceKz(VIP_BUMP_PRICE)}
+              </span>
+              <p className="mt-1.5 text-[15px] font-semibold leading-snug text-[#0F172A]">{VIP_BUMP_COPY.title}</p>
+              <p className="mt-0.5 text-[13px] leading-snug text-[#475569]">{VIP_BUMP_COPY.subtitle}</p>
+            </div>
+
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-[#DCFCE7] text-[#0B7A47]" aria-hidden="true">
+              <MessageIcon className="h-8 w-8" />
+            </div>
+          </label>
+          {vipBumpChecked && (
             <p className="mt-1.5 text-center text-[12px] text-[#0B7A47]">Total: {formatPriceKz(totalPrice)}</p>
           )}
         </div>
@@ -932,6 +974,7 @@ function CheckoutPagamentoInner({
             name={name}
             phone={whatsapp}
             orderBump={orderBumpChecked}
+            vipBump={vipBumpOn}
             affiliateToken={affiliateToken}
             resumeToken={resumeToken}
             amount={totalPrice}
@@ -1265,15 +1308,17 @@ function CheckoutPagamentoInner({
                   <p className="mt-1 text-[13px] leading-relaxed text-[#64748B]">O ecrã actualiza na hora e poderás fazer o download imediato do teu Guia Definitivo.</p>
                 </div>
               </li>
-              <li className="flex gap-4">
-                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-[#0B7A47]">
-                  <span className="text-xs font-bold">3</span>
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-[#0F172A]">Comunidade VIP</p>
-                  <p className="mt-1 text-[13px] leading-relaxed text-[#64748B]">Vais receber o link directo para o nosso grupo de alunos no WhatsApp.</p>
-                </div>
-              </li>
+              {vipBumpOn && (
+                <li className="flex gap-4">
+                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-[#0B7A47]">
+                    <span className="text-xs font-bold">3</span>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-[#0F172A]">Grupo VIP</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[#64748B]">Vais receber o link directo para o grupo de WhatsApp, para tirares dúvidas e teres acompanhamento.</p>
+                  </div>
+                </li>
+              )}
             </ul>
 
             <PayButton onClick={() => setIsFaqOpen(false)}>
@@ -1338,15 +1383,13 @@ function CheckoutPagamentoInner({
 
 export default function CheckoutPagamentoClient({
   initialPrices,
-  whatsappLink,
   content,
   produto,
   flow = "modal",
   prefill,
   resumeToken,
 }: {
-  initialPrices: { priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump: number };
-  whatsappLink: string;
+  initialPrices: { priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump: number; priceVipBump: number };
   content: PaymentContent;
   produto: Record<string, string>;
   flow?: "modal" | "legacy";
@@ -1357,7 +1400,6 @@ export default function CheckoutPagamentoClient({
     <Suspense>
       <CheckoutPagamentoInner
         initialPrices={initialPrices}
-        whatsappLink={whatsappLink}
         content={content}
         produto={produto}
         flow={flow}

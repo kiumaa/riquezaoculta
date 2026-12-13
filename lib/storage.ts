@@ -18,9 +18,11 @@ type Settings = {
   pricePromo: number;
   priceQuiz: number;
   priceOrderBump: number;
+  /** Segundo bump: acesso ao grupo VIP do WhatsApp. */
+  priceVipBump: number;
 };
 
-const SETTINGS_DEFAULTS: Settings = { priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999 };
+const SETTINGS_DEFAULTS: Settings = { priceOriginal: 4500, pricePromo: 2499, priceQuiz: 1000, priceOrderBump: 999, priceVipBump: 999 };
 
 // Sem cache em memória: cada instância lia o seu valor durante 60 s e uma alteração no admin
 // demorava a chegar ao funil. A leitura é uma query pequena; as páginas ISR são renovadas
@@ -134,7 +136,7 @@ export async function findCheckout(reference: string): Promise<CheckoutRecord | 
 }
 
 /** Chaves que dão direito a entregáveis: são NOSSAS (gravadas no insert) e nunca vêm do provider. */
-const ENTITLEMENT_KEYS = ["catalog", "product", "orderBump"] as const;
+const ENTITLEMENT_KEYS = ["catalog", "product", "orderBump", "vipBump"] as const;
 
 /**
  * Junta o payload do provider (webhook/consulta) ao que já temos gravado.
@@ -778,7 +780,7 @@ export async function listCheckoutsSince(q: { since: Date; statuses: CheckoutSta
   }
 }
 
-function isModalPayload(p: unknown): p is { flow: "modal"; product?: unknown; orderBump?: unknown; modalUrl?: unknown } {
+function isModalPayload(p: unknown): p is { flow: "modal"; product?: unknown; orderBump?: unknown; vipBump?: unknown; modalUrl?: unknown } {
   return !!p && typeof p === "object" && (p as { flow?: unknown }).flow === "modal";
 }
 
@@ -791,6 +793,8 @@ export async function findRecentPendingModalCheckout(q: {
   phone: string;
   product: string;
   orderBump: boolean;
+  /** Sem valor = não pediu o grupo VIP (compara com `vipBump` gravado, que falta nos checkouts antigos). */
+  vipBump?: boolean;
   sinceMs: number;
 }): Promise<CheckoutRecord | null> {
   try {
@@ -806,6 +810,7 @@ export async function findRecentPendingModalCheckout(q: {
         catalogOf(payload) === CURRENT_CATALOG &&
         payload.product === q.product &&
         payload.orderBump === q.orderBump &&
+        (payload.vipBump === true) === (q.vipBump === true) &&
         typeof payload.modalUrl === "string" &&
         payload.modalUrl.length > 0
       );
@@ -897,7 +902,8 @@ export async function getSettings(): Promise<Settings> {
         priceOriginal: map.priceOriginal ? Number(map.priceOriginal) : SETTINGS_DEFAULTS.priceOriginal,
         pricePromo: map.pricePromo ? Number(map.pricePromo) : SETTINGS_DEFAULTS.pricePromo,
         priceQuiz: map.priceQuiz ? Number(map.priceQuiz) : SETTINGS_DEFAULTS.priceQuiz,
-        priceOrderBump: map.priceOrderBump ? Number(map.priceOrderBump) : SETTINGS_DEFAULTS.priceOrderBump
+        priceOrderBump: map.priceOrderBump ? Number(map.priceOrderBump) : SETTINGS_DEFAULTS.priceOrderBump,
+        priceVipBump: map.priceVipBump ? Number(map.priceVipBump) : SETTINGS_DEFAULTS.priceVipBump
       };
     } catch (err) {
       // Resiliência (ISR/runtime): falha transitória da BD não rebenta a página.
@@ -1224,7 +1230,7 @@ export const FUNNEL_CONTENT_DEFAULTS: Record<string, Record<string, string>> = {
     bullet_2: "Parte 2: Prender o dinheiro",
     bullet_3: "Parte 3: Multiplicá-lo",
     bullet_4: "Acesso imediato depois do pagamento",
-    bullet_5: "Entrada no grupo VIP no WhatsApp",
+    bullet_5: "As Fichas do Método para aplicares passo a passo",
     guarantee_text: "Se não gostares, devolvemos o valor pago, sem perguntas.",
     cta_text: "Quero fechar a minha fuga →",
     closing_text: "A tua fuga já tem nome. Falta só decidires fechá-la.",

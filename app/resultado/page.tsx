@@ -25,7 +25,7 @@ export default async function ResultadoPage() {
           normalizePartName(c.bullet_2 || "Parte 2: Prender o dinheiro"),
           normalizePartName(c.bullet_3 || "Parte 3: Multiplicá-lo"),
           c.bullet_4 || "Acesso imediato depois do pagamento",
-          c.bullet_5 || "Entrada no grupo VIP no WhatsApp",
+          c.bullet_5 || "As Fichas do Método para aplicares passo a passo",
           // A garantia tem a sua própria faixa na oferta; o bullet 6 só aparece se o admin o preencher.
           c.bullet_6 || ""
         ],

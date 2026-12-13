@@ -5,11 +5,11 @@ import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
 import { formatPriceKz } from "@/lib/format";
 
 type SettingsForm = {
-  priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump: number;
+  priceOriginal: number; pricePromo: number; priceQuiz: number; priceOrderBump: number; priceVipBump: number;
   paymentFlow: "modal" | "legacy"; humanCloseEnabled: boolean;
 };
 // Sem valores inventados: até a API responder os campos ficam vazios e não se pode gravar.
-const EMPTY: SettingsForm = { priceOriginal: 0, pricePromo: 0, priceQuiz: 0, priceOrderBump: 0, paymentFlow: "modal", humanCloseEnabled: false };
+const EMPTY: SettingsForm = { priceOriginal: 0, pricePromo: 0, priceQuiz: 0, priceOrderBump: 0, priceVipBump: 0, paymentFlow: "modal", humanCloseEnabled: false };
 const NAMES = productNames(CURRENT_CATALOG);
 
 // Icons
@@ -138,6 +138,20 @@ export default function DefinicoesPage() {
             <p className="text-[10px] text-muted">Atual: <strong className="text-brand">{loaded ? formatPriceKz(prices.priceOrderBump) : "—"}</strong></p>
           </div>
         </div>
+        {/* Preço do 2.º Order Bump: grupo VIP */}
+        <div className="border-t border-white/[0.05] pt-4">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 border border-brand/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-brand">2.º Order Bump</span>
+            <span className="text-[11px] text-muted">Acesso ao grupo VIP do WhatsApp (dúvidas e acompanhamento). O link entrega-se só a quem o compra.</span>
+          </div>
+          <div className="max-w-xs space-y-1.5">
+            <label htmlFor="price-vip-bump" className="text-[10px] font-bold uppercase tracking-widest text-muted">Preço do Grupo VIP (Kz)</label>
+            <input id="price-vip-bump" type="number" min={1} value={loaded ? form.priceVipBump : ""} disabled={!loaded}
+              onChange={e => setForm(f => ({ ...f, priceVipBump: Number(e.target.value) }))}
+              className="w-full rounded-xl border border-brand/30 bg-brand/5 px-4 py-2.5 text-base font-semibold text-ink focus:border-brand/60 focus:outline-none" />
+            <p className="text-[10px] text-muted">Atual: <strong className="text-brand">{loaded ? formatPriceKz(prices.priceVipBump) : "—"}</strong></p>
+          </div>
+        </div>
         <div className="flex items-center gap-4 flex-wrap">
           <button type="button" onClick={saveSettings} disabled={saving || !loaded}
             className="rounded-xl bg-gradient-to-r from-brandDark to-brand px-5 py-2.5 text-sm font-bold text-[#04140c] transition hover:opacity-90 disabled:opacity-50">
@@ -162,6 +176,8 @@ export default function DefinicoesPage() {
               <strong className="text-ink">{formatPriceKz(prices.pricePromo)}</strong>
               {" · com o extra: "}
               <strong className="text-ink">{formatPriceKz(prices.pricePromo + prices.priceOrderBump)}</strong>
+              {" · com extra e grupo VIP: "}
+              <strong className="text-ink">{formatPriceKz(prices.pricePromo + prices.priceOrderBump + prices.priceVipBump)}</strong>
             </p>
           </div>
         )}

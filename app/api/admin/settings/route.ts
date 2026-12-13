@@ -21,6 +21,7 @@ const schema = z.object({
   pricePromo:         z.number().int().positive().optional(),
   priceQuiz:          z.number().int().positive().optional(),
   priceOrderBump:     z.number().int().positive().optional(),
+  priceVipBump:       z.number().int().positive().optional(),
   whatsappGroupLink:  z.string().url().optional(),
   paymentFlow:        z.enum(["modal", "legacy"]).optional(),
   humanCloseEnabled:  z.boolean().optional(),

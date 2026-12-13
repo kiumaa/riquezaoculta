@@ -56,4 +56,14 @@ describe("findRecentPendingModalCheckout (fallback JSON)", () => {
     fs.writeFileSync(file, JSON.stringify({ leads: [], checkouts: [pending("V1-ONLY", {}, ago(1))] }));
     expect(await storage.findRecentPendingModalCheckout(query)).toBeNull();
   });
+
+  it("o VIP conta: pending sem VIP não serve a quem pede VIP (e vice-versa); checkout antigo = sem VIP", async () => {
+    fs.writeFileSync(file, JSON.stringify({
+      leads: [],
+      checkouts: [pending("SEM-VIP", { catalog: "v2", vipBump: false }, ago(3)), pending("COM-VIP", { catalog: "v2", vipBump: true }, ago(6)), pending("ANTIGO", { catalog: "v2" }, ago(9))]
+    }));
+    expect((await storage.findRecentPendingModalCheckout({ ...query, vipBump: true }))?.reference).toBe("COM-VIP");
+    expect((await storage.findRecentPendingModalCheckout({ ...query, vipBump: false }))?.reference).toBe("SEM-VIP");
+    expect((await storage.findRecentPendingModalCheckout(query))?.reference).toBe("SEM-VIP");
+  });
 });
