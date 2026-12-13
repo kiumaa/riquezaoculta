@@ -1,4 +1,5 @@
 import { env } from "@/lib/env";
+import { isVipAddon } from "@/lib/catalog";
 import { logError } from "@/lib/logger";
 import { isBaileysConfigured, sendMessage } from "@/lib/messaging/recovery-channel";
 import { isModalFlow } from "@/lib/payment/flow";
@@ -77,6 +78,8 @@ async function eligibility(c: CheckoutRecord, now: Date): Promise<{ step: Recove
   // criaria uma segunda cobrança. Avaliado no checkout MAIS RECENTE do telefone (newestPerPhone).
   if (!isModalFlow(c)) return { skip: "legacy_flow" };
   if (isAmountMismatch(c)) return { skip: "amount_mismatch" };
+  // O grupo VIP avulso não é uma compra por recuperar: o link de retoma abriria o checkout do produto principal.
+  if (isVipAddon(c.providerPayload)) return { skip: "vip_addon" };
 
   const state = recoveryState(c);
   if (!state) return { skip: "invalid_marks" };

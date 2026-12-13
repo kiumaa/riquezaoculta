@@ -57,3 +57,23 @@ describe("GET /api/payment/verify — link do grupo VIP", () => {
     expect((await verify()).vipLink).toBeNull();
   });
 });
+
+describe("GET /api/payment/verify — oferta do grupo VIP avulso", () => {
+  it("pago sem o grupo (vipBump false, v2) → vipOffer com o preço atual", async () => {
+    storage.findCheckout.mockResolvedValue(rec("paid", { catalog: "v2", product: "ebook", orderBump: false, vipBump: false }));
+    const d = await verify();
+    expect(d.vipLink).toBeNull();
+    expect(d.vipOffer).toEqual({ price: 999 });
+  });
+
+  it("com o grupo, anterior ao bump, por pagar ou v1 → sem oferta", async () => {
+    storage.findCheckout.mockResolvedValue(rec("paid", { catalog: "v2", product: "ebook", vipBump: true }));
+    expect((await verify()).vipOffer).toBeNull();
+    storage.findCheckout.mockResolvedValue(rec("paid", { catalog: "v2", product: "ebook" }));
+    expect((await verify()).vipOffer).toBeNull();
+    storage.findCheckout.mockResolvedValue(rec("pending", { catalog: "v2", product: "ebook", vipBump: false }));
+    expect((await verify()).vipOffer).toBeNull();
+    storage.findCheckout.mockResolvedValue(rec("paid", { catalog: "v1", product: "ebook", vipBump: false }));
+    expect((await verify()).vipOffer).toBeNull();
+  });
+});

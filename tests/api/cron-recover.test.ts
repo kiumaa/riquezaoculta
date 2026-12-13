@@ -17,6 +17,7 @@ const run = vi.hoisted(() => ({ runRecovery: vi.fn() }));
 const alerts = vi.hoisted(() => ({ sendHumanCloseAlert: vi.fn(), sendChannelDownAlert: vi.fn() }));
 const channel = vi.hoisted(() => ({ channelHealth: vi.fn() }));
 const comm = vi.hoisted(() => ({ sendOrderConfirmation: vi.fn() }));
+const vipAddon = vi.hoisted(() => ({ grantVipForAddon: vi.fn(), confirmVipAddon: vi.fn() }));
 
 vi.mock("@/lib/storage", () => storage);
 vi.mock("@/lib/payment/finalize", () => finalize);
@@ -26,6 +27,7 @@ vi.mock("@/lib/recovery/run", () => run);
 vi.mock("@/lib/recovery/alerts", () => alerts);
 vi.mock("@/lib/messaging/recovery-channel", () => channel);
 vi.mock("@/lib/communication-service", () => comm);
+vi.mock("@/lib/payment/vip-addon", () => vipAddon);
 
 const MIN = 60_000;
 
@@ -64,6 +66,8 @@ beforeEach(() => {
   alerts.sendChannelDownAlert.mockResolvedValue(true);
   channel.channelHealth.mockResolvedValue({ connected: null });
   comm.sendOrderConfirmation.mockResolvedValue(true);
+  vipAddon.grantVipForAddon.mockResolvedValue(true);
+  vipAddon.confirmVipAddon.mockResolvedValue(true);
 });
 
 afterEach(() => {
@@ -184,6 +188,17 @@ describe("cron recover-pending", () => {
     await call("POST", "Bearer cron_test");
     expect(comm.sendOrderConfirmation).toHaveBeenCalledTimes(1);
     expect(comm.sendOrderConfirmation.mock.calls[0][2]).toEqual({ reference: "OLD", trigger: "auto", productName: "Guia 1M em Uma Semana", vip: true });
+  });
+
+  it("grupo VIP avulso pago sem confirmação → repete a atribuição e reenvia o acesso com o link, sem a confirmação de compra", async () => {
+    storage.getPaidCheckoutsNeedingConfirmation.mockResolvedValue([
+      mk({ reference: "ADDON", status: "paid", providerPayload: { flow: "modal", catalog: "v2", product: "vip_addon", vipFor: "MAIN1", vipBump: false } }, 10)
+    ]);
+    const res = await call("POST", "Bearer cron_test");
+    expect(vipAddon.grantVipForAddon).toHaveBeenCalledTimes(1);
+    expect(vipAddon.confirmVipAddon).toHaveBeenCalledTimes(1);
+    expect(comm.sendOrderConfirmation).not.toHaveBeenCalled();
+    expect((await res.json()).confirmationsResent).toBe(1);
   });
 
   it("mantém o reenvio de confirmações", async () => {

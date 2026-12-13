@@ -108,7 +108,9 @@ export async function sendFBConversionPurchase(
   amount: number,
   reference: string,
   eventSourceUrl?: string,
-  match?: MetaMatch
+  match?: MetaMatch,
+  /** Identificador de conteúdo próprio (p.ex. a cobrança avulsa do grupo VIP); por defeito deduz-se pelo valor. */
+  contentId?: string
 ) {
   const pixelId = env.FACEBOOK_PIXEL_ID;
   const accessToken = env.FACEBOOK_ACCESS_TOKEN;
@@ -136,7 +138,7 @@ export async function sendFBConversionPurchase(
         content_type: "product",
         contents: [
           {
-            id: productType === "quiz" ? "quiz_report" : "ebook_riqueza_oculta",
+            id: contentId ?? (productType === "quiz" ? "quiz_report" : "ebook_riqueza_oculta"),
             quantity: 1,
             item_price: amount
           }

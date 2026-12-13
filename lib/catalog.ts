@@ -32,6 +32,35 @@ const NAMES: Record<Catalog, { main: string; bump: string }> = {
 /** Nome do segundo bump (acesso ao grupo VIP do WhatsApp), nas descrições de cobrança e no resumo. */
 export const VIP_BUMP_NAME = "Grupo VIP";
 
+/** `providerPayload.product` da cobrança avulsa do grupo VIP (comprada depois, no /acesso). */
+export const VIP_ADDON_PRODUCT = "vip_addon";
+
+function payloadRecord(providerPayload: unknown): Record<string, unknown> | null {
+  return providerPayload && typeof providerPayload === "object" ? (providerPayload as Record<string, unknown>) : null;
+}
+
+/** Esta cobrança é só o grupo VIP (não entrega ficheiros e não é uma compra do produto). */
+export function isVipAddon(providerPayload: unknown): boolean {
+  return payloadRecord(providerPayload)?.product === VIP_ADDON_PRODUCT;
+}
+
+/** Referência do checkout principal a que a cobrança avulsa dá o grupo VIP; null se não for uma. */
+export function vipAddonTarget(providerPayload: unknown): string | null {
+  const p = payloadRecord(providerPayload);
+  return p?.product === VIP_ADDON_PRODUCT && typeof p.vipFor === "string" && p.vipFor ? p.vipFor : null;
+}
+
+/**
+ * Checkout principal (já pago) a que ainda se pode juntar o grupo VIP: catálogo atual, produto vendável
+ * e `vipBump:false` EXPLÍCITO. Sem a chave (compra anterior ao bump) já tem o grupo; com `true` também.
+ */
+export function canBuyVipAddon(providerPayload: unknown): boolean {
+  const p = payloadRecord(providerPayload);
+  if (!p || catalogOf(p) !== CURRENT_CATALOG) return false;
+  if (p.product !== "ebook" && p.product !== "ebook_upsell") return false;
+  return p.vipBump === false;
+}
+
 /** Textos do cartão do segundo bump no checkout (o preço vem das settings). Sem promessas de resultados. */
 export const VIP_BUMP_COPY = {
   label: "Acompanhamento",

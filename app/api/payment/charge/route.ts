@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { chargeBodySchema, createOrReuseModalCharge } from "@/lib/payment/charge-service";
+import { chargeBodySchema, createOrReuseModalCharge, createVipAddonCharge, vipAddonBodySchema } from "@/lib/payment/charge-service";
 import { CHECKOUT_COOKIE, readOwnedRefs, signOwnedRefs } from "@/lib/payment/checkout-ownership";
 import { PAY_FLOW_COOKIE, resolveRequestPaymentFlow } from "@/lib/payment/flow";
 import { isAdmin } from "@/lib/admin-auth";
@@ -34,6 +34,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
   }
 
+  // Grupo VIP comprado depois, no /acesso: corpo próprio (só a reference do checkout principal).
+  if (json && typeof json === "object" && "vipFor" in json) return handleVipAddon(req, json, ip);
+
   const parsed = chargeBodySchema.safeParse(json);
   if (!parsed.success) {
     return NextResponse.json({ error: "Dados inválidos." }, { status: 400 });
@@ -67,6 +70,36 @@ export async function POST(req: NextRequest) {
     return res;
   } catch (error) {
     logError("PaymentCharge", "Falha ao iniciar cobrança modal", error instanceof Error ? error.message : "erro");
+    return NextResponse.json({ error: "Não foi possível iniciar o pagamento. Tenta outra vez." }, { status: 502 });
+  }
+}
+
+async function handleVipAddon(req: NextRequest, json: unknown, ip: string | undefined) {
+  const parsed = vipAddonBodySchema.safeParse(json);
+  if (!parsed.success) return NextResponse.json({ error: "Dados inválidos." }, { status: 400 });
+  try {
+    const result = await createVipAddonCharge(parsed.data, { ip, userAgent: req.headers.get("user-agent") ?? undefined });
+    if ("unavailable" in result) {
+      const status = result.unavailable === "not_found" ? 404 : 409;
+      return NextResponse.json({ error: "O Grupo VIP não está disponível para este acesso.", reason: result.unavailable }, { status });
+    }
+    logInfo("PaymentCharge", "Cobrança do grupo VIP pronta", { reference: result.reference, reused: result.reused });
+    const res = NextResponse.json({ reference: result.reference, modalUrl: result.modalUrl });
+    try {
+      const ownedRefs = await readOwnedRefs(req.cookies.get(CHECKOUT_COOKIE)?.value);
+      res.cookies.set(CHECKOUT_COOKIE, await signOwnedRefs([...ownedRefs.filter(r => r !== result.reference), result.reference]), {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: isProd,
+        path: "/",
+        maxAge: 7200
+      });
+    } catch (error) {
+      logError("PaymentCharge", "Falha ao assinar cookie de checkout (a cobrança segue)", error instanceof Error ? error.message : "erro");
+    }
+    return res;
+  } catch (error) {
+    logError("PaymentCharge", "Falha ao iniciar cobrança do grupo VIP", error instanceof Error ? error.message : "erro");
     return NextResponse.json({ error: "Não foi possível iniciar o pagamento. Tenta outra vez." }, { status: 502 });
   }
 }

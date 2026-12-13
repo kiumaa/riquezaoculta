@@ -36,6 +36,14 @@ describe("GET /checkout/retomar/[token]", () => {
     expect(res.headers.get("location")).toBe("https://loja.test/acesso?ref=R%201");
   });
 
+  it("grupo VIP avulso por pagar → volta ao acesso do checkout principal, nunca ao checkout do produto", async () => {
+    token.verifyResumeToken.mockResolvedValue("ADDON1");
+    storage.findCheckout.mockResolvedValue({ reference: "ADDON1", phone: "x", status: "pending", providerPayload: { product: "vip_addon", vipFor: "MAIN 1" } });
+    const res = await open("t");
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("https://loja.test/acesso?ref=MAIN%201");
+  });
+
   it("produto desconhecido → ebook", async () => {
     token.verifyResumeToken.mockResolvedValue("R1");
     storage.findCheckout.mockResolvedValue({ reference: "R1", phone: "x", providerPayload: { product: "<script>" } });

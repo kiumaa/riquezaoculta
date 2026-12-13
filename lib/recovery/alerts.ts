@@ -2,7 +2,7 @@ import { env } from "@/lib/env";
 import { logError } from "@/lib/logger";
 import { isModalFlow } from "@/lib/payment/flow";
 import { computeCharge } from "@/lib/payment/pricing";
-import { catalogOf } from "@/lib/catalog";
+import { catalogOf, isVipAddon } from "@/lib/catalog";
 import { getPaymentFlowSettings, getSettings, hasFunnelEvent, insertFunnelEvent } from "@/lib/storage";
 import type { CheckoutRecord } from "@/lib/types";
 
@@ -34,7 +34,7 @@ async function pushcut(title: string, text: string): Promise<void> {
  * Devolve true se o alerta foi disparado.
  */
 export async function sendHumanCloseAlert(checkout: CheckoutRecord): Promise<boolean> {
-  if (checkout.status !== "pending" || !isModalFlow(checkout)) return false;
+  if (checkout.status !== "pending" || !isModalFlow(checkout) || isVipAddon(checkout.providerPayload)) return false;
   const { humanCloseEnabled } = await getPaymentFlowSettings();
   if (!humanCloseEnabled) return false;
   if (await hasFunnelEvent({ event: "human_alert_sent", reference: checkout.reference })) return false;

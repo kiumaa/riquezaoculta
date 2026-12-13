@@ -132,6 +132,18 @@ describe("runRecovery", () => {
     expect(res.skipped.legacy_flow).toBe(2);
   });
 
+  it("grupo VIP avulso por pagar nunca recebe recuperação (o link abriria o checkout do produto)", async () => {
+    seed({
+      checkouts: [
+        mk({ reference: "ADDON", amount: 999, providerPayload: { flow: "modal", catalog: "v2", product: "vip_addon", vipFor: "MAIN1", orderBump: false, vipBump: false } })
+      ]
+    });
+    const res = await run.runRecovery(NOW);
+    expect(channel.sendMessage).not.toHaveBeenCalled();
+    expect(res.queued).toBe(0);
+    expect(res.skipped.vip_addon).toBe(1);
+  });
+
   it("telefone cuja tentativa mais recente é legada → sem recuperação, mesmo com um modal anterior devido", async () => {
     seed({
       checkouts: [

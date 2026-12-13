@@ -1,6 +1,6 @@
 import { getSettings } from "@/lib/storage";
 import { resolveProductType } from "@/lib/product";
-import { catalogOf, type Catalog } from "@/lib/catalog";
+import { catalogOf, isVipAddon, type Catalog } from "@/lib/catalog";
 
 export type DeliverableId = "guia1m" | "riqueza" | "fichas";
 
@@ -62,6 +62,8 @@ export async function getDeliverables(
   providerPayload: unknown,
   amount: number
 ): Promise<Deliverable[]> {
+  // A cobrança avulsa do grupo VIP não leva ficheiros (os do checkout principal já foram entregues).
+  if (isVipAddon(providerPayload)) return [];
   const productType = await resolveProductType(providerPayload, amount);
   if (productType !== "ebook") return [];
 

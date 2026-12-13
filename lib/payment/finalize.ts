@@ -2,7 +2,8 @@ import { after } from "next/server";
 import { markCheckoutPaid, updateCheckoutStatus, recordAffiliateSale, insertFunnelEvent } from "@/lib/storage";
 import { sendFBConversionPurchase, extractMetaMatch } from "@/lib/capi";
 import { sendOrderConfirmation } from "@/lib/communication-service";
-import { catalogOf, hasVipAccess, productNames } from "@/lib/catalog";
+import { catalogOf, hasVipAccess, productNames, vipAddonTarget } from "@/lib/catalog";
+import { confirmVipAddon, grantVipForAddon } from "@/lib/payment/vip-addon";
 import { normalizePaykbStatus } from "@/lib/providers/payment/paykb";
 import { logError } from "@/lib/logger";
 import { isModalFlow } from "@/lib/payment/flow";
@@ -81,6 +82,13 @@ export async function finalizePaidCheckout(
   const quiet = (label: string) => (err: unknown) => logError("Finalize", `${label} falhou para ${reference}`, err);
   const recovered = recoveredFrom(checkout);
 
+  // Cobrança avulsa do grupo VIP: o direito vai para o checkout principal ANTES de responder "paid",
+  // para o /acesso já mostrar o link. Se falhar, o cron repete (idempotente) e um humano vê o erro no log.
+  const isAddon = vipAddonTarget(checkout.providerPayload) !== null;
+  if (isAddon && !(await grantVipForAddon(checkout).catch(() => false))) {
+    logError("Finalize", `Grupo VIP pago mas não atribuído (${reference}); o cron repete`, new Error("grant_failed"));
+  }
+
   // Efeitos depois da transição: uma falha de CAPI/WhatsApp nunca falha a confirmação.
   runInBackground(() =>
     Promise.all([
@@ -91,9 +99,13 @@ export async function finalizePaidCheckout(
         checkout.amount,
         reference,
         sourceUrl ?? DEFAULT_SOURCE_URL,
-        extractMetaMatch(checkout.providerPayload)
+        extractMetaMatch(checkout.providerPayload),
+        isAddon ? "vip_group" : undefined
       ).catch(quiet("CAPI")),
-      sendOrderConfirmation(checkout.phone, checkout.name, { reference, productName: productNames(catalogOf(checkout.providerPayload)).main, vip: hasVipAccess(checkout.providerPayload) }).catch(quiet("sendOrderConfirmation")),
+      (isAddon
+        ? confirmVipAddon(checkout)
+        : sendOrderConfirmation(checkout.phone, checkout.name, { reference, productName: productNames(catalogOf(checkout.providerPayload)).main, vip: hasVipAccess(checkout.providerPayload) })
+      ).catch(quiet("sendOrderConfirmation")),
       insertFunnelEvent({ event: "paid", reference, phone: checkout.phone }).catch(quiet("funnel paid")),
       recovered
         ? insertFunnelEvent({

@@ -24,7 +24,7 @@ export function productTypeFrom(
   const product = payload && typeof payload.product === "string" ? payload.product : undefined;
 
   if (product === "quiz") return "quiz";
-  if (product === "ebook" || product === "ebook_upsell") return "ebook";
+  if (product === "ebook" || product === "ebook_upsell" || product === "vip_addon") return "ebook";
 
   return amount <= priceQuiz ? "quiz" : "ebook";
 }

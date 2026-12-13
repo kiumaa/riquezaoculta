@@ -9,6 +9,7 @@ import { trackEvent } from "@/lib/pixel";
 import { bumpDeliverableId, productNames, type Catalog } from "@/lib/catalog";
 import { AccessLoader } from "@/components/funnel/access-loader";
 import { RecoverAccess } from "@/components/funnel/recover-access";
+import { VipAddonOffer } from "@/components/funnel/vip-addon-offer";
 
 // Se a verificação demorar, a entrega aparece na mesma, com um botão genérico.
 const DETAILS_TIMEOUT_MS = 6000;
@@ -33,6 +34,8 @@ export default function AcessoPage() {
   const [detailsLoaded, setDetailsLoaded] = useState(false);
   // Link do grupo VIP: o servidor só o devolve a quem comprou o bump (ou comprou antes de ele existir).
   const [vipLink, setVipLink] = useState<string | null>(null);
+  // Pagou sem o grupo VIP: preço da oferta avulsa e a reference a que se junta (o servidor valida tudo).
+  const [vipOffer, setVipOffer] = useState<{ price: number; reference: string } | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -74,6 +77,7 @@ export default function AcessoPage() {
           setItems(d.items);
           if (d.catalog === "v1" || d.catalog === "v2") setCatalog(d.catalog);
           setVipLink(typeof d.vipLink === "string" && d.vipLink ? d.vipLink : null);
+          setVipOffer(typeof d.vipOffer?.price === "number" ? { price: d.vipOffer.price, reference: urlRef } : null);
         } else setVerifyFailed(true);
       })
       .catch(() => setVerifyFailed(true))
@@ -100,6 +104,7 @@ export default function AcessoPage() {
         if (Array.isArray(d?.items) && d.items.length > 0) setItems(d.items);
         if (d?.catalog === "v1" || d?.catalog === "v2") setCatalog(d.catalog);
         setVipLink(typeof d?.vipLink === "string" && d.vipLink ? d.vipLink : null);
+        setVipOffer(typeof d?.vipOffer?.price === "number" ? { price: d.vipOffer.price, reference: ref } : null);
       })
       .catch(() => {})
       .finally(() => {
@@ -307,6 +312,17 @@ export default function AcessoPage() {
                   </svg>
                   Entrar no Grupo VIP
                 </a>
+              )}
+
+              {!vipLink && vipOffer && (
+                <VipAddonOffer
+                  reference={vipOffer.reference}
+                  price={vipOffer.price}
+                  onGranted={link => {
+                    setVipLink(link);
+                    setVipOffer(null);
+                  }}
+                />
               )}
             </div>
 

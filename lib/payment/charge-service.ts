@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { createModalCharge } from "@/lib/providers/payment/paykb";
 import { computeCharge } from "@/lib/payment/pricing";
-import { CURRENT_CATALOG, catalogOf } from "@/lib/catalog";
+import { CURRENT_CATALOG, VIP_ADDON_PRODUCT, canBuyVipAddon, catalogOf, hasVipAccess, vipAddonTarget } from "@/lib/catalog";
 import { isAllowedModalUrl } from "@/lib/payment/modal-url";
 import { verifyResumeToken } from "@/lib/recovery/resume-token";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
@@ -161,6 +161,13 @@ export async function createOrReuseModalCharge(
     updatedAt: now
   });
 
+  const modalUrl = await openModalCharge({ reference, amount, description, phone });
+  return { reference, modalUrl, reused: false };
+}
+
+/** Chama a PayKB para um checkout já gravado e guarda o modalUrl. Falha → checkout `failed` e o erro sobe. */
+async function openModalCharge(c: { reference: string; amount: number; description: string; phone: string }): Promise<string> {
+  const { reference, amount, description, phone } = c;
   let charge: Awaited<ReturnType<typeof createModalCharge>>;
   try {
     charge = await createModalCharge({ amount, reference, description });
@@ -183,5 +190,82 @@ export async function createOrReuseModalCharge(
   await updateCheckoutStatus(reference, "pending", { modalUrl: charge.modalUrl, charge: charge.raw });
   await insertFunnelEvent({ event: "pay_click", reference, phone });
 
-  return { reference, modalUrl: charge.modalUrl, reused: false };
+  return charge.modalUrl;
+}
+
+// Grupo VIP comprado depois, no /acesso. Nenhum valor nem dados pessoais vêm do browser: só a reference
+// do checkout principal (a reference já é a chave de acesso a esse checkout).
+export const vipAddonBodySchema = z
+  .object({
+    vipFor: z.string().min(8).max(64),
+    ab: z.record(z.string()).optional(),
+    fbp: z.string().max(255).optional(),
+    fbc: z.string().max(255).optional()
+  })
+  .strict();
+
+export type VipAddonBody = z.infer<typeof vipAddonBodySchema>;
+
+export type VipAddonResult =
+  | { reference: string; modalUrl: string; reused: boolean }
+  /** Não há nada a vender: checkout inexistente, por pagar, de outro catálogo, ou já com o grupo. */
+  | { unavailable: "not_found" | "not_eligible" | "already_vip" };
+
+export async function createVipAddonCharge(
+  input: VipAddonBody,
+  meta: { ip?: string; userAgent?: string }
+): Promise<VipAddonResult> {
+  const main = await findCheckout(input.vipFor);
+  if (!main || main.status !== "paid") return { unavailable: "not_found" };
+  const mp = main.providerPayload as { vipBump?: unknown } | null;
+  if (mp && typeof mp === "object" && mp.vipBump === true) return { unavailable: "already_vip" };
+  if (!canBuyVipAddon(main.providerPayload)) return { unavailable: hasVipAccess(main.providerPayload) ? "already_vip" : "not_eligible" };
+
+  // Reutiliza a cobrança pendente deste grupo (duplo clique, voltar a abrir): nunca duas em paralelo.
+  const recent = await findRecentPendingModalCheckout({
+    phone: main.phone,
+    product: VIP_ADDON_PRODUCT,
+    orderBump: false,
+    vipBump: false,
+    sinceMs: REUSE_WINDOW_MS
+  });
+  const recentUrl = recent ? storedModalUrl(recent) : null;
+  if (recent && recentUrl && vipAddonTarget(recent.providerPayload) === main.reference) {
+    return { reference: recent.reference, modalUrl: recentUrl, reused: true };
+  }
+
+  const settings = await getSettings();
+  const { amount, description } = computeCharge({ product: "vip_addon", orderBump: false, settings, catalog: CURRENT_CATALOG });
+  const reference = makeReference();
+  const now = new Date().toISOString();
+
+  await insertCheckout({
+    reference,
+    name: main.name,
+    phone: main.phone,
+    amount,
+    entity: "modal",
+    paymentReference: reference,
+    status: "pending",
+    providerPayload: {
+      flow: "modal",
+      catalog: CURRENT_CATALOG,
+      product: VIP_ADDON_PRODUCT,
+      vipFor: main.reference,
+      orderBump: false,
+      vipBump: false,
+      ab: input.ab,
+      fbp: input.fbp,
+      fbc: input.fbc,
+      clientIpAddress: meta.ip,
+      clientUserAgent: meta.userAgent,
+      _mq: { fbp: input.fbp, fbc: input.fbc, clientIpAddress: meta.ip, clientUserAgent: meta.userAgent }
+    },
+    affiliateToken: null,
+    createdAt: now,
+    updatedAt: now
+  });
+
+  const modalUrl = await openModalCharge({ reference, amount, description, phone: main.phone });
+  return { reference, modalUrl, reused: false };
 }

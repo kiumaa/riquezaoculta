@@ -14,7 +14,7 @@ Branch `feat/pagamento-modal`, revisão final concluída a 2026-12-11. Nada daqu
 ### Pagamento
 - **`return_url` sem o produto.** Falta `&product=`. Uma compra de `quiz` ou `ebook_upsell` que regressa pelo `return_url` mostra o ecrã do guia. O estado no servidor está correcto.
 - **Pagamento já feito com outro telefone.** A busca de "já pagou" ignora o telefone. No mesmo browser, quem compra para outra pessoa nas 2 h seguintes é enviado para o `/acesso` do primeiro comprador.
-- **Grupo VIP depois de pagar.** Quem pagou sem o grupo VIP e volta ao checkout no mesmo browser é enviado para o `/acesso` (já pagou o produto) e não o pode juntar. Falta uma oferta no `/acesso` com uma cobrança só do grupo (preço `priceVipBump`).
+- ~~**Grupo VIP depois de pagar.**~~ Resolvido: o `/acesso` mostra a oferta do grupo a quem pagou sem ele (cobrança avulsa `vip_addon`, ao preço `priceVipBump`); ao pagar, o checkout principal fica com `vipBump:true` e o link aparece no mesmo ecrã.
 - **Order bump depois de pagar.** A busca de "já pagou" compara só o produto. Quem pagou sem o bump não o consegue juntar nas 2 h seguintes, a não ser pelo upsell no `/acesso`.
 - **Valor do Purchase no pixel.** O valor vem do cliente. A rota de cobrança não devolve o valor cobrado.
 - **Payload do fornecedor.** É fundido na raiz de `providerPayload`. Uma chave do fornecedor com o nome `flow`, `product` ou `recovery` alteraria o comportamento. Deve passar a ficar aninhada.

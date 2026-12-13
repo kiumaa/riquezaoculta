@@ -1,6 +1,6 @@
 import { productNames, VIP_BUMP_NAME, type Catalog } from "@/lib/catalog";
 
-export type PaymentProduct = "ebook" | "quiz" | "ebook_upsell";
+export type PaymentProduct = "ebook" | "quiz" | "ebook_upsell" | "vip_addon";
 
 export type PricingSettings = {
   pricePromo: number;
@@ -26,6 +26,11 @@ export function computeCharge({ product, orderBump, vipBump = false, settings, c
   amount: number;
   description: string;
 } {
+  // Cobrança avulsa do grupo VIP (pós-compra): só o preço do grupo, nunca mais nada.
+  if (product === "vip_addon") {
+    return { amount: settings.priceVipBump, description: `${productNames("v2").main}: ${VIP_BUMP_NAME}` };
+  }
+
   if (catalog === "v1") return computeChargeV1({ product, orderBump, settings });
 
   const names = productNames("v2");

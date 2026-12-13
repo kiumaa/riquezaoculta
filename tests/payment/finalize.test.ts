@@ -3,6 +3,9 @@ import type { CheckoutRecord } from "@/lib/types";
 
 const storage = vi.hoisted(() => ({
   markCheckoutPaid: vi.fn(),
+  grantVipAccess: vi.fn(),
+  findCheckout: vi.fn(),
+  markConfirmationSent: vi.fn(),
   updateCheckoutStatus: vi.fn(),
   recordAffiliateSale: vi.fn(),
   insertFunnelEvent: vi.fn()
@@ -239,5 +242,43 @@ describe("finalizePaidCheckout", () => {
     capi.sendFBConversionPurchase.mockRejectedValue(new Error("x"));
     await finalizePaidCheckout(checkout(), {});
     await expect(Promise.all(tasks.map(t => t()))).resolves.toBeDefined();
+  });
+});
+
+describe("finalizePaidCheckout — grupo VIP avulso", () => {
+  const addon = () =>
+    checkout({ reference: "ADDON1", amount: 999, providerPayload: { flow: "modal", catalog: "v2", product: "vip_addon", vipFor: "MAIN1", vipBump: false } });
+
+  it("dá o grupo ao checkout principal, envia o acesso dele com o link e não trata a cobrança como compra", async () => {
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    storage.grantVipAccess.mockResolvedValue(true);
+    storage.markConfirmationSent.mockResolvedValue(undefined);
+    storage.findCheckout.mockResolvedValue(checkout({ reference: "MAIN1", status: "paid", providerPayload: { flow: "modal", catalog: "v2", product: "ebook", vipBump: true } }));
+
+    expect(await finalizePaidCheckout(addon(), { data: { amount: 999 } })).toBe("paid");
+
+    expect(storage.grantVipAccess).toHaveBeenCalledWith("MAIN1");
+    // O envio corre em segundo plano (lê o checkout principal primeiro).
+    await vi.waitFor(() => expect(comm.sendOrderConfirmation).toHaveBeenCalledTimes(1));
+    expect(comm.sendOrderConfirmation).toHaveBeenCalledWith(
+      "+244923000000", "Ana", expect.objectContaining({ reference: "MAIN1", trigger: "manual", vip: true })
+    );
+    await vi.waitFor(() => expect(storage.markConfirmationSent).toHaveBeenCalledWith("ADDON1"));
+    expect(capi.sendFBConversionPurchase.mock.calls[0][6]).toBe("vip_group");
+  });
+
+  it("falha a atribuir → ainda confirma o pagamento (o cron repete), sem enviar o acesso", async () => {
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    storage.grantVipAccess.mockResolvedValue(false);
+    storage.findCheckout.mockResolvedValue(checkout({ reference: "MAIN1", status: "paid", providerPayload: { flow: "modal", catalog: "v2", product: "ebook", vipBump: false } }));
+    expect(await finalizePaidCheckout(addon(), { data: { amount: 999 } })).toBe("paid");
+    expect(storage.grantVipAccess).toHaveBeenCalled();
+  });
+
+  it("um checkout normal não toca no grupo avulso", async () => {
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    await finalizePaidCheckout(checkout({ providerPayload: { flow: "modal", catalog: "v2", product: "ebook", vipBump: false } }), { amount: 3498 });
+    expect(storage.grantVipAccess).not.toHaveBeenCalled();
+    expect(capi.sendFBConversionPurchase.mock.calls[0][6]).toBeUndefined();
   });
 });

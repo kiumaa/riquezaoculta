@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logError } from "@/lib/logger";
+import { vipAddonTarget } from "@/lib/catalog";
 import { verifyResumeToken } from "@/lib/recovery/resume-token";
 import { findCheckout, insertFunnelEvent } from "@/lib/storage";
 
@@ -27,6 +28,12 @@ export async function GET(req: NextRequest, context: { params: Promise<{ token: 
     // Já pago: leva ao acesso, nunca a um checkout novo (evita uma segunda cobrança).
     if (checkout.status === "paid") {
       return NextResponse.redirect(new URL(`/acesso?ref=${encodeURIComponent(checkout.reference)}`, req.url), 302);
+    }
+
+    // Grupo VIP avulso por pagar: volta ao acesso do checkout principal, nunca ao checkout do produto.
+    const addonTarget = vipAddonTarget(checkout.providerPayload);
+    if (addonTarget) {
+      return NextResponse.redirect(new URL(`/acesso?ref=${encodeURIComponent(addonTarget)}`, req.url), 302);
     }
 
     const p = (checkout.providerPayload ?? {}) as { product?: unknown };

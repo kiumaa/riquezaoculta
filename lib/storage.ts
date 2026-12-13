@@ -273,6 +273,39 @@ export async function markConfirmationSent(reference: string): Promise<void> {
 }
 
 /**
+ * Dá o grupo VIP a um checkout JÁ PAGO (cobrança avulsa do grupo paga depois). `vipBump` é uma chave de
+ * direito que `mergeProviderPayload` protege, por isso a escrita é directa e só aqui, só para `paid`.
+ * Idempotente. Devolve true se o checkout fica com `vipBump:true`.
+ */
+export async function grantVipAccess(reference: string): Promise<boolean> {
+  const current = await findCheckout(reference);
+  if (!current || current.status !== "paid") return false;
+  const base = current.providerPayload && typeof current.providerPayload === "object" ? (current.providerPayload as Record<string, unknown>) : {};
+  if (base.vipBump === true) return true;
+  const next = { ...base, vipBump: true, vipGrantedAt: new Date().toISOString() };
+
+  if (db) {
+    try {
+      await db
+        .update(checkouts)
+        .set({ providerPayload: next, updatedAt: new Date() })
+        .where(and(eq(checkouts.reference, reference), eq(checkouts.status, "paid")));
+      return true;
+    } catch (error) {
+      logError("Storage", "Failed to grant VIP access", error);
+      return false;
+    }
+  }
+
+  const data = await readFallback();
+  data.checkouts = data.checkouts.map(item =>
+    item.reference === reference ? { ...item, providerPayload: next, updatedAt: new Date().toISOString() } : item
+  );
+  await writeFallback(data);
+  return true;
+}
+
+/**
  * Checkouts PAGOS nas últimas `sinceMs` que ainda não têm `confirmationSent` —
  * clientes que pagaram mas podem não ter recebido a confirmação. Usado pelo cron
  * para reenviar (entrega resiliente) e pelo admin para visibilidade.

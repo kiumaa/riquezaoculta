@@ -58,6 +58,15 @@ function ProductBadge({ amount, providerPayload }: { amount: number; providerPay
   const payload = providerPayload as Record<string, unknown> | null;
   const isQuiz = payload?.product === "quiz";
   const isUpsell = payload?.product === "ebook_upsell";
+  const isVipAddon = payload?.product === "vip_addon";
+
+  if (isVipAddon) {
+    return (
+      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">
+        Grupo VIP (avulso)
+      </span>
+    );
+  }
 
   if (isQuiz) {
     return (

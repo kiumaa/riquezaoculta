@@ -67,3 +67,27 @@ describe("findRecentPendingModalCheckout (fallback JSON)", () => {
     expect((await storage.findRecentPendingModalCheckout(query))?.reference).toBe("SEM-VIP");
   });
 });
+
+describe("grantVipAccess (fallback JSON)", () => {
+  const paid = (reference: string, payload: Record<string, unknown>, status: CheckoutRecord["status"] = "paid"): CheckoutRecord => ({
+    ...pending(reference, payload, ago(10)),
+    status
+  });
+
+  it("dá vipBump:true a um checkout pago, mantém o resto do payload e é idempotente", async () => {
+    fs.writeFileSync(file, JSON.stringify({ leads: [], checkouts: [paid("PAGO", { catalog: "v2", product: "ebook", vipBump: false, confirmationSent: true })] }));
+    expect(await storage.grantVipAccess("PAGO")).toBe(true);
+    const after = (await storage.findCheckout("PAGO"))!.providerPayload as Record<string, unknown>;
+    expect(after).toMatchObject({ catalog: "v2", product: "ebook", vipBump: true, confirmationSent: true });
+    expect(typeof after.vipGrantedAt).toBe("string");
+    expect(await storage.grantVipAccess("PAGO")).toBe(true);
+    expect(((await storage.findCheckout("PAGO"))!.providerPayload as Record<string, unknown>).vipGrantedAt).toBe(after.vipGrantedAt);
+  });
+
+  it("recusa checkout por pagar ou inexistente", async () => {
+    fs.writeFileSync(file, JSON.stringify({ leads: [], checkouts: [paid("POR-PAGAR", { catalog: "v2", vipBump: false }, "pending")] }));
+    expect(await storage.grantVipAccess("POR-PAGAR")).toBe(false);
+    expect(((await storage.findCheckout("POR-PAGAR"))!.providerPayload as Record<string, unknown>).vipBump).toBe(false);
+    expect(await storage.grantVipAccess("NAO-EXISTE")).toBe(false);
+  });
+});

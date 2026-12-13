@@ -60,6 +60,7 @@ describe("sendHumanCloseAlert", () => {
     expect(await sendHumanCloseAlert(mk())).toBe(false);
     expect(await sendHumanCloseAlert(mk({ providerPayload: { product: "ebook" } }))).toBe(false);
     expect(await sendHumanCloseAlert(mk({ status: "paid" }))).toBe(false);
+    expect(await sendHumanCloseAlert(mk({ providerPayload: { flow: "modal", product: "vip_addon", vipFor: "MAIN1" } }))).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
     expect(storage.insertFunnelEvent).not.toHaveBeenCalled();
   });
