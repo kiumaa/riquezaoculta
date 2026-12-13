@@ -40,9 +40,10 @@ export const VIP_BUMP_COPY = {
 } as const;
 
 /**
- * Direito ao grupo VIP do WhatsApp (segundo bump). `vipBump` é gravado pelo servidor em cada cobrança nova:
- * `true` = comprou, `false` = não comprou. Um checkout sem a chave é anterior ao bump e mantém o acesso
- * que já tinha (o botão do grupo aparecia a todos os compradores).
+ * Direito ao grupo VIP do WhatsApp (segundo bump). Cada cobrança nova grava `vipBump` de forma explícita
+ * (`true` = comprou, `false` = não comprou), incluindo os fluxos legado (session/express), que gravam `false`.
+ * Só um checkout SEM a chave é anterior ao bump e mantém o acesso que já tinha (o grupo vinha incluído).
+ * Nenhum fluxo novo pode depender desta omissão.
  */
 export function hasVipAccess(providerPayload: unknown): boolean {
   const p = providerPayload && typeof providerPayload === "object" ? (providerPayload as Record<string, unknown>) : null;

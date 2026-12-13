@@ -131,7 +131,7 @@ export async function POST(req: NextRequest) {
       entity: "express",
       paymentReference: charge.reference,
       status: "pending",
-      providerPayload: { method: "express", mode: charge.mode, catalog: CURRENT_CATALOG, product: parsed.data.product, orderBump: parsed.data.orderBump ?? 0, ab: parsed.data.ab, _mq: metaMatch },
+      providerPayload: { method: "express", mode: charge.mode, catalog: CURRENT_CATALOG, product: parsed.data.product, orderBump: parsed.data.orderBump ?? 0, vipBump: false, ab: parsed.data.ab, _mq: metaMatch },
       affiliateToken: parsed.data.affiliateToken ?? null,
       createdAt: now,
       updatedAt: now
