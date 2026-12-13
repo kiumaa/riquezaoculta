@@ -3,6 +3,8 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { insertLead } from "@/lib/storage";
 import { normalizePhone } from "@/lib/phone";
 import { sendFBConversionLead } from "@/lib/capi";
+import { runInBackground } from "@/lib/run-in-background";
+import { metaIdSchema } from "@/lib/meta-ids";
 import { z } from "zod";
 
 const schema = z.object({
@@ -15,7 +17,9 @@ const schema = z.object({
     timestamp: z.string(),
     duration: z.number().optional()
   })).optional(),
-  eventId: z.string().max(64).optional()
+  eventId: z.string().max(64).optional(),
+  fbp: metaIdSchema,
+  fbc: metaIdSchema
 });
 
 export async function POST(req: NextRequest) {
@@ -42,10 +46,17 @@ export async function POST(req: NextRequest) {
     journey: parsed.data.journey
   });
 
-  // Fire server-side Lead event to Facebook Conversions API (non-blocking).
+  // Lead para a Conversions API, depois da resposta: sem `after` a função congelava a meio do envio.
   // O eventId vem do client e é partilhado com o pixel para o Meta deduplicar.
   const referer = req.headers.get("referer") ?? undefined;
-  sendFBConversionLead(parsed.data.name.trim(), normalized, referer, parsed.data.eventId);
+  const { eventId, fbp, fbc } = parsed.data;
+  const match = {
+    fbp,
+    fbc,
+    clientIpAddress: (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || undefined,
+    clientUserAgent: req.headers.get("user-agent") ?? undefined
+  };
+  runInBackground("Leads", () => sendFBConversionLead(parsed.data.name.trim(), normalized, referer, eventId, match));
 
   return NextResponse.json({ success: true });
 }

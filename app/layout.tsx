@@ -44,7 +44,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || process.env.FACEBOOK_PIXEL_ID || "1657596105292926";
+  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || process.env.FACEBOOK_PIXEL_ID || "1712429113831918";
 
   return (
     <html lang="pt" className={`${inter.variable} ${geistMono.variable}`}>

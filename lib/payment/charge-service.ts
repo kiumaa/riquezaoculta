@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { metaIdSchema } from "@/lib/meta-ids";
 import { z } from "zod";
 import { createModalCharge } from "@/lib/providers/payment/paykb";
 import { computeCharge } from "@/lib/payment/pricing";
@@ -27,8 +28,8 @@ export const chargeBodySchema = z
     vipBump: z.boolean().optional(), // grupo VIP do WhatsApp (sem valor = não)
     affiliateToken: z.string().max(32).optional(),
     ab: z.record(z.string()).optional(),
-    fbp: z.string().max(255).optional(),
-    fbc: z.string().max(255).optional(),
+    fbp: metaIdSchema,
+    fbc: metaIdSchema,
     retryReference: z.string().max(64).optional(),
     resumeToken: z.string().max(512).optional()
   })
@@ -199,8 +200,8 @@ export const vipAddonBodySchema = z
   .object({
     vipFor: z.string().min(8).max(64),
     ab: z.record(z.string()).optional(),
-    fbp: z.string().max(255).optional(),
-    fbc: z.string().max(255).optional()
+    fbp: metaIdSchema,
+    fbc: metaIdSchema
   })
   .strict();
 

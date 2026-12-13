@@ -10,7 +10,7 @@ import { COUNTRIES } from "@/lib/countries";
 import { submitLeadThenQuiz } from "@/lib/diagnostico/submit-contact";
 import { makeId, trackFunnel } from "@/lib/funnel-tracking";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
-import { trackEvent } from "@/lib/pixel";
+import { trackEvent, getFbp, getFbc } from "@/lib/pixel";
 import { useFunnelStore } from "@/lib/store/funnel-store";
 
 type ContactoContent = {
@@ -88,7 +88,7 @@ export default function ContactoClient({ content }: { content: ContactoContent }
     // Lead primeiro, diagnóstico depois (sequencial, orçamento total de 5 s); nunca rejeita.
     try {
       await submitLeadThenQuiz(
-        { name: cleanName, phone: normalized, source: "diagnostico", journey, eventId },
+        { name: cleanName, phone: normalized, source: "diagnostico", journey, eventId, fbp: getFbp(), fbc: getFbc() },
         {
           phone: normalized,
           answers: diagAnswers,

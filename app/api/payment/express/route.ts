@@ -6,6 +6,7 @@ import { getSettings, insertCheckout } from "@/lib/storage";
 import { env, isProd } from "@/lib/env";
 import { computeCharge } from "@/lib/payment/pricing";
 import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
+import { metaIdSchema } from "@/lib/meta-ids";
 import { z } from "zod";
 
 export const preferredRegion = "cpt1";
@@ -19,8 +20,8 @@ const schema = z.object({
   orderBump: z.number().min(0).max(5000).optional(),
   ab: z.record(z.string()).optional(),
   affiliateToken: z.string().max(32).optional(),
-  fbp: z.string().max(255).optional(),
-  fbc: z.string().max(255).optional(),
+  fbp: metaIdSchema,
+  fbc: metaIdSchema,
 });
 
 function makeReference() {

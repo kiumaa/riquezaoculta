@@ -7,6 +7,7 @@ import { sendPaymentReferenceSms } from "@/lib/providers/sms/bulkgate";
 import { env, isProd } from "@/lib/env";
 import { computeCharge } from "@/lib/payment/pricing";
 import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
+import { metaIdSchema } from "@/lib/meta-ids";
 import { z } from "zod";
 
 // A KB Agency (API Ultra) faz whitelist por IP sul-africano. Esta rota chama a KB,
@@ -23,8 +24,8 @@ const schema = z.object({
   product: z.enum(["ebook", "ebook_upsell"]).default("ebook"), // "quiz" já não se vende (as compras antigas continuam a ser entregues)
   orderBump: z.number().min(0).max(5000).optional(),
   ab: z.record(z.string()).optional(),
-  fbp: z.string().max(255).optional(),
-  fbc: z.string().max(255).optional(),
+  fbp: metaIdSchema,
+  fbc: metaIdSchema,
 });
 
 function makeReference() {

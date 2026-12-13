@@ -1,4 +1,3 @@
-import { after } from "next/server";
 import { markCheckoutPaid, updateCheckoutStatus, recordAffiliateSale, insertFunnelEvent } from "@/lib/storage";
 import { sendFBConversionPurchase, extractMetaMatch } from "@/lib/capi";
 import { sendOrderConfirmation } from "@/lib/communication-service";
@@ -6,6 +5,7 @@ import { catalogOf, hasVipAccess, productNames, vipAddonTarget } from "@/lib/cat
 import { confirmVipAddon, grantVipForAddon } from "@/lib/payment/vip-addon";
 import { normalizePaykbStatus } from "@/lib/providers/payment/paykb";
 import { logError } from "@/lib/logger";
+import { runInBackground } from "@/lib/run-in-background";
 import { isModalFlow } from "@/lib/payment/flow";
 import { sendAmountMismatchAlert } from "@/lib/recovery/alerts";
 import type { CheckoutRecord } from "@/lib/types";
@@ -32,19 +32,6 @@ function isAmountMismatch(checkout: CheckoutRecord): boolean {
 function recoveredFrom(checkout: CheckoutRecord): unknown {
   const p = checkout.providerPayload;
   return p && typeof p === "object" ? (p as { recoveredFrom?: unknown }).recoveredFrom : undefined;
-}
-
-/**
- * Corre `task` depois da resposta, sem a função ser congelada (Vercel: `after` → waitUntil).
- * Fora de um pedido (cron chamado directamente, scripts, testes) `after` lança: corre já, sem esperar.
- */
-function runInBackground(task: () => Promise<unknown>): void {
-  const safe = () => Promise.resolve().then(task).catch(err => logError("Finalize", "Efeitos em segundo plano falharam", err));
-  try {
-    after(safe);
-  } catch {
-    void safe();
-  }
 }
 
 /**
@@ -90,7 +77,7 @@ export async function finalizePaidCheckout(
   }
 
   // Efeitos depois da transição: uma falha de CAPI/WhatsApp nunca falha a confirmação.
-  runInBackground(() =>
+  runInBackground("Finalize", () =>
     Promise.all([
       recordAffiliateSale(reference).catch(quiet("recordAffiliateSale")),
       sendFBConversionPurchase(

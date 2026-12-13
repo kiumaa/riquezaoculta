@@ -50,11 +50,22 @@ function buildUserData(cleanPhone: string, cleanName: string, match?: MetaMatch)
   return ud;
 }
 
+/** A Meta responde com `error` (e não com uma excepção) quando recusa o evento, p.ex. token sem acesso ao pixel. */
+async function logCapiResponse(eventName: string, res: Response): Promise<void> {
+  const data = await res.json();
+  if (!res.ok || data?.error) {
+    console.error(`[CAPI] Evento ${eventName} recusado pelo Facebook:`, data);
+    return;
+  }
+  console.log(`[CAPI] Evento ${eventName} enviado para o Facebook:`, data);
+}
+
 export async function sendFBConversionLead(
   name: string,
   phone: string,
   eventSourceUrl?: string,
-  eventId?: string
+  eventId?: string,
+  match?: MetaMatch
 ) {
   const pixelId = env.FACEBOOK_PIXEL_ID;
   const accessToken = env.FACEBOOK_ACCESS_TOKEN;
@@ -74,10 +85,7 @@ export async function sendFBConversionLead(
       event_id: eventId ?? `lead_${cleanPhone}_${Math.floor(Date.now() / 1000)}`,
       event_source_url: eventSourceUrl ?? "https://riquezaoculta.vercel.app/diagnostico",
       action_source: "website",
-      user_data: {
-        ph: [sha256(cleanPhone)],
-        fn: [sha256(cleanName)],
-      },
+      user_data: buildUserData(cleanPhone, cleanName, match),
       custom_data: {
         value: 0.00,
         currency: "AOA"
@@ -95,8 +103,7 @@ export async function sendFBConversionLead(
         signal: AbortSignal.timeout(CAPI_TIMEOUT_MS)
       }
     );
-    const data = await res.json();
-    console.log("[CAPI] Evento Lead enviado para o Facebook:", data);
+    await logCapiResponse("Lead", res);
   } catch (err) {
     console.error("[CAPI] Erro ao enviar evento Lead para o Facebook:", err);
   }
@@ -157,8 +164,7 @@ export async function sendFBConversionPurchase(
         signal: AbortSignal.timeout(CAPI_TIMEOUT_MS)
       }
     );
-    const data = await res.json();
-    console.log("[CAPI] Evento Purchase enviado para o Facebook:", data);
+    await logCapiResponse("Purchase", res);
   } catch (err) {
     console.error("[CAPI] Erro ao enviar evento Purchase para o Facebook:", err);
   }
