@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
+import { env } from "@/lib/env";
 import { getTokenSecret } from "@/lib/recovery/jwt-secret";
 
 // Audience própria: um token de sessão admin (mesmo JWT_SECRET) nunca é aceite aqui, nem vice-versa.
@@ -24,4 +25,13 @@ export async function verifyResumeToken(token: string): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+function appUrl(): string {
+  return (env.NEXT_PUBLIC_APP_URL || "https://riquezaoculta.vercel.app").replace(/\/+$/, "");
+}
+
+/** Link de retoma de uma compra a meio (válido 7 dias). Lança sem JWT_SECRET em produção. */
+export async function resumeLink(reference: string): Promise<string> {
+  return `${appUrl()}/checkout/retomar/${await signResumeToken(reference)}`;
 }

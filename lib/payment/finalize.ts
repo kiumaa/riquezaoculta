@@ -1,5 +1,6 @@
 import { markCheckoutPaid, updateCheckoutStatus, recordAffiliateSale, insertFunnelEvent } from "@/lib/storage";
-import { sendFBConversionPurchase, extractMetaMatch } from "@/lib/capi";
+import { sendPurchaseAndMark } from "@/lib/payment/capi-purchase";
+import { sendCentralEvent } from "@/lib/messaging/central-events";
 import { sendOrderConfirmation } from "@/lib/communication-service";
 import { catalogOf, hasVipAccess, productNames, vipAddonTarget } from "@/lib/catalog";
 import { confirmVipAddon, grantVipForAddon } from "@/lib/payment/vip-addon";
@@ -13,8 +14,6 @@ import type { CheckoutRecord } from "@/lib/types";
 export { isModalFlow };
 
 export type FinalizeResult = "paid" | "already" | "amount_mismatch";
-
-const DEFAULT_SOURCE_URL = "https://riquezaoculta.vercel.app/checkout/pagamento";
 
 /** `received` nulo/indefinido = sem informação → aceita. Não numérico → não bate. */
 export function amountsMatch(expected: number, received: unknown): boolean {
@@ -61,6 +60,7 @@ export async function finalizePaidCheckout(
   }
 
   if (!(await markCheckoutPaid(reference, raw))) return "already";
+  const paidAt = new Date();
 
   // Legado (API Ultra): o valor vem só da KB (webhook HMAC ou re-verificação autenticada) e a semântica
   // de `amount` não está verificada — confirma como em produção, mas alerta um humano (só quem transitou).
@@ -80,15 +80,10 @@ export async function finalizePaidCheckout(
   runInBackground("Finalize", () =>
     Promise.all([
       recordAffiliateSale(reference).catch(quiet("recordAffiliateSale")),
-      sendFBConversionPurchase(
-        checkout.name,
-        checkout.phone,
-        checkout.amount,
-        reference,
-        sourceUrl ?? DEFAULT_SOURCE_URL,
-        extractMetaMatch(checkout.providerPayload),
-        isAddon ? "vip_group" : undefined
-      ).catch(quiet("CAPI")),
+      // Falha da Meta → `_capi.purchase = "failed"` e o cron repete com o mesmo event_id e esta hora.
+      sendPurchaseAndMark(checkout, { paidAt, attempts: 1, sourceUrl }).catch(quiet("CAPI")),
+      // Pára a automação "Compra a meio" na Central (aceite sem consentimento; sem Central não faz nada).
+      sendCentralEvent({ evento: "comprou", telefone: checkout.phone, id: reference }).catch(quiet("Central comprou")),
       (isAddon
         ? confirmVipAddon(checkout)
         : sendOrderConfirmation(checkout.phone, checkout.name, { reference, productName: productNames(catalogOf(checkout.providerPayload)).main, vip: hasVipAccess(checkout.providerPayload) })

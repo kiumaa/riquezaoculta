@@ -23,6 +23,8 @@ import { trackEvent, trackCustomEvent, getFbp, getFbc } from "@/lib/pixel";
 import { getActiveVariants, useABVariant } from "@/lib/use-ab";
 import { AB_COPY } from "@/lib/ab-copy";
 import { formatPriceKz } from "@/lib/format";
+import { GUARANTEE_HOW } from "@/lib/guarantee";
+import { WHATSAPP_CONSENT_TEXT } from "@/lib/messaging/consent";
 import { SocialProofBar } from "@/components/funnel/social-proof-bar";
 import { ChatWidget } from "@/components/funnel/chat-widget";
 import { ModalPay } from "@/components/checkout/modal-pay";
@@ -130,7 +132,7 @@ function TrustSeals() {
       <p className="flex items-start gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-[12px] leading-4 text-[#92400E]">
         <ShieldCheckIcon className="h-4 w-4 shrink-0 text-[#D97706]" />
         <span>
-          <strong className="font-semibold">Garantia de 7 dias.</strong> Se não gostares, devolvemos o valor pago.
+          <strong className="font-semibold">Garantia de 7 dias.</strong> Se não gostares, devolvemos o valor pago. {GUARANTEE_HOW}
         </span>
       </p>
       <ul
@@ -150,6 +152,31 @@ function TrustSeals() {
           Suporte em português
         </li>
       </ul>
+    </div>
+  );
+}
+
+/** O que acontece depois do botão, antes de a janela da WiPay abrir (é aí que mais gente desiste). */
+const PAY_STEPS = [
+  "Toca em Pagar com Multicaixa. Abre-se a janela segura da WiPay.",
+  "Escolhe Express, com o teu número, ou Referência, para pagar no ATM ou na app do banco.",
+  "No Express, abre a app Multicaixa Express e aceita o pedido. Mantém esta página aberta: o acesso aparece aqui e no teu WhatsApp."
+];
+
+function PaySteps() {
+  return (
+    <div className="rounded-lg border border-[#E6E8EC] bg-[#F8FAFC] px-3 py-3">
+      <p className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">Como pagar em 3 passos</p>
+      <ol className="mt-2 space-y-2">
+        {PAY_STEPS.map((step, i) => (
+          <li key={i} className="flex items-start gap-2.5">
+            <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-[12px] font-semibold text-[#0B7A47]">
+              {i + 1}
+            </span>
+            <span className="text-[14px] leading-5 text-[#334155]">{step}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -317,6 +344,8 @@ function CheckoutPagamentoInner({
   // Estados para captura de dados quando não existem no store
   const [captureName, setCaptureName] = useState("");
   const [capturePhone, setCapturePhone] = useState("");
+  // Consentimento para mensagens no WhatsApp: desmarcado por defeito, só a pessoa o marca.
+  const [waConsent, setWaConsent] = useState(false);
   const [hasStoredData, setHasStoredData] = useState(false);
   const setStoreName = useFunnelStore(state => state.setName);
   const setStoreWhatsapp = useFunnelStore(state => state.setWhatsapp);
@@ -448,7 +477,7 @@ function CheckoutPagamentoInner({
           } else {
             useFunnelStore.getState().setEbookPaid(true, CURRENT_CATALOG);
           }
-          trackEvent("Purchase", {
+          if (!data.metaTest) trackEvent("Purchase", {
             value: data.amount || prices.pricePromo,
             currency: "AOA",
             content_name: product === "quiz" ? "1M Em Uma Semana - Relatório Quiz" : copy.mainName,
@@ -971,6 +1000,17 @@ function CheckoutPagamentoInner({
             <Image src={mcLogo} alt="Referência Multicaixa" className="h-7 w-auto" />
             <p className="text-[13px] text-[#64748B]">Express ou Referência</p>
           </div>
+          <PaySteps />
+          {/* Consentimento antes do botão: toda a gente passa aqui (quem vem do diagnóstico salta o formulário). */}
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1">
+            <input
+              type="checkbox"
+              checked={waConsent}
+              onChange={(e) => setWaConsent(e.target.checked)}
+              className="mt-px h-5 w-5 shrink-0 cursor-pointer rounded accent-[#0B7A47] [color-scheme:light]"
+            />
+            <span className="text-[12px] leading-5 text-[#475569]">{WHATSAPP_CONSENT_TEXT}</span>
+          </label>
           <ModalPay
             product={product}
             contentName={product === "quiz" ? undefined : copy.mainName}
@@ -980,6 +1020,7 @@ function CheckoutPagamentoInner({
             vipBump={vipBumpOn}
             affiliateToken={affiliateToken}
             resumeToken={resumeToken}
+            whatsappConsent={waConsent}
             amount={totalPrice}
             onPaid={reference => {
               setPaymentReference(reference);

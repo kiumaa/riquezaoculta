@@ -27,7 +27,7 @@ const TIMEOUT_MS = 5000;
 const CENTRAL_TIMEOUT_MS = 8000;
 const CENTRAL_DEFAULT_URL = "https://suporte.srv1579312.hstgr.cloud/api/v1";
 
-function centralConfig(): { base: string; key: string } | null {
+export function centralConfig(): { base: string; key: string } | null {
   const key = env.WHATSAPP_CENTRAL_KEY;
   if (!key) return null;
   return { base: (env.WHATSAPP_CENTRAL_URL || CENTRAL_DEFAULT_URL).replace(/\/+$/, ""), key };

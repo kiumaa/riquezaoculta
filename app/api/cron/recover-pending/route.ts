@@ -6,6 +6,7 @@ import { getChargeStatus } from "@/lib/providers/payment/kbagency";
 import { finalizePaidCheckout, isModalFlow } from "@/lib/payment/finalize";
 import { isRecheckableFailedModal, reconcileModalCheckout } from "@/lib/payment/reconcile-modal";
 import { runRecovery } from "@/lib/recovery/run";
+import { retryFailedCapiPurchases } from "@/lib/payment/capi-purchase";
 import { dueRecoveryStep } from "@/lib/recovery/schedule";
 import { sendChannelDownAlert, sendHumanCloseAlert } from "@/lib/recovery/alerts";
 import { channelHealth } from "@/lib/messaging/recovery-channel";
@@ -46,6 +47,8 @@ const CONFIRMATION_BUDGET_MS = 20_000;
 // O finalize envia a confirmação sem esperar; um pagamento mais recente do que isto pode ter
 // o envio original ainda em curso — reenviar agora daria mensagem dupla (o OpenWA não deduplica).
 const CONFIRMATION_RESEND_MIN_AGE_MS = 5 * MIN;
+// Repetição do Purchase à Meta: só começa um envio novo até aos 18 s (cada envio pode levar 8 s).
+const CAPI_RETRY_BUDGET_MS = 18_000;
 
 function ageMs(c: CheckoutRecord, now: number): number {
   return now - new Date(c.createdAt).getTime();
@@ -219,9 +222,11 @@ async function handler(req: NextRequest) {
     : await step("recuperação", () => runRecovery(new Date()));
   const humanAlerts = await step("alerta humano", () => alertHumanCloses(Date.now()));
   const confirmationsResent = await step("reenvio de confirmações", () => resendConfirmations(startedAt));
+  // Purchase que a Meta não aceitou: repete com o mesmo event_id, sem passar dos ~26 s (cada envio até 8 s).
+  const capiRetries = await step("repetição CAPI", () => retryFailedCapiPurchases(startedAt + CAPI_RETRY_BUDGET_MS));
 
   const duration = Date.now() - startedAt;
-  const summary = { reconciliation, recovery, humanAlerts, channel, confirmationsResent };
+  const summary = { reconciliation, recovery, humanAlerts, channel, confirmationsResent, capiRetries };
   console.log(`[Cron Recover] Concluído em ${duration}ms`, JSON.stringify(summary));
 
   return NextResponse.json({ success: true, duration, ...summary });

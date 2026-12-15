@@ -10,7 +10,7 @@ import type { CheckoutRecord } from "@/lib/types";
 vi.mock("@/lib/db", () => ({ db: null }));
 const paykb = vi.hoisted(() => ({ getPaykbStatus: vi.fn() }));
 const kb = vi.hoisted(() => ({ getChargeStatus: vi.fn() }));
-const capi = vi.hoisted(() => ({ sendFBConversionPurchase: vi.fn(), extractMetaMatch: vi.fn(() => undefined) }));
+const capi = vi.hoisted(() => ({ sendFBConversionPurchase: vi.fn(), extractMetaMatch: vi.fn(() => undefined), isMetaTestPhone: vi.fn(() => false) }));
 const comm = vi.hoisted(() => ({ sendOrderConfirmation: vi.fn() }));
 const alerts = vi.hoisted(() => ({ sendAmountMismatchAlert: vi.fn() }));
 

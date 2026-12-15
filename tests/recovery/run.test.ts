@@ -16,6 +16,7 @@ const wa = vi.hoisted(() => ({ sendWhatsAppMessage: vi.fn() }));
 vi.mock("@/lib/whatsapp", () => wa);
 vi.mock("@/lib/recovery/resume-token", () => ({
   signResumeToken: vi.fn(async (ref: string) => `tok-${ref}`),
+  resumeLink: vi.fn(async (ref: string) => `https://riquezaoculta.vercel.app/checkout/retomar/tok-${ref}`),
   verifyResumeToken: vi.fn()
 }));
 

@@ -3,10 +3,15 @@ import { metaIdSchema } from "@/lib/meta-ids";
 import { z } from "zod";
 import { createModalCharge } from "@/lib/providers/payment/paykb";
 import { computeCharge } from "@/lib/payment/pricing";
-import { CURRENT_CATALOG, VIP_ADDON_PRODUCT, canBuyVipAddon, catalogOf, hasVipAccess, vipAddonTarget } from "@/lib/catalog";
+import { CURRENT_CATALOG, VIP_ADDON_PRODUCT, canBuyVipAddon, catalogOf, hasVipAccess, productNames, vipAddonTarget } from "@/lib/catalog";
+import { sendCentralEvent } from "@/lib/messaging/central-events";
+import { WHATSAPP_CONSENT_TEXT, type WhatsappConsent } from "@/lib/messaging/consent";
+import { resumeLink } from "@/lib/recovery/resume-token";
+import { runInBackground } from "@/lib/run-in-background";
 import { isAllowedModalUrl } from "@/lib/payment/modal-url";
 import { verifyResumeToken } from "@/lib/recovery/resume-token";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
+import { formatPriceKz } from "@/lib/format";
 import { logError } from "@/lib/logger";
 import {
   findCheckout,
@@ -31,7 +36,9 @@ export const chargeBodySchema = z
     fbp: metaIdSchema,
     fbc: metaIdSchema,
     retryReference: z.string().max(64).optional(),
-    resumeToken: z.string().max(512).optional()
+    resumeToken: z.string().max(512).optional(),
+    // Caixa "Aceito receber mensagens no WhatsApp…" marcada pela pessoa (desmarcada por defeito).
+    whatsappConsent: z.boolean().optional()
   })
   .strict();
 
@@ -132,6 +139,8 @@ export async function createOrReuseModalCharge(
   const recoveredFrom = input.resumeToken ? await verifyResumeToken(input.resumeToken) : null;
   const reference = makeReference();
   const now = new Date().toISOString();
+  // Resposta à caixa de consentimento, guardada com a data e o texto que a pessoa viu.
+  const consent: WhatsappConsent | null = input.whatsappConsent === true ? { aceitou: true, em: now, texto: WHATSAPP_CONSENT_TEXT } : null;
 
   // Checkout gravado ANTES de chamar a PayKB: o webhook nunca chega a um checkout inexistente.
   await insertCheckout({
@@ -155,7 +164,8 @@ export async function createOrReuseModalCharge(
       clientUserAgent: meta.userAgent,
       // Mesma forma que a rota legada: lida por extractMetaMatch para o Purchase do CAPI.
       _mq: { fbp: input.fbp, fbc: input.fbc, clientIpAddress: meta.ip, clientUserAgent: meta.userAgent },
-      ...(recoveredFrom ? { recoveredFrom } : {})
+      ...(recoveredFrom ? { recoveredFrom } : {}),
+      ...(consent ? { whatsappConsent: consent } : {})
     },
     affiliateToken: input.affiliateToken ?? null,
     createdAt: now,
@@ -163,7 +173,27 @@ export async function createOrReuseModalCharge(
   });
 
   const modalUrl = await openModalCharge({ reference, amount, description, phone });
+  // Compra a meio: só com consentimento. A Central espera o tempo definido no painel e pára ao receber `comprou`.
+  if (consent) {
+    runInBackground("CentralEvents", () => notifyPurchaseStarted({ reference, name: input.name, phone, amount }));
+  }
   return { reference, modalUrl, reused: false };
+}
+
+async function notifyPurchaseStarted(c: { reference: string; name: string; phone: string; amount: number }): Promise<void> {
+  const dados: Record<string, string | number> = {
+    produto: productNames(CURRENT_CATALOG).main,
+    valor: formatPriceKz(c.amount),
+    referencia: c.reference
+  };
+  try {
+    dados.link = await resumeLink(c.reference);
+  } catch (error) {
+    // Sem link a mensagem não serve para retomar: não avisa.
+    logError("CentralEvents", `Link de retoma indisponível para ${c.reference}`, error instanceof Error ? error.message : "erro");
+    return;
+  }
+  await sendCentralEvent({ evento: "compra_a_meio", telefone: c.phone, nome: c.name, aceitou: true, dados, id: c.reference });
 }
 
 /** Chama a PayKB para um checkout já gravado e guarda o modalUrl. Falha → checkout `failed` e o erro sobe. */

@@ -1,11 +1,10 @@
-import { env } from "@/lib/env";
 import { isVipAddon } from "@/lib/catalog";
 import { logError } from "@/lib/logger";
 import { isBaileysConfigured, sendMessage } from "@/lib/messaging/recovery-channel";
 import { isModalFlow } from "@/lib/payment/flow";
 import { normalizePhone } from "@/lib/phone";
 import { recoveryText } from "@/lib/recovery/messages";
-import { signResumeToken } from "@/lib/recovery/resume-token";
+import { resumeLink } from "@/lib/recovery/resume-token";
 import { pickRecoveryStep, recoveryMarks, recoveryState, type RecoveryStep } from "@/lib/recovery/schedule";
 import {
   countRecoveryMessagesSince,
@@ -53,9 +52,6 @@ function variantFor(reference: string): number {
   return sum % 2;
 }
 
-function appUrl(): string {
-  return (env.NEXT_PUBLIC_APP_URL || "https://riquezaoculta.vercel.app").replace(/\/+$/, "");
-}
 
 /** O mais recente por telefone normalizado; ignora `paid`. */
 function newestPerPhone(list: CheckoutRecord[]): CheckoutRecord[] {
@@ -106,7 +102,7 @@ async function sendOne({ checkout, step }: Due, now: Date): Promise<true | strin
 
   let link: string;
   try {
-    link = `${appUrl()}/checkout/retomar/${await signResumeToken(reference)}`;
+    link = await resumeLink(reference);
   } catch (error) {
     logError("Recovery", `Token de retoma indisponível para ${reference}:${step}`, error instanceof Error ? error.message : "erro");
     return "token_error";

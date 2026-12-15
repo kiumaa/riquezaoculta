@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { env, isProd } from "@/lib/env";
+import { isMetaTestPhone } from "@/lib/capi";
 import { getChargeStatus } from "@/lib/providers/payment/kbagency";
 import { findCheckout, updateCheckoutStatus } from "@/lib/storage";
 import { finalizePaidCheckout, isModalFlow } from "@/lib/payment/finalize";
@@ -98,6 +99,8 @@ export async function GET(
   return NextResponse.json({
     reference,
     status: refreshed?.status ?? "pending",
-    ...(message && refreshed?.status === "failed" ? { message } : {})
+    ...(message && refreshed?.status === "failed" ? { message } : {}),
+    // Compra de um telefone de teste (META_TEST_PHONES): o browser não envia o Purchase ao Pixel.
+    ...(refreshed?.status === "paid" && isMetaTestPhone(refreshed.phone) ? { metaTest: true } : {})
   });
 }

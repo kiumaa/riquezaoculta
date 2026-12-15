@@ -29,6 +29,8 @@ type ModalPayProps = {
   affiliateToken?: string | null;
   /** Token de retoma (?r=): segue só na primeira cobrança. */
   resumeToken?: string;
+  /** A pessoa marcou a caixa de consentimento para mensagens no WhatsApp. */
+  whatsappConsent?: boolean;
   /** Valor total mostrado ao cliente — usado apenas no evento de pixel (o servidor calcula o preço real). */
   amount: number;
   /** Nome do produto para o pixel (o principal do catálogo atual). Ignorado no quiz. */
@@ -59,7 +61,7 @@ function sendFunnelEvent(event: FunnelEvent, reference?: string) {
 const BUTTON_CLASS =
   "inline-flex min-h-[52px] w-full items-center justify-center rounded-xl bg-[#0B7A47] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition hover:bg-[#096A3D] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B7A47] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
 
-export function ModalPay({ product, name, phone, orderBump, vipBump = false, vipFor, affiliateToken, resumeToken, amount, contentName: mainName, onPaid }: ModalPayProps) {
+export function ModalPay({ product, name, phone, orderBump, vipBump = false, vipFor, affiliateToken, resumeToken, whatsappConsent = false, amount, contentName: mainName, onPaid }: ModalPayProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [reference, setReference] = useState<string | null>(null);
@@ -104,7 +106,7 @@ export function ModalPay({ product, name, phone, orderBump, vipBump = false, vip
   };
 
   const handlePaid = useCallback(
-    (paidReference: string) => {
+    (paidReference: string, metaTest = false) => {
       if (purchasedRefs.current.has(paidReference)) return;
       purchasedRefs.current.add(paidReference);
       paidRef.current = true;
@@ -115,11 +117,14 @@ export function ModalPay({ product, name, phone, orderBump, vipBump = false, vip
       setPolling(false);
       setOpen(false);
       setRescue(false);
-      trackEvent(
-        "Purchase",
-        { value: amount, currency: "AOA", content_name: contentName, content_category: "Educação Financeira" },
-        { eventID: `purchase_${paidReference}` }
-      );
+      // Compra de teste: o servidor manda-a para "Testar eventos"; aqui não conta como venda.
+      if (!metaTest) {
+        trackEvent(
+          "Purchase",
+          { value: amount, currency: "AOA", content_name: contentName, content_category: "Educação Financeira" },
+          { eventID: `purchase_${paidReference}` }
+        );
+      }
       onPaidRef.current(paidReference);
     },
     [amount, contentName]
@@ -137,13 +142,13 @@ export function ModalPay({ product, name, phone, orderBump, vipBump = false, vip
       try {
         const res = await fetch(`/api/payment/status/${encodeURIComponent(reference)}`, { cache: "no-store" });
         if (!res.ok || stopped) return;
-        const data = (await res.json()) as { status?: string };
+        const data = (await res.json()) as { status?: string; metaTest?: boolean };
         if (stopped) return;
         // Só pára em "paid" (ou no limite de 10 min depois de fechar): um "failed" não é final —
         // a PayKB deixa repetir dentro da mesma cobrança e o servidor volta a verificar.
         if (data.status === "paid") {
           stopped = true;
-          handlePaid(reference);
+          handlePaid(reference, data.metaTest === true);
         }
       } catch {
         /* tolera erros de rede: continua a tentar */
@@ -229,6 +234,7 @@ export function ModalPay({ product, name, phone, orderBump, vipBump = false, vip
       if (fbc) body.fbc = fbc;
       if (retryReference && !vipFor) body.retryReference = retryReference;
       if (resumeToken && !chargedOnceRef.current && !vipFor) body.resumeToken = resumeToken;
+      if (whatsappConsent && !vipFor) body.whatsappConsent = true;
 
       const res = await fetch("/api/payment/charge", {
         method: "POST",

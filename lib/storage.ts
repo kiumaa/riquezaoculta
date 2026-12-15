@@ -253,9 +253,10 @@ export async function markConfirmationSent(reference: string): Promise<void> {
 
   if (db) {
     try {
+      // Escrita atómica de uma só chave: corre em paralelo com markCapiPurchase.
       await db
         .update(checkouts)
-        .set({ providerPayload: merged, updatedAt: new Date() })
+        .set({ providerPayload: sql`coalesce(${checkouts.providerPayload}, '{}'::jsonb) || '{"confirmationSent":true}'::jsonb`, updatedAt: new Date() })
         .where(eq(checkouts.reference, reference));
     } catch (error) {
       logError("Storage", "Failed to mark confirmationSent", error);
@@ -270,6 +271,80 @@ export async function markConfirmationSent(reference: string): Promise<void> {
       : item
   );
   await writeFallback(data);
+}
+
+/** Estado do Purchase enviado à Meta (CAPI), em `providerPayload._capi`. */
+export type CapiPurchaseMark = {
+  purchase: "sent" | "failed";
+  /** Hora real do pagamento: as repetições enviam esta hora, não a da repetição. */
+  paidAt: string;
+  attempts: number;
+  lastAt: string;
+};
+
+/**
+ * Grava `_capi` num checkout PAGO. Escrita atómica de uma só chave (jsonb `||`): corre em paralelo com
+ * `markConfirmationSent` no fim do pagamento, e um ler-juntar-escrever apagaria a chave do outro.
+ */
+export async function markCapiPurchase(reference: string, mark: CapiPurchaseMark): Promise<void> {
+  if (db) {
+    try {
+      await db
+        .update(checkouts)
+        .set({
+          providerPayload: sql`coalesce(${checkouts.providerPayload}, '{}'::jsonb) || jsonb_build_object('_capi', ${JSON.stringify(mark)}::jsonb)`,
+          updatedAt: new Date()
+        })
+        .where(and(eq(checkouts.reference, reference), eq(checkouts.status, "paid")));
+    } catch (error) {
+      logError("Storage", "Failed to mark CAPI purchase", error);
+    }
+    return;
+  }
+
+  const data = await readFallback();
+  data.checkouts = data.checkouts.map(item => {
+    if (item.reference !== reference || item.status !== "paid") return item;
+    const base = item.providerPayload && typeof item.providerPayload === "object" ? (item.providerPayload as Record<string, unknown>) : {};
+    return { ...item, providerPayload: { ...base, _capi: mark }, updatedAt: new Date().toISOString() };
+  });
+  await writeFallback(data);
+}
+
+/** Checkouts pagos cujo Purchase à Meta falhou e que ainda podem ser repetidos (a Meta aceita até 7 dias). */
+export async function listCapiPurchaseRetries(sinceMs: number, maxAttempts: number, limit: number): Promise<CheckoutRecord[]> {
+  if (!db) return [];
+  const cutoff = new Date(Date.now() - sinceMs);
+  try {
+    const rows = await db
+      .select()
+      .from(checkouts)
+      .where(and(
+        eq(checkouts.status, "paid"),
+        gt(checkouts.createdAt, cutoff),
+        sql`(${checkouts.providerPayload} -> '_capi' ->> 'purchase') = 'failed'`,
+        sql`coalesce((${checkouts.providerPayload} -> '_capi' ->> 'attempts')::int, 0) < ${maxAttempts}`
+      ))
+      .orderBy(desc(checkouts.createdAt))
+      .limit(limit);
+
+    return rows.map(row => ({
+      reference: row.reference,
+      name: row.name,
+      phone: row.phone,
+      entity: row.entity,
+      paymentReference: row.paymentReference,
+      amount: row.amount,
+      status: row.status,
+      providerPayload: row.providerPayload,
+      affiliateToken: row.affiliateToken ?? null,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString()
+    }));
+  } catch (error) {
+    logError("Storage", "Failed to query CAPI retries", error);
+    return [];
+  }
 }
 
 /**

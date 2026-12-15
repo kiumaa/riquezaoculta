@@ -23,16 +23,27 @@ Depois de definir a chave é preciso um novo deploy.
 
 A confirmação continua a ter SMS de reserva quando o WhatsApp falha ou a sessão está em baixo.
 
-## O que NÃO passa pela Central (de propósito)
+## Compra a meio (recuperação de quem clicou em pagar e não pagou)
 
-A recuperação de carrinhos (mensagens aos 10 min e às 2 h) **fica desligada** com a Central configurada.
-A doc da Central reserva `/mensagens` a avisos de quem está à espera (como "pagamento recebido") e
-pede consentimento (`aceitou: true`) para tudo o que inicia conversa. O site não recolhe esse
-consentimento nos formulários. Para ligar a recuperação é preciso decidir antes:
+Passa pela Central com `POST /eventos`, com consentimento, como a doc da Central pede:
 
-1. juntar uma caixa de consentimento ao formulário e usar `POST /eventos` (`compra_a_meio`), com os
-   textos escritos como automação no painel da Central; ou
-2. aceitar o risco de usar `/mensagens` para estas mensagens (pode levar o WhatsApp a bloquear o número).
+- O checkout mostra, antes do botão "Pagar com Multicaixa", a caixa desmarcada "Aceito receber
+  mensagens no WhatsApp sobre a minha inscrição e compras. Posso parar quando quiser.". A resposta
+  fica no checkout em `providerPayload.whatsappConsent` (com a data e o texto).
+- Só quem marcou a caixa gera `compra_a_meio` (`aceitou: true`, `id` = referência), quando a cobrança é
+  criada. Os `dados` levam `produto`, `valor`, `referencia` e `link` (link de retoma, válido 7 dias).
+- Todo o pagamento confirmado manda `comprou` (`id` = referência), que pára a automação.
+- O envio antigo pelo Baileys (10 min e 2 h) continua desligado com a Central configurada.
+
+**Falta no painel da Central** (sem isto os avisos ficam registados e nada é enviado):
+
+1. Projetos → o projecto → Automações → criar "Compra a meio", começa com `compra_a_meio`, pára com `comprou`.
+2. Mensagens sugeridas (as variáveis seguem o formato do painel):
+   - aos 15 min: "Olá {nome}! Vi que o teu pagamento ficou a meio. Se deu algum problema, é só tocar
+     aqui para continuar de onde paraste: {link}. Podes pagar por Multicaixa Express ou referência."
+   - às 3 h: "{nome}, o teu pedido continua à espera. Terminas aqui: {link}. Tens garantia de 7 dias:
+     se não gostares, devolvemos o valor."
+3. Ligar a automação.
 
 ## Limite conhecido
 

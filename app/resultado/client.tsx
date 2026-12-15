@@ -21,6 +21,7 @@ import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
 import { getFuga } from "@/lib/diagnostico/engine";
 import { FUGAS } from "@/lib/diagnostico/fugas";
 import { formatPriceKz } from "@/lib/format";
+import { GUARANTEE_HOW } from "@/lib/guarantee";
 import { amostrasPara, custoPara } from "@/lib/metodo-amostras";
 import { trackFunnel } from "@/lib/funnel-tracking";
 import { shouldShowStickyCta } from "@/lib/sticky-cta";
@@ -350,7 +351,7 @@ export default function ResultadoClient({
         </GlassCard>
 
         {/* ── Oferta ──
-             Um só eixo, à esquerda: capa → nome → promessa → preço → o que recebes → garantia → CTA. */}
+             Capa → nome → promessa → recibo do que recebes com o preço → garantia (e como se pede) → CTA. */}
         <section
           id="oferta"
           ref={offerRef}
@@ -383,38 +384,46 @@ export default function ResultadoClient({
               <p className="text-pretty text-base font-light leading-relaxed text-ink/80">{content.offer_headline}</p>
             </div>
 
-            <div className="flex items-baseline justify-center gap-3 font-semibold">
-              <span className="text-[40px] leading-none tracking-tight text-brand">
-                <span className="sr-only">Preço de hoje </span>
-                {formatPriceKz(prices.pricePromo)}
-              </span>
-              <span className="text-base text-soft line-through">
-                <span className="sr-only">Preço original </span>
-                {formatPriceKz(prices.priceOriginal)}
-              </span>
-            </div>
-            <p className="-mt-4 text-center text-sm text-soft">
-              {prices.priceOriginal > prices.pricePromo ? `Hoje poupas ${formatPriceKz(prices.priceOriginal - prices.pricePromo)}. ` : ""}
-              Pagamento único, sem mensalidades.
-            </p>
-
-            <div className="space-y-3">
-              <h3 className="whitespace-nowrap text-center text-xs font-semibold uppercase tracking-[0.16em] text-soft">O que recebes</h3>
-              <ul className="mx-auto w-fit max-w-full space-y-3">
+            {/* O que recebes, como um recibo: cada parte numa linha e o total no fim (valor normal riscado → hoje). */}
+            <div className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
+              <h3 className="border-b border-white/[0.06] px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-soft">O que recebes</h3>
+              <ul className="divide-y divide-white/[0.06]">
                 {bullets.map((b, i) => (
-                  <li key={i} className="flex items-start gap-3 text-sm leading-5 text-ink/90">
+                  <li key={i} className="flex items-start gap-3 px-4 py-3 text-sm leading-5 text-ink/90">
                     <CheckIcon className="h-5 w-4 shrink-0 text-brand" />
                     <span>{b}</span>
                   </li>
                 ))}
               </ul>
+              <div className="space-y-2 border-t border-white/10 bg-white/[0.02] px-4 py-4">
+                {prices.priceOriginal > prices.pricePromo ? (
+                  <div className="flex items-baseline justify-between gap-3 text-sm text-soft">
+                    <span>Valor normal</span>
+                    <span className="line-through">
+                      <span className="sr-only">Preço original </span>
+                      {formatPriceKz(prices.priceOriginal)}
+                    </span>
+                  </div>
+                ) : null}
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-base font-semibold text-ink">Hoje</span>
+                  <span className="whitespace-nowrap text-[40px] font-semibold leading-none tracking-tight text-brand">
+                    <span className="sr-only">Preço de hoje </span>
+                    {formatPriceKz(prices.pricePromo)}
+                  </span>
+                </div>
+                <p className="text-sm text-soft">
+                  {prices.priceOriginal > prices.pricePromo ? `Poupas ${formatPriceKz(prices.priceOriginal - prices.pricePromo)}. ` : ""}
+                  Pagamento único, sem mensalidades.
+                </p>
+              </div>
             </div>
 
             {/* Garantia: dita uma vez, em âmbar (confiança). */}
             <p className="flex items-start gap-2 rounded-lg border border-amber-400/30 bg-amber-400/[0.08] px-3 py-2 text-xs leading-4 text-amber-200">
               <ShieldCheckIcon className="h-4 w-4 shrink-0 text-amber-400" />
               <span>
-                <strong className="font-semibold text-amber-300">Garantia de 7 dias.</strong> {content.guarantee_text}
+                <strong className="font-semibold text-amber-300">Garantia de 7 dias.</strong> {content.guarantee_text} {GUARANTEE_HOW}
               </span>
             </p>
 

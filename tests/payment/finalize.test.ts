@@ -3,6 +3,8 @@ import type { CheckoutRecord } from "@/lib/types";
 
 const storage = vi.hoisted(() => ({
   markCheckoutPaid: vi.fn(),
+  markCapiPurchase: vi.fn(async () => {}),
+  listCapiPurchaseRetries: vi.fn(async () => []),
   grantVipAccess: vi.fn(),
   findCheckout: vi.fn(),
   markConfirmationSent: vi.fn(),
@@ -12,7 +14,8 @@ const storage = vi.hoisted(() => ({
 }));
 const capi = vi.hoisted(() => ({
   sendFBConversionPurchase: vi.fn(),
-  extractMetaMatch: vi.fn(() => undefined)
+  extractMetaMatch: vi.fn(() => undefined),
+  isMetaTestPhone: vi.fn(() => false)
 }));
 const comm = vi.hoisted(() => ({ sendOrderConfirmation: vi.fn() }));
 const alerts = vi.hoisted(() => ({ sendAmountMismatchAlert: vi.fn() }));
@@ -24,6 +27,8 @@ vi.mock("@/lib/capi", () => capi);
 vi.mock("@/lib/communication-service", () => comm);
 vi.mock("@/lib/recovery/alerts", () => alerts);
 vi.mock("next/server", () => nextServer);
+const central = vi.hoisted(() => ({ sendCentralEvent: vi.fn() }));
+vi.mock("@/lib/messaging/central-events", () => central);
 
 import { amountsMatch, finalizePaidCheckout, isModalFlow } from "@/lib/payment/finalize";
 
@@ -50,6 +55,7 @@ beforeEach(() => {
   storage.updateCheckoutStatus.mockResolvedValue(true);
   capi.sendFBConversionPurchase.mockResolvedValue(undefined);
   comm.sendOrderConfirmation.mockResolvedValue(true);
+  central.sendCentralEvent.mockResolvedValue(true);
   alerts.sendAmountMismatchAlert.mockResolvedValue(undefined);
   nextServer.after.mockImplementation(() => {
     throw new Error("`after` was called outside a request scope");
@@ -80,6 +86,23 @@ describe("isModalFlow", () => {
 });
 
 describe("finalizePaidCheckout", () => {
+  it("pagamento: avisa a Central com comprou (pára a Compra a meio) e grava o Purchase com a hora do pagamento", async () => {
+    storage.markCheckoutPaid.mockResolvedValue(true);
+    capi.sendFBConversionPurchase.mockResolvedValue("sent");
+    const before = Date.now();
+    await finalizePaidCheckout(checkout({ providerPayload: { flow: "modal", catalog: "v2" } }), { data: { amount: 3498 } });
+    await vi.waitFor(() => expect(central.sendCentralEvent).toHaveBeenCalledWith({ evento: "comprou", telefone: "+244923000000", id: "R1" }));
+    await vi.waitFor(() => expect(storage.markCapiPurchase).toHaveBeenCalledWith("R1", expect.objectContaining({ purchase: "sent", attempts: 1 })));
+    const paidAt = capi.sendFBConversionPurchase.mock.calls[0][7] as Date;
+    expect(paidAt.getTime()).toBeGreaterThanOrEqual(before);
+  });
+
+  it("já pago: não volta a avisar a Central", async () => {
+    storage.markCheckoutPaid.mockResolvedValue(false);
+    await finalizePaidCheckout(checkout(), { data: { amount: 3498 } });
+    expect(central.sendCentralEvent).not.toHaveBeenCalled();
+  });
+
   it("checkout v2: a confirmação leva o nome Riqueza Oculta", async () => {
     storage.markCheckoutPaid.mockResolvedValue(true);
     await finalizePaidCheckout(checkout({ providerPayload: { flow: "modal", catalog: "v2" } }), { data: { amount: 3498 } });
