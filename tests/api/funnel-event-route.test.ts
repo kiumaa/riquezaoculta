@@ -35,6 +35,17 @@ describe("/api/funnel-event", () => {
     );
   });
 
+  it("aceita os eventos de diagnóstico do modal e liga-os ao checkout", async () => {
+    findCheckout.mockResolvedValue({ reference: "ROV2-X", phone: "244923000111" });
+    for (const event of ["modal_loaded", "modal_slow"]) {
+      const res = await POST(req({ event, reference: "ROV2-X" }));
+      expect(res.status).toBe(204);
+      expect(insertFunnelEvent).toHaveBeenLastCalledWith(
+        expect.objectContaining({ event, reference: "ROV2-X", phone: "244923000111" })
+      );
+    }
+  });
+
   it("aceita os 12 eventos novos", async () => {
     for (const event of [
       "hook_view", "vsl_play", "vsl_25", "vsl_50", "vsl_75", "vsl_complete",

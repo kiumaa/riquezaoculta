@@ -92,6 +92,7 @@ function smsReason(res: { success: boolean; reason?: string }): string | undefin
   return res.success ? undefined : (res.reason ?? "SMS falhou");
 }
 
+/** Sessão do canal com fila (Central ou Baileys) ligada. */
 async function baileysSessionUp(): Promise<boolean> {
   try {
     return (await channelHealth()).connected === true;
@@ -140,7 +141,7 @@ export async function sendOrderConfirmation(
 
   // "Aceite na fila" do Baileys não é entrega: com a sessão WhatsApp em baixo (ou estado
   // desconhecido) a mensagem pode ficar presa. Envia também por SMS. (O OpenWA nunca, para não duplicar.)
-  const needsSms = !wa.ok || (wa.channel === "baileys" && !(await baileysSessionUp()));
+  const needsSms = !wa.ok || (wa.channel !== "openwa" && !(await baileysSessionUp()));
 
   let delivered = wa.ok;
   if (needsSms) {
@@ -200,7 +201,7 @@ export async function sendAccessCode(phone: string, code: string, ctx: Communica
   const text = `Riqueza Oculta: o teu código de acesso é *${code}*. Vale 10 minutos. Não o partilhes com ninguém.`;
   const wa = await sendMessage({ phone, text, dedupeKey: `access-code:${phone}:${Date.now()}` });
   await record(phone, "access_code", wa.ok, ctx, "whatsapp", wa.error, wa.queued);
-  const needsSms = !wa.ok || (wa.channel === "baileys" && !(await baileysSessionUp()));
+  const needsSms = !wa.ok || (wa.channel !== "openwa" && !(await baileysSessionUp()));
   if (!needsSms) return true;
   const sms = await sendAccessSms(phone, code);
   await record(phone, "access_code", sms.success, ctx, "sms", smsReason(sms));

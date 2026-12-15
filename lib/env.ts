@@ -11,6 +11,9 @@ const envSchema = z.object({
   PAYKB_WEBHOOK_SECRET: z.string().optional(),
   BAILEYS_API_URL: z.string().url().optional(),
   BAILEYS_API_KEY: z.string().optional(),
+  // Central de WhatsApp do Kiúma (suporte.srv1579312.hstgr.cloud). Só a chave (`cen_…`) é obrigatória.
+  WHATSAPP_CENTRAL_KEY: z.string().optional(),
+  WHATSAPP_CENTRAL_URL: z.string().url().optional(),
   BULKGATE_APP_ID: z.string().optional(),
   BULKGATE_APP_TOKEN: z.string().optional(),
   JWT_SECRET: z.string().optional(),

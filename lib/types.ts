@@ -100,6 +100,8 @@ export type FunnelEventName =
   | "pay_click"
   | "modal_open"
   | "modal_close_unpaid"
+  | "modal_loaded"
+  | "modal_slow"
   | "rescue_retry_click"
   | "paid"
   | "recovery_sent_m10"

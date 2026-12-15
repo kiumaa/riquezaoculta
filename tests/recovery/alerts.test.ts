@@ -77,7 +77,7 @@ describe("sendChannelDownAlert", () => {
     expect(await sendChannelDownAlert()).toBe(true);
     expect(storage.hasFunnelEvent).toHaveBeenCalledWith({ event: "channel_down_alert", sinceMs: 3_600_000 });
     expect(order).toEqual(["insert:channel_down_alert", "fetch"]);
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body).title).toBe("⚠️ WhatsApp (Baileys) desligado");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).title).toBe("⚠️ WhatsApp desligado");
 
     storage.hasFunnelEvent.mockResolvedValue(true);
     fetchMock.mockClear();

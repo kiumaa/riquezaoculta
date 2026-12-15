@@ -65,6 +65,19 @@ async function readJson(res: Response, label: string): Promise<{ data: unknown; 
   }
 }
 
+// Tempo máximo de cada tentativa de criar a cobrança (ms). A primeira é mais folgada porque a PayKB
+// cria a sessão no motor WiPay; a segunda só repete a mesma chave de idempotência.
+const CREATE_ATTEMPTS_MS = [14_000, 10_000];
+
+/** Repete só falhas de tempo/rede e erros 5xx/429; um 4xx (pedido recusado) repetido daria o mesmo. */
+function isRetryable(error: unknown): boolean {
+  if (!(error instanceof Error)) return true;
+  if (error.name === "AbortError" || error.name === "TimeoutError" || error.name === "TypeError") return true;
+  const status = /failed: (\d{3})/.exec(error.message)?.[1];
+  if (status) return status === "429" || status.startsWith("5");
+  return false;
+}
+
 export type ModalChargeInput = {
   amount: number;
   reference: string;
@@ -93,49 +106,63 @@ export async function createModalCharge(input: ModalChargeInput): Promise<ModalC
   }
 
   const returnUrl = `${appUrl()}/checkout/pagamento?success=true&ref=${encodeURIComponent(input.reference)}`;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12_000);
+  const body = JSON.stringify({
+    amount: input.amount,
+    currency: "AOA",
+    reference: input.reference,
+    checkout_type: "modal",
+    description: input.description,
+    // O checkout só trata o regresso com success=true (verifica o estado; nunca confia no redirect).
+    // A doc PayKB v1 chama-lhe `redirect_url`; `return_url` fica por compatibilidade com o que já está em produção.
+    redirect_url: returnUrl,
+    return_url: returnUrl,
+    webhook_url: `${appUrl()}/api/webhooks/kbagency`
+  });
 
-  try {
-    const res = await fetch(`${PAYKB_BASE}/charge`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "Idempotency-Key": input.reference
-      },
-      body: JSON.stringify({
-        amount: input.amount,
-        currency: "AOA",
-        reference: input.reference,
-        checkout_type: "modal",
-        description: input.description,
-        // O checkout só trata o regresso com success=true (verifica o estado; nunca confia no redirect).
-        // A doc PayKB v1 chama-lhe `redirect_url`; `return_url` fica por compatibilidade com o que já está em produção.
-        redirect_url: returnUrl,
-        return_url: returnUrl,
-        webhook_url: `${appUrl()}/api/webhooks/kbagency`
-      }),
-      signal: controller.signal
-    });
+  // Duas tentativas com a MESMA Idempotency-Key (= reference): se a primeira criou a cobrança mas a
+  // resposta demorou, a segunda devolve a mesma cobrança em vez de criar outra. Em produção a criação
+  // chegou a passar os 12 s antigos (AbortError em ~9% das cobranças). Soma 24 s: cabe nos 30 s da rota.
+  let lastError: unknown;
+  for (let attempt = 0; attempt < CREATE_ATTEMPTS_MS.length; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), CREATE_ATTEMPTS_MS[attempt]);
+    try {
+      const res = await fetch(`${PAYKB_BASE}/charge`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${key}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          "Idempotency-Key": input.reference
+        },
+        body,
+        signal: controller.signal
+      });
 
-    const { data, text } = await readJson(res, "PayKB charge");
-    const rec = asRecord(data) ?? {};
-    const nested = asRecord(rec.data) ?? {};
-    const url = [rec.modal_url, rec.iframe_url, rec.checkout_url, nested.modal_url, nested.iframe_url, nested.checkout_url]
-      .find((v): v is string => typeof v === "string" && v.length > 0);
-    if (!url) {
-      throw new Error(`PayKB charge unexpected response: ${text.slice(0, 300)}`);
+      const { data, text } = await readJson(res, "PayKB charge");
+      const rec = asRecord(data) ?? {};
+      const nested = asRecord(rec.data) ?? {};
+      const url = [rec.modal_url, rec.iframe_url, rec.checkout_url, nested.modal_url, nested.iframe_url, nested.checkout_url]
+        .find((v): v is string => typeof v === "string" && v.length > 0);
+      if (!url) {
+        throw new Error(`PayKB charge unexpected response: ${text.slice(0, 300)}`);
+      }
+
+      return { mode: "live", modalUrl: url, raw: data };
+    } catch (error) {
+      lastError = error;
+      const retry = attempt < CREATE_ATTEMPTS_MS.length - 1 && isRetryable(error);
+      logError(
+        "Payment",
+        `Failed to create PayKB modal charge for ${input.reference} (tentativa ${attempt + 1}/${CREATE_ATTEMPTS_MS.length}${retry ? ", a repetir" : ""})`,
+        error
+      );
+      if (!retry) throw error;
+    } finally {
+      clearTimeout(timeout);
     }
-
-    return { mode: "live", modalUrl: url, raw: data };
-  } catch (error) {
-    logError("Payment", `Failed to create PayKB modal charge for ${input.reference}`, error);
-    throw error;
-  } finally {
-    clearTimeout(timeout);
   }
+  throw lastError;
 }
 
 const STATUS_TIMEOUT_MS = 12_000;

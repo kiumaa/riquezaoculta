@@ -145,6 +145,17 @@ describe("sendOrderConfirmation pelo canal", () => {
     expect(sms.sendOrderConfirmationSms).toHaveBeenCalledTimes(1);
   });
 
+  it("Central aceitou (202): com o número ligado → sem SMS; com o número desligado → também SMS", async () => {
+    channel.sendMessage.mockResolvedValue({ ok: true, channel: "central", queued: true });
+    channel.channelHealth.mockResolvedValue({ connected: true });
+    expect(await sendOrderConfirmation("923000111", "Ana", { reference: "R1" })).toBe(true);
+    expect(sms.sendOrderConfirmationSms).not.toHaveBeenCalled();
+
+    channel.channelHealth.mockResolvedValue({ connected: false });
+    expect(await sendOrderConfirmation("923000111", "Ana", { reference: "R1" })).toBe(true);
+    expect(sms.sendOrderConfirmationSms).toHaveBeenCalledTimes(1);
+  });
+
   it("Baileys ligado → sem SMS; OpenWA entregue → sem verificação de saúde", async () => {
     await sendOrderConfirmation("923000111", "Ana", { reference: "R1" });
     expect(sms.sendOrderConfirmationSms).not.toHaveBeenCalled();

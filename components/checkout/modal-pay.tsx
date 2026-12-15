@@ -9,7 +9,13 @@ import { isValidPhone } from "@/lib/phone";
 import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
 
 type Product = "ebook" | "quiz" | "ebook_upsell";
-type FunnelEvent = "checkout_view" | "modal_open" | "modal_close_unpaid" | "rescue_retry_click";
+type FunnelEvent =
+  | "checkout_view"
+  | "modal_open"
+  | "modal_close_unpaid"
+  | "rescue_retry_click"
+  | "modal_loaded"
+  | "modal_slow";
 
 type ModalPayProps = {
   product: Product;
@@ -31,6 +37,8 @@ type ModalPayProps = {
 };
 
 const POLL_INTERVAL_MS = 2500;
+// Sem o iframe da WiPay carregar em 8 s, regista-se `modal_slow` (diagnóstico: janela em branco ou lenta).
+const MODAL_SLOW_MS = 8000;
 const POLL_AFTER_CLOSE_MS = 10 * 60_000;
 const OPEN_CHAT_EVENT = "ro:open-chat";
 
@@ -162,6 +170,24 @@ export function ModalPay({ product, name, phone, orderBump, vipBump = false, vip
       document.body.style.overflow = previous;
     };
   }, [open]);
+
+  // Diagnóstico do iframe (não vemos o que a WiPay mostra lá dentro): `modal_loaded` quando carrega,
+  // `modal_slow` se passarem 8 s sem carregar. O tempo = diferença para `modal_open` do mesmo checkout.
+  const modalLoadedRef = useRef(false);
+  useEffect(() => {
+    if (!open || !modalUrl || !reference) return;
+    modalLoadedRef.current = false;
+    const timer = setTimeout(() => {
+      if (!modalLoadedRef.current) sendFunnelEvent("modal_slow", reference);
+    }, MODAL_SLOW_MS);
+    return () => clearTimeout(timer);
+  }, [open, modalUrl, reference]);
+
+  const handleModalLoaded = useCallback(() => {
+    if (modalLoadedRef.current) return;
+    modalLoadedRef.current = true;
+    if (reference) sendFunnelEvent("modal_loaded", reference);
+  }, [reference]);
 
   const closeModal = useCallback(() => {
     setOpen(false);
@@ -324,6 +350,7 @@ export function ModalPay({ product, name, phone, orderBump, vipBump = false, vip
             <iframe
               title="Pagamento Multicaixa"
               src={modalUrl}
+              onLoad={handleModalLoaded}
               allow="payment"
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
               className="min-h-0 w-full flex-1 border-0 bg-white"

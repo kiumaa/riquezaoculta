@@ -53,13 +53,13 @@ export async function sendHumanCloseAlert(checkout: CheckoutRecord): Promise<boo
   return true;
 }
 
-/** Canal WhatsApp (Baileys) desligado: no máximo 1 alerta por hora. Devolve true se disparou. */
+/** Canal WhatsApp (Central ou Baileys) desligado: no máximo 1 alerta por hora. Devolve true se disparou. */
 export async function sendChannelDownAlert(): Promise<boolean> {
   if (await hasFunnelEvent({ event: "channel_down_alert", sinceMs: CHANNEL_DOWN_DEDUPE_MS })) return false;
   await insertFunnelEvent({ event: "channel_down_alert" });
   await pushcut(
-    "⚠️ WhatsApp (Baileys) desligado",
-    "O serviço Baileys diz que a sessão não está ligada. As mensagens de recuperação e confirmação podem não sair. Verifica o serviço."
+    "⚠️ WhatsApp desligado",
+    "O serviço de WhatsApp diz que a sessão não está ligada. As mensagens de recuperação e confirmação podem não sair. Verifica o serviço."
   );
   return true;
 }

@@ -116,6 +116,66 @@ describe("createModalCharge", () => {
     ).rejects.toThrow();
   });
 
+  describe("segunda tentativa", () => {
+    const abort = () => Object.assign(new Error("This operation was aborted"), { name: "AbortError" });
+    const input = { amount: 2499, reference: "ref-retry", description: "Guia" };
+
+    it("timeout na primeira → repete com a MESMA Idempotency-Key e devolve o modal_url", async () => {
+      const fetchMock = vi
+        .fn()
+        .mockRejectedValueOnce(abort())
+        .mockResolvedValueOnce(jsonResponse({ modal_url: "https://pay.wiza.ao/?t=1" }));
+      vi.stubGlobal("fetch", fetchMock);
+      const { createModalCharge } = await load({ PAYKB_SECRET_KEY: "sk_test" });
+
+      const out = await createModalCharge(input);
+
+      expect(out.modalUrl).toBe("https://pay.wiza.ao/?t=1");
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      const keys = fetchMock.mock.calls.map(c => ((c[1] as RequestInit).headers as Record<string, string>)["Idempotency-Key"]);
+      expect(keys).toEqual(["ref-retry", "ref-retry"]);
+    });
+
+    it("erro 5xx na primeira → repete", async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(jsonResponse({ error: "boom" }, 502))
+        .mockResolvedValueOnce(jsonResponse({ modal_url: "https://pay.wiza.ao/?t=2" }));
+      vi.stubGlobal("fetch", fetchMock);
+      const { createModalCharge } = await load({ PAYKB_SECRET_KEY: "sk_test" });
+
+      await expect(createModalCharge(input)).resolves.toMatchObject({ modalUrl: "https://pay.wiza.ao/?t=2" });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("recusa 4xx (pedido inválido) → não repete", async () => {
+      const fetchMock = vi.fn(async () => jsonResponse({ error: "amount inválido" }, 422));
+      vi.stubGlobal("fetch", fetchMock);
+      const { createModalCharge } = await load({ PAYKB_SECRET_KEY: "sk_test" });
+
+      await expect(createModalCharge(input)).rejects.toThrow(/422/);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("as duas tentativas falham → lança o último erro, sem terceira", async () => {
+      const fetchMock = vi.fn().mockRejectedValue(abort());
+      vi.stubGlobal("fetch", fetchMock);
+      const { createModalCharge } = await load({ PAYKB_SECRET_KEY: "sk_test" });
+
+      await expect(createModalCharge(input)).rejects.toThrow(/aborted/);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("resposta sem URL não é repetida (não é falha de rede)", async () => {
+      const fetchMock = vi.fn(async () => jsonResponse({ id: "x" }));
+      vi.stubGlobal("fetch", fetchMock);
+      const { createModalCharge } = await load({ PAYKB_SECRET_KEY: "sk_test" });
+
+      await expect(createModalCharge(input)).rejects.toThrow();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it("sem chave em produção lança erro", async () => {
     const { createModalCharge } = await load({ NODE_ENV: "production" });
     await expect(

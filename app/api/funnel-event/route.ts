@@ -13,6 +13,8 @@ const bodySchema = z
       "checkout_view",
       "modal_open",
       "modal_close_unpaid",
+      "modal_loaded",
+      "modal_slow",
       "rescue_retry_click",
       "hook_view",
       "vsl_play",
