@@ -156,9 +156,9 @@ function TrustSeals() {
   );
 }
 
-/** O que acontece depois do botão, antes de a janela da WiPay abrir (é aí que mais gente desiste). */
+/** O que acontece depois do botão, antes de o terminal de pagamento abrir (é aí que mais gente desiste). */
 const PAY_STEPS = [
-  "Toca em Pagar com Multicaixa. Abre-se a janela segura da WiPay.",
+  "Toca em Pagar com Multicaixa. Abre-se o terminal de pagamento.",
   "Escolhe Express, com o teu número, ou Referência, para pagar no ATM ou na app do banco.",
   "No Express, abre a app Multicaixa Express e aceita o pedido. Mantém esta página aberta: o acesso aparece aqui e no teu WhatsApp."
 ];
