@@ -193,7 +193,18 @@ async function notifyPurchaseStarted(c: { reference: string; name: string; phone
     logError("CentralEvents", `Link de retoma indisponível para ${c.reference}`, error instanceof Error ? error.message : "erro");
     return;
   }
-  await sendCentralEvent({ evento: "compra_a_meio", telefone: c.phone, nome: c.name, aceitou: true, dados, id: c.reference });
+  // O consentimento é uma caixa no formulário: qualquer pessoa pode pôr o número de outra. O id por
+  // telefone e por dia faz a Central ignorar os repetidos (deduplica 7 dias), por isso cada número
+  // recebe no máximo uma recuperação por dia, por muitas cobranças que se criem com ele.
+  const day = new Date().toISOString().slice(0, 10);
+  await sendCentralEvent({
+    evento: "compra_a_meio",
+    telefone: c.phone,
+    nome: c.name,
+    aceitou: true,
+    dados,
+    id: `compra_a_meio:${normalizePhone(c.phone)}:${day}`
+  });
 }
 
 /** Chama a PayKB para um checkout já gravado e guarda o modalUrl. Falha → checkout `failed` e o erro sobe. */

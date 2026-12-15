@@ -54,6 +54,12 @@ describe("sendCentralEvent", () => {
     expect(sent()).toEqual({ evento: "comprou", telefone: "244923000000", nome: "Ana", id: "ROV2-A" });
   });
 
+  it("um nome com link ou números não vai para a Central", async () => {
+    const { sendCentralEvent } = await import("@/lib/messaging/central-events");
+    await sendCentralEvent({ evento: "comprou", telefone: "923000000", nome: "visita.evil.co/x Ana", id: "R" });
+    expect(sent()).not.toHaveProperty("nome");
+  });
+
   it("sem a Central configurada não faz nada", async () => {
     delete process.env.WHATSAPP_CENTRAL_KEY;
     const { sendCentralEvent } = await import("@/lib/messaging/central-events");
@@ -81,9 +87,17 @@ describe("compra a meio na cobrança", () => {
 
     await vi.waitFor(() => expect(centralCalls()).toHaveLength(1));
     const body = sent();
-    expect(body).toMatchObject({ evento: "compra_a_meio", telefone: "244923000000", nome: "Ana", aceitou: true, id: r.reference });
+    expect(body).toMatchObject({ evento: "compra_a_meio", telefone: "244923000000", nome: "Ana", aceitou: true, id: expect.stringMatching(/^compra_a_meio:244923000000:\d{4}-\d{2}-\d{2}$/) });
     expect(body.dados).toMatchObject({ produto: "Riqueza Oculta: O Método", valor: "2.999 Kz", referencia: r.reference });
     expect(body.dados.link).toMatch(/^https:\/\/riquezaoculta\.vercel\.app\/checkout\/retomar\/.+/);
+  });
+
+  it("o mesmo número no mesmo dia leva o mesmo id: a Central só começa uma recuperação", async () => {
+    const { createOrReuseModalCharge } = await import("@/lib/payment/charge-service");
+    await createOrReuseModalCharge({ ...base, whatsappConsent: true }, { ownedRefs: [] });
+    await createOrReuseModalCharge({ ...base, name: "Outro Nome", whatsappConsent: true }, { ownedRefs: [] });
+    await vi.waitFor(() => expect(centralCalls()).toHaveLength(2));
+    expect(sent(0).id).toBe(sent(1).id);
   });
 
   it("sem a caixa marcada: não grava consentimento nem avisa a Central", async () => {

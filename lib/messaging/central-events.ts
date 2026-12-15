@@ -1,5 +1,6 @@
 import { logError } from "@/lib/logger";
 import { centralConfig } from "@/lib/messaging/recovery-channel";
+import { safeFirstName } from "@/lib/messaging/names";
 import { normalizePhone } from "@/lib/phone";
 
 /**
@@ -26,7 +27,8 @@ export type CentralEvent = {
 export async function sendCentralEvent(e: CentralEvent): Promise<boolean> {
   const central = centralConfig();
   if (!central) return false;
-  const firstName = e.nome?.trim().split(/\s+/)[0];
+  // O nome vem do formulário e vai numa mensagem do número da empresa: só letras, sem links nem números.
+  const firstName = e.nome ? safeFirstName(e.nome) : "";
   try {
     const res = await fetch(`${central.base}/eventos`, {
       method: "POST",
