@@ -7,7 +7,9 @@ import { useRouter } from "next/navigation";
 import type { LottieRefCurrentProps } from "lottie-react";
 import animationData from "@/assets/Future tech Ui.json";
 import capaMetodo from "@/public/images/capa-metodo.webp";
+import { AmostraMetodo } from "@/components/funnel/amostra-metodo";
 import { ChatWidget } from "@/components/funnel/chat-widget";
+import { ComoFunciona } from "@/components/funnel/como-funciona";
 import { FugaIcon } from "@/components/funnel/fuga-icon";
 import { CheckIcon, ChevronDownIcon, ShieldCheckIcon } from "@/components/ui/icons";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
@@ -19,6 +21,7 @@ import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
 import { getFuga } from "@/lib/diagnostico/engine";
 import { FUGAS } from "@/lib/diagnostico/fugas";
 import { formatPriceKz } from "@/lib/format";
+import { amostrasPara } from "@/lib/metodo-amostras";
 import { trackFunnel } from "@/lib/funnel-tracking";
 import { shouldShowStickyCta } from "@/lib/sticky-cta";
 import { useFunnelStore } from "@/lib/store/funnel-store";
@@ -87,8 +90,9 @@ export default function ResultadoClient({
   const { playReveal } = useSound();
   const lottieRef = useRef<LottieRefCurrentProps | null>(null);
   const offerRef = useRef<HTMLElement | null>(null);
+  const previewRef = useRef<HTMLElement | null>(null);
   const heroCtaRef = useRef<HTMLButtonElement | null>(null);
-  const [inView, setInView] = useState<{ offer?: boolean; heroCta?: boolean }>({});
+  const [inView, setInView] = useState<{ offer?: boolean; heroCta?: boolean; previewSeen?: boolean }>({});
 
   useEffect(() => {
     const decide = () => {
@@ -125,24 +129,34 @@ export default function ResultadoClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
-  // CTA fixo: observa a oferta e o botão do topo; só aparece quando nenhum está à vista.
+  // Observa a amostra, a oferta e o botão do topo: mede quem chega a cada uma (preview_view, offer_view)
+  // e decide o botão fixo, que só aparece depois de passada a amostra e enquanto a oferta não está à vista.
   useEffect(() => {
     if (!ready) return;
     const offer = offerRef.current;
     const hero = heroCtaRef.current;
-    if (!offer || !hero || typeof IntersectionObserver === "undefined") return;
+    const preview = previewRef.current;
+    if (!offer || !hero || !preview || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        if (e.target === preview) trackFunnel("preview_view");
+        if (e.target === offer) trackFunnel("offer_view");
+      }
       setInView(prev => {
         const next = { ...prev };
         for (const e of entries) {
           if (e.target === offer) next.offer = e.isIntersecting;
           if (e.target === hero) next.heroCta = e.isIntersecting;
+          // Só conta como "passou pela amostra" quando ela sai por cima do ecrã.
+          if (e.target === preview && !e.isIntersecting && e.boundingClientRect.top < 0) next.previewSeen = true;
         }
         return next;
       });
     });
     io.observe(offer);
     io.observe(hero);
+    io.observe(preview);
     return () => io.disconnect();
   }, [ready]);
 
@@ -159,6 +173,7 @@ export default function ResultadoClient({
   const firstName = name.trim().split(/\s+/)[0];
   const segunda = bars.find(b => b.fuga.id !== principal.id);
   const productName = productNames(CURRENT_CATALOG).main;
+  const amostras = amostrasPara(principal.id);
   const showSticky = shouldShowStickyCta(inView);
   // A garantia já tem a sua faixa: um bullet que a repita (por exemplo vindo do admin) não aparece duas vezes.
   const bullets = content.bullets.filter(b => b.trim() && !/garantia/i.test(b));
@@ -168,9 +183,11 @@ export default function ResultadoClient({
     router.push("/checkout/pagamento?product=ebook");
   }
 
-  function scrollToOffer() {
-    offerRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  function scrollTo(el: HTMLElement | null) {
+    el?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   }
+
+  const scrollToOffer = () => scrollTo(offerRef.current);
 
   return (
     <FunnelShell>
@@ -237,9 +254,9 @@ export default function ResultadoClient({
             <PrimaryButton
               ref={heroCtaRef}
               type="button"
-              // Só rola até à oferta: o pulso fica para o CTA de compra (lib/cta-pulse.ts).
+              // Só rola até às páginas do livro: o pulso fica para o CTA de compra (lib/cta-pulse.ts).
               pulse={false}
-              onClick={scrollToOffer}
+              onClick={() => scrollTo(previewRef.current)}
               className="min-h-[56px] text-base focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             >
               Ver como fechar esta fuga ↓
@@ -311,6 +328,21 @@ export default function ResultadoClient({
           </div>
         </GlassCard>
 
+        {/* ── Por dentro do método: páginas reais do livro e das fichas ── */}
+        <GlassCard>
+          <AmostraMetodo ref={previewRef} amostras={amostras} fugaNome={principal.nome} onVerOferta={scrollToOffer} />
+        </GlassCard>
+
+        {/* ── Como funciona ── */}
+        <GlassCard>
+          <ComoFunciona parteDaFuga={principal.parteMetodo} onVerOferta={scrollToOffer} />
+        </GlassCard>
+
+        {/* ── Conversas reais ── */}
+        <GlassCard>
+          <ProvasLeitores />
+        </GlassCard>
+
         {/* ── Oferta ──
              Um só eixo, à esquerda: capa → nome → promessa → preço → o que recebes → garantia → CTA. */}
         <section
@@ -377,6 +409,9 @@ export default function ResultadoClient({
             </p>
 
             <div className="space-y-4">
+              {content.closing_text ? (
+                <p className="text-balance text-center text-base font-semibold leading-snug text-ink">{content.closing_text}</p>
+              ) : null}
               <PrimaryButton
                 type="button"
                 onClick={onCta}
@@ -389,26 +424,23 @@ export default function ResultadoClient({
           </div>
         </section>
 
-        {/* ── Conversas reais ── */}
-        <GlassCard>
-          <ProvasLeitores />
-        </GlassCard>
       </div>
 
-      {/* ── CTA fixo: só quando nem a oferta nem o botão do topo estão à vista.
+      {/* ── Botão fixo discreto: depois da amostra, enquanto nem a oferta nem o botão do topo estão à vista.
+             Só rola até à oferta; o checkout abre-se apenas no botão da oferta.
              À direita fica espaço para a bolha da Sofia (16px + 40px + folga). ── */}
       {showSticky && (
         <div
           className="fixed z-40 animate-fade-up"
           style={{ left: "16px", right: "72px", bottom: "max(16px, env(safe-area-inset-bottom, 16px))" }}
         >
-          <PrimaryButton
+          <button
             type="button"
-            onClick={onCta}
-            className="min-h-[48px] text-[15px] focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            onClick={scrollToOffer}
+            className="flex min-h-[48px] w-full items-center justify-center rounded-xl border border-brand/40 bg-bg/90 px-4 text-[15px] font-semibold text-brandBright shadow-panel backdrop-blur-md transition hover:border-brand/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright"
           >
-            {content.cta_text}
-          </PrimaryButton>
+            Ver a oferta ↓
+          </button>
         </div>
       )}
     </FunnelShell>

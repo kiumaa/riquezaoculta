@@ -1649,7 +1649,7 @@ export async function getPaymentFunnelStats(weeks: number): Promise<PaymentFunne
 }
 
 export const FUNNEL_STEPS = [
-  "hook_view", "vsl_play", "vsl_50", "vsl_cta_click", "quiz_start", "quiz_complete", "lead_submit", "result_view", "offer_click"
+  "hook_view", "vsl_play", "vsl_50", "vsl_cta_click", "quiz_start", "quiz_complete", "lead_submit", "result_view", "preview_view", "offer_view", "offer_click"
 ] as const;
 
 export type FunnelStepCount = { event: string; visitors: number };

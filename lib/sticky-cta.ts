@@ -1,9 +1,10 @@
 /**
- * O CTA fixo do /resultado só aparece quando nenhum CTA está à vista:
- * nem a secção da oferta (com o seu botão), nem o botão do topo.
+ * Botão fixo do /resultado (discreto, só rola até à oferta). Aparece depois de a pessoa ter passado
+ * as páginas do livro (`previewSeen`) e enquanto nem a oferta nem o botão do topo estão à vista.
  * Antes da primeira medição (`undefined`) fica escondido.
  */
-export function shouldShowStickyCta(visible: { offer?: boolean; heroCta?: boolean }): boolean {
+export function shouldShowStickyCta(visible: { offer?: boolean; heroCta?: boolean; previewSeen?: boolean }): boolean {
   if (visible.offer === undefined || visible.heroCta === undefined) return false;
+  if (!visible.previewSeen) return false;
   return !visible.offer && !visible.heroCta;
 }

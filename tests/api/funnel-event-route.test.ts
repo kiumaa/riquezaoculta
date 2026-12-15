@@ -46,14 +46,14 @@ describe("/api/funnel-event", () => {
     }
   });
 
-  it("aceita os 12 eventos novos", async () => {
+  it("aceita os eventos de etapa do funil (incluindo amostra e oferta)", async () => {
     for (const event of [
       "hook_view", "vsl_play", "vsl_25", "vsl_50", "vsl_75", "vsl_complete",
-      "vsl_cta_click", "quiz_start", "quiz_complete", "lead_submit", "result_view", "offer_click"
+      "vsl_cta_click", "quiz_start", "quiz_complete", "lead_submit", "result_view", "preview_view", "preview_open", "offer_view", "offer_click"
     ]) {
       expect((await POST(req({ event }))).status).toBe(204);
     }
-    expect(insertFunnelEvent).toHaveBeenCalledTimes(12);
+    expect(insertFunnelEvent).toHaveBeenCalledTimes(15);
   });
 
   it("continua a aceitar eventos antigos sem visitorId", async () => {

@@ -27,6 +27,9 @@ const bodySchema = z
       "quiz_complete",
       "lead_submit",
       "result_view",
+      "preview_view",
+      "preview_open",
+      "offer_view",
       "offer_click"
     ]),
     reference: z.string().min(1).max(64).optional(),

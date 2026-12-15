@@ -13,6 +13,9 @@ export type FunnelStepEvent =
   | "quiz_complete"
   | "lead_submit"
   | "result_view"
+  | "preview_view"
+  | "preview_open"
+  | "offer_view"
   | "offer_click";
 
 const VISITOR_KEY = "ro-visitor";

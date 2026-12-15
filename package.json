@@ -11,7 +11,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "metodo:build": "node scripts/metodo/build.mjs",
-    "1m:build": "node scripts/metodo/build.mjs --book 1m"
+    "1m:build": "node scripts/metodo/build.mjs --book 1m",
+    "metodo:amostras": "node scripts/metodo/amostras.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
