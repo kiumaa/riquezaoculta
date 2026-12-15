@@ -88,7 +88,7 @@ export function ComoFunciona({ parteDaFuga, onVerOferta }: Props) {
       <button
         type="button"
         onClick={onVerOferta}
-        className="flex min-h-[44px] w-full items-center justify-center text-sm font-semibold text-brandBright underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright"
+        className="flex min-h-[44px] w-full items-center justify-start text-sm font-semibold text-brandBright underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright"
       >
         Ver o preço de hoje ↓
       </button>

@@ -10,6 +10,7 @@ import capaMetodo from "@/public/images/capa-metodo.webp";
 import { AmostraMetodo } from "@/components/funnel/amostra-metodo";
 import { ChatWidget } from "@/components/funnel/chat-widget";
 import { ComoFunciona } from "@/components/funnel/como-funciona";
+import { OQueEMetodo } from "@/components/funnel/o-que-e-metodo";
 import { FugaIcon } from "@/components/funnel/fuga-icon";
 import { CheckIcon, ChevronDownIcon, ShieldCheckIcon } from "@/components/ui/icons";
 import { FunnelShell } from "@/components/funnel/funnel-shell";
@@ -92,6 +93,7 @@ export default function ResultadoClient({
   const lottieRef = useRef<LottieRefCurrentProps | null>(null);
   const offerRef = useRef<HTMLElement | null>(null);
   const previewRef = useRef<HTMLElement | null>(null);
+  const resumoRef = useRef<HTMLElement | null>(null);
   const heroCtaRef = useRef<HTMLButtonElement | null>(null);
   const [inView, setInView] = useState<{ offer?: boolean; heroCta?: boolean; previewSeen?: boolean }>({});
 
@@ -255,9 +257,9 @@ export default function ResultadoClient({
             <PrimaryButton
               ref={heroCtaRef}
               type="button"
-              // Só rola até às páginas do livro: o pulso fica para o CTA de compra (lib/cta-pulse.ts).
+              // Só rola até ao resumo do método: o pulso fica para o CTA de compra (lib/cta-pulse.ts).
               pulse={false}
-              onClick={() => scrollTo(previewRef.current)}
+              onClick={() => scrollTo(resumoRef.current ?? previewRef.current)}
               className="min-h-[56px] text-base focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             >
               Ver como fechar esta fuga ↓
@@ -329,6 +331,11 @@ export default function ResultadoClient({
           </div>
         </GlassCard>
 
+        {/* ── O que é o método: resumo antes das páginas do livro ── */}
+        <GlassCard>
+          <OQueEMetodo ref={resumoRef} fugaNome={principal.nome.replace(/^O\s+/, "")} />
+        </GlassCard>
+
         {/* ── Por dentro do método: páginas reais do livro e das fichas ── */}
         <GlassCard>
           <AmostraMetodo
@@ -376,8 +383,8 @@ export default function ResultadoClient({
               />
             </div>
 
-            <div className="space-y-2 text-center">
-              <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.2em] text-brandBright">Começa hoje</p>
+            <div className="space-y-2">
+              <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-brandBright">Começa hoje</p>
               <h2 id="oferta-titulo" className="text-2xl font-semibold leading-tight tracking-[-0.015em] text-ink">
                 {productName}
               </h2>
@@ -429,7 +436,7 @@ export default function ResultadoClient({
 
             <div className="space-y-4">
               {content.closing_text ? (
-                <p className="text-balance text-center text-base font-semibold leading-snug text-ink">{content.closing_text}</p>
+                <p className="text-pretty text-base font-semibold leading-snug text-ink">{content.closing_text}</p>
               ) : null}
               <PrimaryButton
                 type="button"

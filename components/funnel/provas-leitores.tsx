@@ -47,7 +47,7 @@ export function ProvasLeitores() {
 
   return (
     <section className="space-y-4" aria-labelledby="provas-titulo" aria-roledescription="carrossel">
-      <div className="space-y-1.5 text-center">
+      <div className="space-y-1.5">
         <h2 id="provas-titulo" className="text-balance text-lg font-semibold leading-snug text-ink">
           Algumas conversas com quem já aplicou o nosso Método
         </h2>
@@ -74,12 +74,12 @@ export function ProvasLeitores() {
               placeholder="blur"
               className="h-auto w-full rounded-2xl border border-white/[0.08] shadow-panel"
             />
-            <figcaption className="mt-2 text-center text-xs leading-snug text-soft">{s.caption}</figcaption>
+            <figcaption className="mt-2 text-xs leading-snug text-soft">{s.caption}</figcaption>
           </figure>
         ))}
       </div>
 
-      <div className="flex items-center justify-center gap-3">
+      <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => goTo(active - 1)}
@@ -116,7 +116,7 @@ export function ProvasLeitores() {
         </button>
       </div>
 
-      <p className="text-center text-xs text-soft">
+      <p className="text-xs text-soft">
         O 1M em Uma Semana aparece no checkout como oferta extra, opcional.
       </p>
     </section>
