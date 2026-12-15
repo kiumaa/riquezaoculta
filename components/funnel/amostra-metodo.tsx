@@ -2,12 +2,14 @@
 
 import { forwardRef, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AMOSTRA_H, AMOSTRA_W, type Amostra } from "@/lib/metodo-amostras";
+import { AMOSTRA_H, AMOSTRA_W, type Amostra, type CustoExemplo } from "@/lib/metodo-amostras";
 import { trackFunnel } from "@/lib/funnel-tracking";
 
 type Props = {
   amostras: Amostra[];
+  /** Nome da fuga sem artigo ("Generoso"), para o título do custo. */
   fugaNome: string;
+  custo: CustoExemplo;
   /** CTA discreto: rola até à oferta (não abre o checkout). */
   onVerOferta: () => void;
 };
@@ -27,7 +29,7 @@ function Arrow({ dir }: { dir: "prev" | "next" }) {
  * Secção "Por dentro do método": páginas reais do livro e das fichas, escolhidas pela fuga da pessoa.
  * Tocar numa página abre-a em ecrã inteiro (<dialog> nativo) para se ler no telemóvel.
  */
-export const AmostraMetodo = forwardRef<HTMLElement, Props>(function AmostraMetodo({ amostras, fugaNome, onVerOferta }, ref) {
+export const AmostraMetodo = forwardRef<HTMLElement, Props>(function AmostraMetodo({ amostras, fugaNome, custo, onVerOferta }, ref) {
   const trackRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState(0);
@@ -86,11 +88,16 @@ export const AmostraMetodo = forwardRef<HTMLElement, Props>(function AmostraMeto
       <div className="space-y-2 text-center">
         <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-brandBright">Por dentro do método</p>
         <h2 id="amostra-titulo" className="text-balance text-xl font-semibold leading-snug text-ink">
-          Vê páginas reais do livro
+          O que a tua fuga te custa, e como o método a fecha
         </h2>
-        <p className="text-balance text-sm leading-relaxed text-soft">
-          Escolhidas para a tua fuga, {fugaNome}. Toca numa página para a leres em grande.
-        </p>
+        <p className="text-balance text-sm leading-relaxed text-soft">Páginas reais do livro e das fichas, escolhidas para o teu resultado.</p>
+      </div>
+
+      {/* O custo, à esquerda (lista de factos, não herói). Vermelho = o que se perde. */}
+      <div className="space-y-2 rounded-xl border border-red-400/20 bg-red-400/[0.05] p-4">
+        <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-red-300">Quanto custa ser {fugaNome}</p>
+        <p className="text-sm leading-relaxed text-ink/90">{custo.frase}</p>
+        <p className="text-base font-semibold leading-snug text-red-300">{custo.destaque}</p>
       </div>
 
       <div
@@ -121,6 +128,8 @@ export const AmostraMetodo = forwardRef<HTMLElement, Props>(function AmostraMeto
         ))}
       </div>
 
+      <p className="text-center text-xs text-soft">Toca numa página para a leres em grande.</p>
+
       <div className="flex items-center justify-center gap-3">
         <button type="button" onClick={() => goTo(active - 1)} disabled={active === 0} aria-label="Página anterior" className={ARROW_CLASS}>
           <Arrow dir="prev" />
@@ -144,7 +153,7 @@ export const AmostraMetodo = forwardRef<HTMLElement, Props>(function AmostraMeto
         onClick={onVerOferta}
         className="flex min-h-[44px] w-full items-center justify-center text-sm font-semibold text-brandBright underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright"
       >
-        Ver o que está incluído ↓
+        Quero o livro completo ↓
       </button>
 
       <dialog

@@ -15,11 +15,11 @@ export function ComoFunciona({ parteDaFuga, onVerOferta }: Props) {
       <div className="space-y-2">
         <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-brandBright">Como funciona</p>
         <h2 id="como-funciona-titulo" className="text-balance text-xl font-semibold leading-snug text-ink">
-          30 dias, uma tarefa por dia
+          30 dias. Uma tarefa por dia. Menos de 15 minutos.
         </h2>
         <p className="text-sm leading-relaxed text-soft">
-          Um livro de 73 páginas feito para ler no telemóvel, mais 8 fichas para imprimir ou copiar para um caderno. Cada dia tem
-          uma tarefa de 10 a 15 minutos.
+          Não precisas de ganhar mais nem de perceber de finanças. Tens um livro de 73 páginas feito para ler no telemóvel e 8
+          fichas para preencher. Cada dia diz-te o que fazer e porquê.
         </p>
       </div>
 
@@ -90,7 +90,7 @@ export function ComoFunciona({ parteDaFuga, onVerOferta }: Props) {
         onClick={onVerOferta}
         className="flex min-h-[44px] w-full items-center justify-center text-sm font-semibold text-brandBright underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright"
       >
-        Ver o que está incluído ↓
+        Ver o preço de hoje ↓
       </button>
     </section>
   );

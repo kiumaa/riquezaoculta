@@ -80,6 +80,35 @@ export function amostrasPara(fugaId: FugaId): Amostra[] {
   ];
 }
 
+/**
+ * O custo da fuga, tal como o livro o calcula no exemplo da página "O custo escondido".
+ * Copiado das páginas 20, 22, 24 e 26: mudar o livro obriga a mudar isto.
+ */
+export type CustoExemplo = { frase: string; destaque: string };
+
+const CUSTOS: Record<FugaConhecida, CustoExemplo> = {
+  generoso: {
+    frase: "No exemplo do livro, o Paulo ganha 220.000 Kz e ajuda toda a gente sem decidir quanto: 35.000 Kz por mês.",
+    destaque: "Num ano: 420.000 Kz"
+  },
+  impulsivo: {
+    frase: "No exemplo do livro, a Marisa ganha 150.000 Kz. Sozinha, nenhuma compra parece grande. Juntas, são 32.000 Kz por mês.",
+    destaque: "Num ano: 384.000 Kz"
+  },
+  adiador: {
+    frase: "No exemplo do livro, o Nelson ganha 200.000 Kz e diz todos os meses que vai guardar 20.000 Kz \u201cno próximo mês\u201d. Entretanto, paga mais por comprar a kilapi e por atrasar a renda.",
+    destaque: "Num ano: 240.000 Kz por guardar e 46.000 Kz pagos por adiar"
+  },
+  invisivel: {
+    frase: "No exemplo do livro, o Edson ganha 160.000 Kz e gasta 1.700 Kz por dia em saldo, água, pão e candongueiro.",
+    destaque: "Num ano: 448.800 Kz"
+  }
+};
+
+export function custoPara(fugaId: FugaId): CustoExemplo {
+  return CUSTOS[isConhecida(fugaId) ? fugaId : "invisivel"];
+}
+
 /** Lista de todos os ficheiros usados (para os testes confirmarem que existem). */
 export function todasAsAmostras(): string[] {
   const ids = new Set<string>();
@@ -105,6 +134,11 @@ export const METODO_RESULTADOS = [
 
 export const METODO_PERGUNTAS = [
   {
+    pergunta: "Já tentei poupar e não consegui. Porque seria diferente?",
+    resposta:
+      "Porque não depende de força de vontade. Primeiro vês, em Kz, para onde o dinheiro vai. Depois fechas a tua fuga com uma regra simples e passas a pagar-te primeiro, no dia do salário, antes de gastares."
+  },
+  {
     pergunta: "E se ganho pouco?",
     resposta:
       "O método trabalha com o salário que tens hoje. Começas por te pagar 5% e só sobes quando ficar fácil. Os exemplos do livro são de salários entre 150.000 e 220.000 Kz."
@@ -121,5 +155,9 @@ export const METODO_PERGUNTAS = [
   {
     pergunta: "Como pago?",
     resposta: "Por Multicaixa Express ou por Referência Multicaixa. Não precisas de cartão nem de partilhar dados bancários."
+  },
+  {
+    pergunta: "E se não gostar?",
+    resposta: "Tens 7 dias de garantia. Se não gostares, devolvemos o valor pago, sem perguntas."
   }
 ] as const;

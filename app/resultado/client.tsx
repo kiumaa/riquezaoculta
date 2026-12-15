@@ -21,7 +21,7 @@ import { CURRENT_CATALOG, productNames } from "@/lib/catalog";
 import { getFuga } from "@/lib/diagnostico/engine";
 import { FUGAS } from "@/lib/diagnostico/fugas";
 import { formatPriceKz } from "@/lib/format";
-import { amostrasPara } from "@/lib/metodo-amostras";
+import { amostrasPara, custoPara } from "@/lib/metodo-amostras";
 import { trackFunnel } from "@/lib/funnel-tracking";
 import { shouldShowStickyCta } from "@/lib/sticky-cta";
 import { useFunnelStore } from "@/lib/store/funnel-store";
@@ -330,7 +330,13 @@ export default function ResultadoClient({
 
         {/* ── Por dentro do método: páginas reais do livro e das fichas ── */}
         <GlassCard>
-          <AmostraMetodo ref={previewRef} amostras={amostras} fugaNome={principal.nome} onVerOferta={scrollToOffer} />
+          <AmostraMetodo
+            ref={previewRef}
+            amostras={amostras}
+            fugaNome={principal.nome.replace(/^O\s+/, "")}
+            custo={custoPara(principal.id)}
+            onVerOferta={scrollToOffer}
+          />
         </GlassCard>
 
         {/* ── Como funciona ── */}
@@ -370,7 +376,7 @@ export default function ResultadoClient({
             </div>
 
             <div className="space-y-2 text-center">
-              <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.2em] text-brandBright">O próximo passo</p>
+              <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.2em] text-brandBright">Começa hoje</p>
               <h2 id="oferta-titulo" className="text-2xl font-semibold leading-tight tracking-[-0.015em] text-ink">
                 {productName}
               </h2>
@@ -387,6 +393,10 @@ export default function ResultadoClient({
                 {formatPriceKz(prices.priceOriginal)}
               </span>
             </div>
+            <p className="-mt-4 text-center text-sm text-soft">
+              {prices.priceOriginal > prices.pricePromo ? `Hoje poupas ${formatPriceKz(prices.priceOriginal - prices.pricePromo)}. ` : ""}
+              Pagamento único, sem mensalidades.
+            </p>
 
             <div className="space-y-3">
               <h3 className="whitespace-nowrap text-center text-xs font-semibold uppercase tracking-[0.16em] text-soft">O que recebes</h3>
@@ -426,21 +436,23 @@ export default function ResultadoClient({
 
       </div>
 
-      {/* ── Botão fixo discreto: depois da amostra, enquanto nem a oferta nem o botão do topo estão à vista.
-             Só rola até à oferta; o checkout abre-se apenas no botão da oferta.
-             À direita fica espaço para a bolha da Sofia (16px + 40px + folga). ── */}
+      {/* ── Botão fixo de compra: depois da amostra, enquanto nem a oferta nem o botão do topo estão à vista.
+             Vai direto ao checkout (conta como offer_click). Fica na coluna da página (max-w-md);
+             no telemóvel deixa à direita espaço para a bolha da Sofia (16px + 40px + folga). ── */}
       {showSticky && (
         <div
-          className="fixed z-40 animate-fade-up"
-          style={{ left: "16px", right: "72px", bottom: "max(16px, env(safe-area-inset-bottom, 16px))" }}
+          className="fixed inset-x-0 z-40 animate-fade-up"
+          style={{ bottom: "max(16px, env(safe-area-inset-bottom, 16px))" }}
         >
-          <button
-            type="button"
-            onClick={scrollToOffer}
-            className="flex min-h-[48px] w-full items-center justify-center rounded-xl border border-brand/40 bg-bg/90 px-4 text-[15px] font-semibold text-brandBright shadow-panel backdrop-blur-md transition hover:border-brand/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright"
-          >
-            Ver a oferta ↓
-          </button>
+          <div className="mx-auto w-full max-w-md pl-4 pr-[72px] sm:px-4">
+            <PrimaryButton
+              type="button"
+              onClick={onCta}
+              className="min-h-[48px] whitespace-nowrap text-base tracking-[0.04em] focus-visible:ring-2 focus-visible:ring-brandBright focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            >
+              EU QUERO
+            </PrimaryButton>
+          </div>
         </div>
       )}
     </FunnelShell>

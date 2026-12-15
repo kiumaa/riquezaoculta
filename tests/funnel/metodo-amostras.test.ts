@@ -2,7 +2,7 @@ import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FUGAS } from "@/lib/diagnostico/fugas";
-import { amostrasPara, METODO_PARTES, METODO_PERGUNTAS, todasAsAmostras } from "@/lib/metodo-amostras";
+import { amostrasPara, custoPara, METODO_PARTES, METODO_PERGUNTAS, todasAsAmostras } from "@/lib/metodo-amostras";
 import { stripEmoji } from "@/lib/no-emoji";
 
 describe("amostrasPara", () => {
@@ -24,6 +24,12 @@ describe("amostrasPara", () => {
     expect(amostrasPara("nao-existe")[0].id).toBe("livro-custo-invisivel");
   });
 
+  it.each(FUGAS.map(f => f.id))("%s: tem o custo do exemplo do livro, em Kz", id => {
+    const c = custoPara(id);
+    expect(c.frase).toMatch(/^No exemplo do livro/);
+    expect(c.destaque).toMatch(/^Num ano: .*Kz/);
+  });
+
   it("todos os ficheiros existem em public/ e são leves", () => {
     for (const id of todasAsAmostras()) {
       const file = join(process.cwd(), "public/images/metodo", `${id}.webp`);
@@ -35,6 +41,7 @@ describe("amostrasPara", () => {
   it("legendas, textos alternativos e perguntas sem emojis", () => {
     const textos = [
       ...FUGAS.flatMap(f => amostrasPara(f.id).flatMap(a => [a.legenda, a.alt])),
+      ...FUGAS.flatMap(f => [custoPara(f.id).frase, custoPara(f.id).destaque]),
       ...METODO_PARTES.map(p => p.texto),
       ...METODO_PERGUNTAS.flatMap(q => [q.pergunta, q.resposta])
     ];
