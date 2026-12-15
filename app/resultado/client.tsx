@@ -308,17 +308,17 @@ export default function ResultadoClient({
                     </ul>
                   </div>
 
-                  <div className="space-y-2 rounded-xl border border-white/[0.07] bg-black/30 p-4">
-                    <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+                  <div className="space-y-2 rounded-xl border border-white/[0.07] bg-black/30 p-4 text-center">
+                    <h2 className="flex items-center justify-center gap-2 text-base font-semibold text-ink">
                       <FugaIcon icon={principal.icone} className="h-4 w-4 shrink-0 text-red-400" />
                       {principal.nome}
                     </h2>
-                    <p className="text-sm leading-relaxed text-ink/90">{principal.descricao}</p>
+                    <p className="text-balance text-sm leading-relaxed text-ink/90">{principal.descricao}</p>
                     <p className="text-sm font-semibold text-brandBright">O método resolve isto na {principal.parteMetodoTexto}.</p>
                   </div>
 
                   {segunda ? (
-                    <p className="text-sm leading-relaxed text-soft">
+                    <p className="text-balance text-center text-sm leading-relaxed text-soft">
                       <span className="font-semibold text-ink">
                         A tua 2.ª fuga: {segunda.fuga.nome} ({segunda.pct}%).
                       </span>{" "}
@@ -383,17 +383,17 @@ export default function ResultadoClient({
               />
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 text-center">
               <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-brandBright">Começa hoje</p>
               <h2 id="oferta-titulo" className="text-2xl font-semibold leading-tight tracking-[-0.015em] text-ink">
                 {productName}
               </h2>
-              <p className="text-pretty text-base font-light leading-relaxed text-ink/80">{content.offer_headline}</p>
+              <p className="text-balance text-base font-light leading-relaxed text-ink/80">{content.offer_headline}</p>
             </div>
 
             {/* O que recebes, como um recibo: cada parte numa linha e o total no fim (valor normal riscado → hoje). */}
             <div className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
-              <h3 className="border-b border-white/[0.06] px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-soft">O que recebes</h3>
+              <h3 className="border-b border-white/[0.06] px-4 py-3 text-center text-xs font-semibold uppercase tracking-[0.16em] text-soft">O que recebes</h3>
               <ul className="divide-y divide-white/[0.06]">
                 {bullets.map((b, i) => (
                   <li key={i} className="flex items-start gap-3 px-4 py-3 text-sm leading-5 text-ink/90">
@@ -419,7 +419,7 @@ export default function ResultadoClient({
                     {formatPriceKz(prices.pricePromo)}
                   </span>
                 </div>
-                <p className="text-sm text-soft">
+                <p className="text-center text-sm text-soft">
                   {prices.priceOriginal > prices.pricePromo ? `Poupas ${formatPriceKz(prices.priceOriginal - prices.pricePromo)}. ` : ""}
                   Pagamento único, sem mensalidades.
                 </p>
@@ -427,7 +427,7 @@ export default function ResultadoClient({
             </div>
 
             {/* Garantia: dita uma vez, em âmbar (confiança). */}
-            <p className="flex items-start gap-2 rounded-lg border border-amber-400/30 bg-amber-400/[0.08] px-3 py-2 text-xs leading-4 text-amber-200">
+            <p className="flex flex-col items-center gap-1 rounded-lg border border-amber-400/30 bg-amber-400/[0.08] px-3 py-2 text-center text-xs leading-4 text-amber-200">
               <ShieldCheckIcon className="h-4 w-4 shrink-0 text-amber-400" />
               <span>
                 <strong className="font-semibold text-amber-300">Garantia de 7 dias.</strong> {content.guarantee_text} {GUARANTEE_HOW}
@@ -436,7 +436,7 @@ export default function ResultadoClient({
 
             <div className="space-y-4">
               {content.closing_text ? (
-                <p className="text-pretty text-base font-semibold leading-snug text-ink">{content.closing_text}</p>
+                <p className="text-balance text-center text-base font-semibold leading-snug text-ink">{content.closing_text}</p>
               ) : null}
               <PrimaryButton
                 type="button"

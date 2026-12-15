@@ -85,19 +85,19 @@ export const AmostraMetodo = forwardRef<HTMLElement, Props>(function AmostraMeto
 
   return (
     <section ref={ref} id="amostra" aria-labelledby="amostra-titulo" className="scroll-mt-6 space-y-4" aria-roledescription="carrossel">
-      <div className="space-y-2">
+      <div className="space-y-2 text-center">
         <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-brandBright">Por dentro do método</p>
         <h2 id="amostra-titulo" className="text-balance text-xl font-semibold leading-snug text-ink">
           O que a tua fuga te custa, e como o método a fecha
         </h2>
-        <p className="text-pretty text-sm leading-relaxed text-soft">Páginas reais do livro e das fichas, escolhidas para o teu resultado.</p>
+        <p className="text-balance text-sm leading-relaxed text-soft">Páginas reais do livro e das fichas, escolhidas para o teu resultado.</p>
       </div>
 
       {/* O custo, à esquerda (lista de factos, não herói). Vermelho = o que se perde. */}
-      <div className="space-y-2 rounded-xl border border-red-400/20 bg-red-400/[0.05] p-4">
+      <div className="space-y-2 rounded-xl border border-red-400/20 bg-red-400/[0.05] p-4 text-center">
         <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-red-300">Quanto custa ser {fugaNome}</p>
-        <p className="text-sm leading-relaxed text-ink/90">{custo.frase}</p>
-        <p className="text-base font-semibold leading-snug text-red-300">{custo.destaque}</p>
+        <p className="text-balance text-sm leading-relaxed text-ink/90">{custo.frase}</p>
+        <p className="text-balance text-base font-semibold leading-snug text-red-300">{custo.destaque}</p>
       </div>
 
       <div
@@ -123,14 +123,14 @@ export const AmostraMetodo = forwardRef<HTMLElement, Props>(function AmostraMeto
                 className="h-auto w-full"
               />
             </button>
-            <figcaption className="mt-2 text-pretty text-xs leading-snug text-soft">{a.legenda}</figcaption>
+            <figcaption className="mt-2 text-balance text-center text-xs leading-snug text-soft">{a.legenda}</figcaption>
           </figure>
         ))}
       </div>
 
-      <p className="text-xs text-soft">Toca numa página para a leres em grande.</p>
+      <p className="text-center text-xs text-soft">Toca numa página para a leres em grande.</p>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-center gap-3">
         <button type="button" onClick={() => goTo(active - 1)} disabled={active === 0} aria-label="Página anterior" className={ARROW_CLASS}>
           <Arrow dir="prev" />
         </button>
@@ -151,7 +151,7 @@ export const AmostraMetodo = forwardRef<HTMLElement, Props>(function AmostraMeto
       <button
         type="button"
         onClick={onVerOferta}
-        className="flex min-h-[44px] w-full items-center justify-start text-sm font-semibold text-brandBright underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright"
+        className="flex min-h-[44px] w-full items-center justify-center text-sm font-semibold text-brandBright underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright"
       >
         Quero o livro completo ↓
       </button>

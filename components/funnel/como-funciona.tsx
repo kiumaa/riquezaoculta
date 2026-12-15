@@ -12,12 +12,12 @@ type Props = {
 export function ComoFunciona({ parteDaFuga, onVerOferta }: Props) {
   return (
     <section aria-labelledby="como-funciona-titulo" className="space-y-6">
-      <div className="space-y-2">
+      <div className="space-y-2 text-center">
         <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-brandBright">Como funciona</p>
         <h2 id="como-funciona-titulo" className="text-balance text-xl font-semibold leading-snug text-ink">
           30 dias. Uma tarefa por dia. Menos de 15 minutos.
         </h2>
-        <p className="text-sm leading-relaxed text-soft">
+        <p className="text-balance text-sm leading-relaxed text-soft">
           Não precisas de ganhar mais nem de perceber de finanças. Tens um livro de 73 páginas feito para ler no telemóvel e 8
           fichas para preencher. Cada dia diz-te o que fazer e porquê.
         </p>
@@ -55,8 +55,8 @@ export function ComoFunciona({ parteDaFuga, onVerOferta }: Props) {
       </ol>
 
       <div className="space-y-3">
-        <h3 className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-soft">Ao fim dos 30 dias tens</h3>
-        <ul className="space-y-3">
+        <h3 className="whitespace-nowrap text-center text-xs font-semibold uppercase tracking-[0.16em] text-soft">Ao fim dos 30 dias tens</h3>
+        <ul className="mx-auto w-fit space-y-3">
           {METODO_RESULTADOS.map(r => (
             <li key={r} className="flex items-start gap-3 text-sm leading-5 text-ink/90">
               <CheckIcon className="h-5 w-4 shrink-0 text-brand" />
@@ -64,11 +64,11 @@ export function ComoFunciona({ parteDaFuga, onVerOferta }: Props) {
             </li>
           ))}
         </ul>
-        <p className="text-sm text-soft">Tudo com o salário que tens hoje.</p>
+        <p className="text-center text-sm text-soft">Tudo com o salário que tens hoje.</p>
       </div>
 
       <div className="space-y-3">
-        <h3 className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-soft">Perguntas comuns</h3>
+        <h3 className="whitespace-nowrap text-center text-xs font-semibold uppercase tracking-[0.16em] text-soft">Perguntas comuns</h3>
         <div className="space-y-2">
           {METODO_PERGUNTAS.map(q => (
             <details
@@ -88,7 +88,7 @@ export function ComoFunciona({ parteDaFuga, onVerOferta }: Props) {
       <button
         type="button"
         onClick={onVerOferta}
-        className="flex min-h-[44px] w-full items-center justify-start text-sm font-semibold text-brandBright underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright"
+        className="flex min-h-[44px] w-full items-center justify-center text-sm font-semibold text-brandBright underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright"
       >
         Ver o preço de hoje ↓
       </button>
