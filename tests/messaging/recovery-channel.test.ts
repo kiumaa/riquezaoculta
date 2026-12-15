@@ -178,6 +178,12 @@ describe("Central de WhatsApp", () => {
     expect(wa.sendWhatsAppMessage).not.toHaveBeenCalled();
   });
 
+  it("202 sem_quota → falha (para o SMS de reserva sair), não conta como enviada", async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ ok: true, estado: "sem_quota" }), { status: 202 }));
+    const res = await sendMessage(MSG);
+    expect(res).toEqual({ ok: false, channel: "central", queued: false, error: "sem_quota" });
+  });
+
   it("erro de rede/timeout → falha, sem OpenWA", async () => {
     fetchMock.mockRejectedValue(new Error("network down"));
     expect(await sendMessage(MSG)).toMatchObject({ ok: false, channel: "central" });

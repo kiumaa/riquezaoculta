@@ -77,6 +77,13 @@ async function sendViaCentral(
       signal: AbortSignal.timeout(CENTRAL_TIMEOUT_MS)
     });
     if (res.status === 200 || res.status === 202) {
+      // Limite diário de contactos novos atingido: a Central guarda a mensagem para amanhã. Conta como
+      // falha para o SMS de reserva levar o acesso já.
+      const ok = (await res.json().catch(() => null)) as { estado?: unknown } | null;
+      if (ok?.estado === "sem_quota") {
+        logError("RecoveryChannel", `Central sem quota para ${m.dedupeKey}`, "sem_quota");
+        return { ok: false, channel: "central", queued: false, error: "sem_quota" };
+      }
       return { ok: true, channel: "central", queued: true };
     }
     // O `codigo` da Central (ex.: telefone_invalido, nao_contactar, demasiados_pedidos) ajuda no admin.
