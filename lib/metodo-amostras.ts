@@ -69,8 +69,8 @@ export function amostrasPara(fugaId: FugaId): Amostra[] {
   return [
     amostra(
       `livro-custo-${fuga}`,
-      `O custo escondido do ${nome}, num exemplo em Kz`,
-      `Página do manual com um exemplo calculado em Kz do custo da fuga do ${nome}.`
+      `O custo escondido do ${nome}, num exemplo do manual`,
+      `Página do manual com um exemplo calculado do custo da fuga do ${nome}.`
     ),
     regra,
     amostra("livro-dia-1", "Dia 1: a tarefa, o porquê e quando está feita", "Página do Dia 1 do manual: escrever tudo o que sai, com a tarefa e o porquê."),
@@ -119,14 +119,14 @@ export function todasAsAmostras(): string[] {
 // ── Secção "Como funciona" ──────────────────────────────────────────────────
 
 export const METODO_PARTES = [
-  { parte: 1, nome: "Ver", dias: "Dias 1 a 7", texto: "Registas tudo o que sai e montas o mapa do teu salário em Kz." },
+  { parte: 1, nome: "Ver", dias: "Dias 1 a 7", texto: "Registas tudo o que sai e montas o mapa do teu salário." },
   { parte: 2, nome: "Prender", dias: "Dias 8 a 21", texto: "Pagas-te primeiro e aplicas a regra que fecha a tua fuga." },
   { parte: 3, nome: "Multiplicar", dias: "Dias 22 a 30", texto: "Começas a tua reserva e conheces o depósito a prazo e os títulos do Tesouro." }
 ] as const;
 
 /** O que tens ao fim dos 30 dias (página 3 do livro). */
 export const METODO_RESULTADOS = [
-  "Um mapa do teu salário em Kz",
+  "Um mapa claro do teu salário",
   "A tua fuga principal fechada, com uma regra simples",
   "Um valor fixo que te pagas primeiro, no dia do salário",
   "Um fundo de emergência começado"
@@ -136,7 +136,7 @@ export const METODO_PERGUNTAS = [
   {
     pergunta: "Já tentei poupar e não consegui. Porque seria diferente?",
     resposta:
-      "Porque não depende de força de vontade. Primeiro vês, em Kz, para onde o dinheiro vai. Depois fechas a tua fuga com uma regra simples e passas a pagar-te primeiro, no dia do salário, antes de gastares."
+      "Porque não depende de força de vontade. Primeiro vês para onde o dinheiro vai. Depois fechas a tua fuga com uma regra simples e passas a pagar-te primeiro, no dia do salário, antes de gastares."
   },
   {
     pergunta: "E se ganho pouco?",

@@ -16,16 +16,15 @@ export const OQueEMetodo = forwardRef<HTMLElement, Props>(function OQueEMetodo({
       <div className="space-y-2">
         <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-brandBright">O que é o método</p>
         <h2 id="o-que-e-titulo" className="text-balance text-xl font-semibold leading-snug text-ink">
-          Um guia de 30 dias para o teu salário deixar de fugir
+          O plano para o teu salário deixar de desaparecer
         </h2>
       </div>
       <p className="text-balance text-sm leading-relaxed text-soft">
-        O Riqueza Oculta: O Método é um programa prático, passo a passo, feito para quem ganha em kwanzas. Não é uma fórmula
-        para enriquecer depressa. Ensina‑te a ver para onde vai cada kwanza, a fechar a fuga que o teu diagnóstico encontrou e a
-        começar a guardar, com o salário que tens hoje.
+        Passo a passo, descobres para onde vai cada kwanza, fechas a fuga que o teu diagnóstico encontrou e começas a guardar
+        todos os meses, com o salário que já tens.
       </p>
       <p className="-mt-2 text-balance text-sm font-semibold leading-relaxed text-ink">
-        No teu caso, o método começa por fechar a fuga do {fugaNome}.
+        No teu caso, começas por fechar a fuga do {fugaNome}.
       </p>
     </section>
   );

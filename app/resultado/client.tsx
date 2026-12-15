@@ -23,7 +23,7 @@ import { getFuga } from "@/lib/diagnostico/engine";
 import { FUGAS } from "@/lib/diagnostico/fugas";
 import { formatPriceKz } from "@/lib/format";
 import { GUARANTEE_HOW } from "@/lib/guarantee";
-import { amostrasPara, custoPara } from "@/lib/metodo-amostras";
+import { amostrasPara } from "@/lib/metodo-amostras";
 import { trackFunnel } from "@/lib/funnel-tracking";
 import { shouldShowStickyCta } from "@/lib/sticky-cta";
 import { useFunnelStore } from "@/lib/store/funnel-store";
@@ -341,8 +341,6 @@ export default function ResultadoClient({
           <AmostraMetodo
             ref={previewRef}
             amostras={amostras}
-            fugaNome={principal.nome.replace(/^O\s+/, "")}
-            custo={custoPara(principal.id)}
             onVerOferta={scrollToOffer}
           />
         </GlassCard>
