@@ -427,7 +427,7 @@ export default function ResultadoClient({
             </div>
 
             {/* Garantia: dita uma vez, em âmbar (confiança). */}
-            <p className="flex flex-col items-center gap-1 rounded-lg border border-amber-400/30 bg-amber-400/[0.08] px-3 py-2 text-center text-xs leading-4 text-amber-200">
+            <p className="flex items-start gap-2 rounded-lg border border-amber-400/30 bg-amber-400/[0.08] px-3 py-2 text-xs leading-4 text-amber-200">
               <ShieldCheckIcon className="h-4 w-4 shrink-0 text-amber-400" />
               <span>
                 <strong className="font-semibold text-amber-300">Garantia de 7 dias.</strong> {content.guarantee_text} {GUARANTEE_HOW}
