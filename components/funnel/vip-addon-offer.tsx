@@ -2,9 +2,11 @@
 
 import { useCallback } from "react";
 import { ModalPay } from "@/components/checkout/modal-pay";
-import { MessageIcon } from "@/components/ui/icons";
+import Image from "next/image";
 import { VIP_BUMP_COPY } from "@/lib/catalog";
 import { formatPriceKz } from "@/lib/format";
+// Capa do Grupo VIP (gerada por scripts/capa/vip.mjs).
+import vipCover from "@/public/images/capa-vip.webp";
 
 const GRANT_RETRIES = 6;
 const GRANT_RETRY_MS = 1000;
@@ -44,8 +46,8 @@ export function VipAddonOffer({ reference, price, onGranted }: Props) {
   return (
     <div className="space-y-3 rounded-xl border border-[#25D366]/25 bg-[#25D366]/[0.06] p-4 text-left">
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#25D366]/15 text-[#25D366]" aria-hidden="true">
-          <MessageIcon className="h-5 w-5" />
+        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-white/10">
+          <Image src={vipCover} alt={VIP_BUMP_COPY.title} sizes="64px" className="h-full w-full object-cover" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#25D366]">

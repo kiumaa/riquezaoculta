@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8" />
+<title>Capa: Grupo VIP no WhatsApp</title>
+<style>
+  /* Mesma família visual das capas planas (capa.html): Inter, fundo quase preto, grelha fina, traço verde. */
+  @font-face { font-family: "InterCapa"; font-weight: 500; src: url("../../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "InterCapa"; font-weight: 600; src: url("../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "InterCapa"; font-weight: 800; src: url("../../node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2") format("woff2"); }
+
+  :root {
+    --bg: #030806;
+    --brand: #20e67e;
+    --brand-dark: #15b663;
+    --bright: #9bffcb;
+    --ink: #ebfff3;
+  }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body { font-family: "InterCapa", sans-serif; -webkit-font-smoothing: antialiased; }
+
+  #shot {
+    position: relative;
+    width: 360px;
+    height: 360px;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 55% at 50% 52%, rgba(32, 230, 126, 0.22), transparent 70%),
+      radial-gradient(90% 60% at 50% 110%, rgba(21, 182, 99, 0.16), transparent 70%),
+      var(--bg);
+    color: var(--ink);
+  }
+  #shot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(155, 255, 203, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(155, 255, 203, 0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 85%);
+  }
+  .frame {
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(32, 230, 126, 0.28);
+    border-radius: 6px;
+  }
+  .eyebrow {
+    position: absolute;
+    top: 28px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--bright);
+    opacity: 0.85;
+  }
+  .foot {
+    position: absolute;
+    bottom: 26px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(235, 255, 243, 0.72);
+  }
+  svg.art { position: absolute; inset: 0; }
+  .vip {
+    font-family: "InterCapa", sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+</style>
+</head>
+<body>
+<div id="shot">
+  <div class="frame"></div>
+  <p class="eyebrow">Grupo de acompanhamento</p>
+
+  <svg class="art" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="fill" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#9bffcb" />
+        <stop offset="0.45" stop-color="#20e67e" />
+        <stop offset="1" stop-color="#15b663" />
+      </linearGradient>
+      <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#20e67e" stop-opacity="0.55" />
+        <stop offset="1" stop-color="#20e67e" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Órbitas: a comunidade à volta da conversa principal -->
+    <circle cx="180" cy="186" r="124" fill="none" stroke="#20e67e" stroke-opacity="0.18" />
+    <circle cx="180" cy="186" r="92" fill="none" stroke="#20e67e" stroke-opacity="0.12" stroke-dasharray="2 6" />
+
+    <!-- Ligações finas entre balões -->
+    <g stroke="#9bffcb" stroke-opacity="0.35" stroke-width="1" fill="none">
+      <path d="M86 104 L132 150" />
+      <path d="M284 118 L232 152" />
+      <path d="M78 262 L130 224" />
+      <path d="M288 258 L234 222" />
+    </g>
+    <g fill="#9bffcb">
+      <circle cx="86" cy="104" r="2.5" />
+      <circle cx="284" cy="118" r="2.5" />
+      <circle cx="78" cy="262" r="2.5" />
+      <circle cx="288" cy="258" r="2.5" />
+    </g>
+
+    <!-- Balões satélite (traço), como as linhas das capas do Método e do 1M -->
+    <g fill="#030806" stroke="#20e67e" stroke-width="1.6" stroke-linejoin="round">
+      <!-- cima, esquerda: a escrever -->
+      <path d="M50 74 h56 a10 10 0 0 1 10 10 v22 a10 10 0 0 1 -10 10 h-36 l-10 10 v-10 h-10 a10 10 0 0 1 -10 -10 v-22 a10 10 0 0 1 10 -10 z" />
+      <!-- cima, direita: visto -->
+      <path d="M262 88 h46 a10 10 0 0 1 10 10 v20 a10 10 0 0 1 -10 10 h-6 v10 l-10 -10 h-30 a10 10 0 0 1 -10 -10 v-20 a10 10 0 0 1 10 -10 z" />
+      <!-- baixo, esquerda: linhas de texto -->
+      <path d="M40 244 h58 a10 10 0 0 1 10 10 v24 a10 10 0 0 1 -10 10 h-38 l-10 10 v-10 h-10 a10 10 0 0 1 -10 -10 v-24 a10 10 0 0 1 10 -10 z" />
+      <!-- baixo, direita: pergunta -->
+      <path d="M268 236 h42 a10 10 0 0 1 10 10 v24 a10 10 0 0 1 -10 10 h-4 v10 l-10 -10 h-28 a10 10 0 0 1 -10 -10 v-24 a10 10 0 0 1 10 -10 z" />
+    </g>
+    <!-- conteúdos dos satélites -->
+    <g fill="#9bffcb">
+      <circle cx="68" cy="95" r="3.2" />
+      <circle cx="79" cy="95" r="3.2" opacity="0.7" />
+      <circle cx="90" cy="95" r="3.2" opacity="0.4" />
+    </g>
+    <path d="M273 110 l5 5 l9 -10 M283 115 l3 3 l9 -10" fill="none" stroke="#9bffcb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <g stroke="#9bffcb" stroke-width="2" stroke-linecap="round" stroke-opacity="0.75">
+      <path d="M48 260 h44" />
+      <path d="M48 271 h30" />
+    </g>
+    <text x="289" y="266" text-anchor="middle" class="vip" font-size="22" fill="#9bffcb">?</text>
+
+    <!-- Balão principal: cheio, com brilho -->
+    <circle cx="180" cy="186" r="84" fill="url(#glow)" />
+    <path
+      d="M118 130 h124 a22 22 0 0 1 22 22 v58 a22 22 0 0 1 -22 22 h-74 l-26 24 v-24 h-24 a22 22 0 0 1 -22 -22 v-58 a22 22 0 0 1 22 -22 z"
+      fill="url(#fill)"
+    />
+    <path d="M118 131 h124 a21 21 0 0 1 21 21" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.5" />
+    <text x="180" y="204" text-anchor="middle" class="vip" font-size="62" fill="#04140c">VIP</text>
+  </svg>
+
+  <p class="foot">Tira dúvidas · Acompanhamento</p>
+</div>
+</body>
+</html>

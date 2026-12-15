@@ -14,6 +14,8 @@ import ebookCover from "@/public/images/capa-1m-plana.webp";
 import riquezaCover from "@/public/images/capa-metodo-plana.webp";
 // No bump fica a capa original do 1M (quadrada), que se lê melhor em 64 px.
 import bumpCover1m from "@/public/capa_1m_v1.jpg";
+// Capa do Grupo VIP (gerada por scripts/capa/vip.mjs).
+import vipCover from "@/public/images/capa-vip.webp";
 
 const COVERS = { guia1m: ebookCover, riqueza: riquezaCover } as const;
 const QUIZ_CONTENT_NAME = "1M Em Uma Semana Relatório Quiz";
@@ -896,8 +898,9 @@ function CheckoutPagamentoInner({
               <p className="mt-0.5 text-[13px] leading-snug text-[#475569]">{VIP_BUMP_COPY.subtitle}</p>
             </div>
 
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-[#DCFCE7] text-[#0B7A47]" aria-hidden="true">
-              <MessageIcon className="h-8 w-8" />
+            {/* Capa do Grupo VIP */}
+            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg">
+              <Image src={vipCover} alt={VIP_BUMP_COPY.title} sizes="64px" className="h-full w-full object-cover" />
             </div>
           </label>
           {vipBumpChecked && (
