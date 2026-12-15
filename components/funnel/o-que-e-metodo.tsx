@@ -12,7 +12,7 @@ export const OQueEMetodo = forwardRef<HTMLElement, Props>(function OQueEMetodo({
   return (
     <section ref={ref} aria-labelledby="o-que-e-titulo" className="scroll-mt-6 space-y-4 text-center">
       {/* A capa tem margem transparente em baixo: o -mb-2 aproxima o rótulo do livro visível. */}
-      <Image src={capaMetodo} alt="Livro Riqueza Oculta: O Método" className="mx-auto -mb-2 h-auto w-[120px]" sizes="120px" />
+      <Image src={capaMetodo} alt="Capa do manual Riqueza Oculta: O Método" className="mx-auto -mb-2 h-auto w-[120px]" sizes="120px" />
       <div className="space-y-2">
         <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-brandBright">O que é o método</p>
         <h2 id="o-que-e-titulo" className="text-balance text-xl font-semibold leading-snug text-ink">

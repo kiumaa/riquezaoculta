@@ -26,7 +26,7 @@ describe("amostrasPara", () => {
 
   it.each(FUGAS.map(f => f.id))("%s: tem o custo do exemplo do livro, em Kz", id => {
     const c = custoPara(id);
-    expect(c.frase).toMatch(/^No exemplo do livro/);
+    expect(c.frase).toMatch(/^No exemplo do manual/);
     expect(c.destaque).toMatch(/^Num ano: .*Kz/);
   });
 

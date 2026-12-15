@@ -12,7 +12,7 @@ const LABELS: Record<string, string> = {
   quiz_complete: "Terminou o diagnóstico",
   lead_submit: "Deixou o contacto",
   result_view: "Viu o resultado",
-  preview_view: "Viu as páginas do livro",
+  preview_view: "Viu as páginas do método",
   offer_view: "Chegou à oferta",
   offer_click: "Clicou na oferta"
 };

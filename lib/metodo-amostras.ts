@@ -51,14 +51,14 @@ export function amostrasPara(fugaId: FugaId): Amostra[] {
     fuga === "adiador"
       ? amostra(
           "livro-regra-adiador",
-          "A regra do Adiador: o plano de 15 minutos (continua no livro)",
-          "Página do livro com o início do plano de 15 minutos para o dia do salário.",
+          "A regra do Adiador: o plano de 15 minutos (continua no manual)",
+          "Página do manual com o início do plano de 15 minutos para o dia do salário.",
           true
         )
       : amostra(
           `livro-regra-${fuga}`,
-          `A regra que fecha a fuga do ${nome} (continua no livro)`,
-          `Página do livro com o início da regra do ${nome}.`,
+          `A regra que fecha a fuga do ${nome} (continua no manual)`,
+          `Página do manual com o início da regra do ${nome}.`,
           true
         );
   const segundaFicha =
@@ -70,11 +70,11 @@ export function amostrasPara(fugaId: FugaId): Amostra[] {
     amostra(
       `livro-custo-${fuga}`,
       `O custo escondido do ${nome}, num exemplo em Kz`,
-      `Página do livro com um exemplo calculado em Kz do custo da fuga do ${nome}.`
+      `Página do manual com um exemplo calculado em Kz do custo da fuga do ${nome}.`
     ),
     regra,
-    amostra("livro-dia-1", "Dia 1: a tarefa, o porquê e quando está feita", "Página do Dia 1 do livro: escrever tudo o que sai, com a tarefa e o porquê."),
-    amostra("livro-mapa-joana", "O mapa do salário, num exemplo feito", "Página do livro com o mapa do salário da Joana, linha a linha, em Kz e em percentagem."),
+    amostra("livro-dia-1", "Dia 1: a tarefa, o porquê e quando está feita", "Página do Dia 1 do manual: escrever tudo o que sai, com a tarefa e o porquê."),
+    amostra("livro-mapa-joana", "O mapa do salário, num exemplo feito", "Página do manual com o mapa do salário da Joana, linha a linha, em Kz e em percentagem."),
     amostra("ficha-mapa-salario", "Ficha 3: o mapa do teu salário", "Ficha para imprimir com a tabela do mapa do salário."),
     segundaFicha
   ];
@@ -88,19 +88,19 @@ export type CustoExemplo = { frase: string; destaque: string };
 
 const CUSTOS: Record<FugaConhecida, CustoExemplo> = {
   generoso: {
-    frase: "No exemplo do livro, o Paulo ganha 220.000 Kz e ajuda toda a gente sem decidir quanto: 35.000 Kz por mês.",
+    frase: "No exemplo do manual, o Paulo ganha 220.000 Kz e ajuda toda a gente sem decidir quanto: 35.000 Kz por mês.",
     destaque: "Num ano: 420.000 Kz"
   },
   impulsivo: {
-    frase: "No exemplo do livro, a Marisa ganha 150.000 Kz. Sozinha, nenhuma compra parece grande. Juntas, são 32.000 Kz por mês.",
+    frase: "No exemplo do manual, a Marisa ganha 150.000 Kz. Sozinha, nenhuma compra parece grande. Juntas, são 32.000 Kz por mês.",
     destaque: "Num ano: 384.000 Kz"
   },
   adiador: {
-    frase: "No exemplo do livro, o Nelson ganha 200.000 Kz e diz todos os meses que vai guardar 20.000 Kz \u201cno próximo mês\u201d. Entretanto, paga mais por comprar a kilapi e por atrasar a renda.",
+    frase: "No exemplo do manual, o Nelson ganha 200.000 Kz e diz todos os meses que vai guardar 20.000 Kz \u201cno próximo mês\u201d. Entretanto, paga mais por comprar a kilapi e por atrasar a renda.",
     destaque: "Num ano: 240.000 Kz por guardar e 46.000 Kz pagos por adiar"
   },
   invisivel: {
-    frase: "No exemplo do livro, o Edson ganha 160.000 Kz e gasta 1.700 Kz por dia em saldo, água, pão e candongueiro.",
+    frase: "No exemplo do manual, o Edson ganha 160.000 Kz e gasta 1.700 Kz por dia em saldo, água, pão e candongueiro.",
     destaque: "Num ano: 448.800 Kz"
   }
 };
@@ -141,16 +141,16 @@ export const METODO_PERGUNTAS = [
   {
     pergunta: "E se ganho pouco?",
     resposta:
-      "O método trabalha com o salário que tens hoje. Começas por te pagar 5% e só sobes quando ficar fácil. Os exemplos do livro são de salários entre 150.000 e 220.000 Kz."
+      "O método trabalha com o salário que tens hoje. Começas por te pagar 5% e só sobes quando ficar fácil. Os exemplos do método são de salários entre 150.000 e 220.000 Kz."
   },
   {
     pergunta: "E se falhar um dia?",
-    resposta: "Fazes a tarefa no dia seguinte e continuas. O livro tem um dia só para isso, o Dia 18."
+    resposta: "Fazes a tarefa no dia seguinte e continuas. O método tem um dia só para isso, o Dia 18."
   },
   {
     pergunta: "Como recebo?",
     resposta:
-      "Logo depois do pagamento abre a tua página de acesso, com o download do livro e das fichas. Também te enviamos o link por mensagem."
+      "Logo depois do pagamento abre a tua página de acesso, com o download do manual e das fichas. Também te enviamos o link por mensagem."
   },
   {
     pergunta: "Como pago?",

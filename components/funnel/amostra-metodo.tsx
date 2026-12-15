@@ -90,7 +90,7 @@ export const AmostraMetodo = forwardRef<HTMLElement, Props>(function AmostraMeto
         <h2 id="amostra-titulo" className="text-balance text-xl font-semibold leading-snug text-ink">
           O que a tua fuga te custa, e como o método a fecha
         </h2>
-        <p className="text-balance text-sm leading-relaxed text-soft">Páginas reais do livro e das fichas, escolhidas para o teu resultado.</p>
+        <p className="text-balance text-sm leading-relaxed text-soft">Páginas reais do manual e das fichas, escolhidas para o teu resultado.</p>
       </div>
 
       {/* O custo, à esquerda (lista de factos, não herói). Vermelho = o que se perde. */}
@@ -153,12 +153,12 @@ export const AmostraMetodo = forwardRef<HTMLElement, Props>(function AmostraMeto
         onClick={onVerOferta}
         className="flex min-h-[44px] w-full items-center justify-center text-sm font-semibold text-brandBright underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBright"
       >
-        Quero o livro completo ↓
+        Quero o método completo ↓
       </button>
 
       <dialog
         ref={dialogRef}
-        aria-label={atual ? atual.legenda : "Página do livro"}
+        aria-label={atual ? atual.legenda : "Página do manual"}
         onClose={() => setAberta(null)}
         onClick={e => {
           // Toque fora da página fecha.

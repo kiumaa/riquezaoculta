@@ -18,7 +18,7 @@ export function ComoFunciona({ parteDaFuga, onVerOferta }: Props) {
           30 dias. Uma tarefa por dia. Menos de 15 minutos.
         </h2>
         <p className="text-balance text-sm leading-relaxed text-soft">
-          Não precisas de ganhar mais nem de perceber de finanças. Tens um livro de 73 páginas feito para ler no telemóvel e 8
+          Não precisas de ganhar mais nem de perceber de finanças. Tens um manual de 73 páginas feito para ler no telemóvel e 8
           fichas para preencher. Cada dia diz-te o que fazer e porquê.
         </p>
       </div>

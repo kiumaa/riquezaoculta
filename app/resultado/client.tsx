@@ -376,7 +376,7 @@ export default function ResultadoClient({
               </div>
               <Image
                 src={capaMetodo}
-                alt={`Capa do livro ${productName}`}
+                alt={`Capa do manual ${productName}`}
                 className="h-auto w-[220px] sm:w-[240px]"
                 sizes="240px"
                 priority={false}
