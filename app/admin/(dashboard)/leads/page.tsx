@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { CommunicationLog, LeadRecord, LeadStatus, QuizSubmissionRecord } from "@/lib/types";
 import { normalizePhone } from "@/lib/phone";
 import { JourneyViewer } from "../../components/JourneyViewer";
+import { FollowupDialog } from "@/components/admin/followup/followup-dialog";
 
 const PILLAR_LABELS: Record<string, string> = {
   emocional: "Emocional", clareza: "Clareza", acao: "Ação", disciplina: "Disciplina"
@@ -14,7 +15,11 @@ const COMM_LABELS: Record<string, string> = {
   reminder_1h: "Lembrete de referência (1h)",
   reminder_6h: "Lembrete de referência (6h)",
   abandoned: "Recuperação de carrinho",
-  recovery: "Recuperação (SMS)"
+  recovery: "Recuperação (SMS)",
+  recovery_10m: "Recuperação (10 min)",
+  recovery_2h: "Recuperação (2 h)",
+  access_code: "Código de acesso",
+  followup: "Follow-up manual"
 };
 
 const STATUS_OPTIONS: { value: LeadStatus; label: string; className: string }[] = [
@@ -78,6 +83,7 @@ export default function LeadsPage() {
   const [quizData, setQuizData] = useState<QuizSubmissionRecord | null>(null);
   const [comms, setComms] = useState<CommunicationLog[]>([]);
   const [commsError, setCommsError] = useState(false);
+  const [followupOpen, setFollowupOpen] = useState(false);
   const [notes, setNotes] = useState("");
   const [savingNotes, setSavingNotes] = useState(false);
 
@@ -118,9 +124,12 @@ export default function LeadsPage() {
       const sub = (data.submissions as QuizSubmissionRecord[]).find(s => s.phone === lead.phone);
       setQuizData(sub ?? null);
     }
-    // fetch communication timeline for this phone
+    await loadComms(lead.phone);
+  }
+
+  async function loadComms(phone: string) {
     try {
-      const cres = await fetch(`/api/admin/communications?phone=${encodeURIComponent(lead.phone)}`);
+      const cres = await fetch(`/api/admin/communications?phone=${encodeURIComponent(phone)}`);
       if (cres.ok) {
         const cd = await cres.json();
         setComms((cd.data as CommunicationLog[]) ?? []);
@@ -373,6 +382,15 @@ export default function LeadsPage() {
                   </div>
                 )}
 
+                {/* Follow-up manual pela Central */}
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/20 bg-brand/[0.05] p-3">
+                  <p className="text-xs text-soft">Deixou uma compra a meio? Escreve-lhe pelo número da Central.</p>
+                  <button type="button" onClick={() => setFollowupOpen(true)}
+                    className="min-h-[40px] whitespace-nowrap rounded-lg border border-brand/30 bg-brand/[0.1] px-3 text-xs font-bold text-brand transition hover:bg-brand/[0.18]">
+                    Follow-up por WhatsApp
+                  </button>
+                </div>
+
                 {/* Communications timeline */}
                 <div className="space-y-2">
                   <h5 className="text-xs font-bold uppercase tracking-widest text-muted">Comunicações</h5>
@@ -391,8 +409,8 @@ export default function LeadsPage() {
                               {new Date(log.createdAt).toLocaleString("pt-PT")} · {log.trigger === "manual" ? "manual" : "automático"} · {log.channel}
                             </p>
                           </div>
-                          <span className={`text-[10px] font-bold uppercase shrink-0 ${log.status === "sent" ? "text-brand" : "text-red-400"}`}>
-                            {log.status === "sent" ? "enviado" : "falhou"}
+                          <span className={`text-[10px] font-bold uppercase shrink-0 ${log.status === "failed" ? "text-red-400" : "text-brand"}`}>
+                            {log.status === "sent" ? "enviado" : log.status === "queued" ? "na fila" : "falhou"}
                           </span>
                         </div>
                       ))}
@@ -426,6 +444,9 @@ export default function LeadsPage() {
           </div>
         </div>
       )}
+      {followupOpen && selectedLead ? (
+        <FollowupDialog phone={selectedLead.phone} onClose={() => setFollowupOpen(false)} onSent={() => loadComms(selectedLead.phone)} />
+      ) : null}
     </div>
   );
 }

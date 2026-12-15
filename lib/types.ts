@@ -78,7 +78,7 @@ export type CheckoutRecord = {
 };
 
 export type CommunicationChannel = "whatsapp" | "sms";
-export type CommunicationType = "confirmation" | "reminder_1h" | "reminder_6h" | "abandoned" | "recovery" | "recovery_10m" | "recovery_2h" | "access_code";
+export type CommunicationType = "confirmation" | "reminder_1h" | "reminder_6h" | "abandoned" | "recovery" | "recovery_10m" | "recovery_2h" | "access_code" | "followup";
 export type CommunicationTrigger = "auto" | "manual";
 
 export type CommunicationLog = {

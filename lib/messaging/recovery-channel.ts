@@ -42,6 +42,8 @@ function centralId(dedupeKey: string): string {
 function centralExpiryMinutes(dedupeKey: string): number | undefined {
   if (dedupeKey.endsWith(":m10")) return 30;
   if (dedupeKey.endsWith(":h2")) return 60;
+  // Follow-up manual: se ficar à espera de quota, não deve chegar no dia seguinte já fora de contexto.
+  if (dedupeKey.startsWith("followup:")) return 720;
   return undefined;
 }
 

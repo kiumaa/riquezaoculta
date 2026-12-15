@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { formatPriceKz } from "@/lib/format";
 import { CheckoutRecord } from "@/lib/types";
 import { catalogOf, productNames } from "@/lib/catalog";
+import { FollowupDialog } from "@/components/admin/followup/followup-dialog";
+import { FollowupQueue } from "@/components/admin/followup/followup-queue";
+import { CentralStatusBadge } from "@/components/admin/followup/central-status";
 
 function formatDateTime(iso: string) {
   const d = new Date(iso);
@@ -100,7 +103,7 @@ function waMeUrl(c: CheckoutRecord): string {
   const product = productNames(catalogOf(c.providerPayload)).main;
   let msg: string;
   if (c.status === "paid") {
-    msg = `Olá ${first}! O teu pagamento do ${product} foi confirmado ✅. Acede e descarrega aqui: https://riquezaoculta.vercel.app/acesso?ref=${c.reference}`;
+    msg = `Olá ${first}! O teu pagamento do ${product} foi confirmado. Acede e descarrega aqui: https://riquezaoculta.vercel.app/acesso?ref=${c.reference}`;
   } else if (c.entity !== "express") {
     msg = `Olá ${first}! A tua referência do ${product} — Entidade ${c.entity} | Referência ${c.paymentReference} | Valor ${c.amount} Kz. Paga no Multicaixa/ATM ou Express e o acesso liberta automaticamente. Precisas de ajuda?`;
   } else {
@@ -113,12 +116,10 @@ export default function PagamentosPage() {
   const [result, setResult] = useState<PagedCheckouts>({ data: [], total: 0, page: 1, totalPages: 1 });
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [recovering, setRecovering] = useState<Record<string, boolean>>({});
-  const [recovered, setRecovered] = useState<Record<string, "sent" | "error">>({});
-  const [recoverError, setRecoverError] = useState<Record<string, string>>({});
+  const [followupRef, setFollowupRef] = useState<string | null>(null);
+  const [queueKey, setQueueKey] = useState(0);
   const [wa, setWa] = useState<Record<string, "sending" | "sent" | "error">>({});
   const [waError, setWaError] = useState<Record<string, string>>({});
-  const [waStatus, setWaStatus] = useState<{ connected: boolean; status: string } | null>(null);
   const [funnel, setFunnel] = useState<{ weekStart: string; tried: number; paid: number; rate: number; recoveredPaid: number }[] | null>(null);
   const [abResults, setAbResults] = useState<Record<string, Record<string, number>> | null>(null);
 
@@ -129,33 +130,13 @@ export default function PagamentosPage() {
 
   useEffect(() => { fetchData(1).finally(() => setLoading(false)); }, [fetchData]);
   useEffect(() => {
-    fetch("/api/admin/whatsapp-status").then(r => r.ok ? r.json() : null).then(setWaStatus).catch(() => {});
     fetch("/api/admin/payment-funnel").then(r => r.ok ? r.json() : null).then(d => setFunnel(d?.weeks ?? null)).catch(() => {});
     fetch("/api/admin/ab-results").then(r => r.ok ? r.json() : null).then(d => setAbResults(d?.tests ?? null)).catch(() => {});
   }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (!loading) fetchData(page); }, [page]);
 
-  async function sendRecovery(reference: string) {
-    setRecovering(r => ({ ...r, [reference]: true }));
-    setRecoverError(e => ({ ...e, [reference]: "" }));
-    try {
-      const res = await fetch("/api/admin/recover", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reference })
-      });
-      if (res.ok) {
-        setRecovered(r => ({ ...r, [reference]: "sent" }));
-      } else {
-        const body = await res.json().catch(() => ({}));
-        setRecovered(r => ({ ...r, [reference]: "error" }));
-        setRecoverError(e => ({ ...e, [reference]: body?.error ?? "Erro desconhecido" }));
-      }
-    } catch { setRecovered(r => ({ ...r, [reference]: "error" })); }
-    finally { setRecovering(r => ({ ...r, [reference]: false })); }
-  }
-
-  type WaAction = "confirmation" | "reminder" | "abandoned";
+  type WaAction = "confirmation" | "reminder";
   async function sendWhatsApp(reference: string, action: WaAction) {
     const key = `${reference}:${action}`;
     setWa(w => ({ ...w, [key]: "sending" }));
@@ -218,19 +199,15 @@ export default function PagamentosPage() {
           <p className="text-xs text-muted mt-0.5">Histórico de checkouts e recuperação de abandonados</p>
         </div>
         <div className="flex items-center gap-3">
-          {waStatus && (
-            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${waStatus.connected ? "border-brand/30 bg-brand/[0.08] text-brand" : "border-red-500/30 bg-red-500/[0.08] text-red-400"}`}
-              title={`Sessão OpenWA: ${waStatus.status}`}>
-              <span className={`h-2 w-2 rounded-full ${waStatus.connected ? "bg-brand" : "bg-red-400"}`} />
-              WhatsApp {waStatus.connected ? "ligado" : "desligado"}
-            </span>
-          )}
-          <button type="button" onClick={() => fetchData(page)}
+          <CentralStatusBadge />
+          <button type="button" onClick={() => { fetchData(page); setQueueKey(k => k + 1); }}
             className="rounded-lg border border-white/[0.07] bg-black/20 px-3 py-1.5 text-xs font-medium text-muted hover:border-brand/30 hover:text-ink transition">
             Actualizar
           </button>
         </div>
       </div>
+
+      <FollowupQueue onFollowup={setFollowupRef} refreshKey={queueKey} />
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -263,7 +240,7 @@ export default function PagamentosPage() {
       {(stats.paidWithoutConfirmation ?? 0) > 0 && (
         <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.08] p-4 text-sm text-amber-300">
           ⚠️ <strong>{stats.paidWithoutConfirmation}</strong> pagamento(s) de ebook confirmado(s) sem confirmação entregue ao cliente.
-          O cron reenvia automaticamente (WhatsApp → SMS); ou usa o botão <strong>WhatsApp</strong> de cada linha para forçar o envio manual.
+          O cron reenvia automaticamente (WhatsApp → SMS); ou usa o botão <strong>Confirmação</strong> de cada linha para forçar o envio manual.
         </div>
       )}
 
@@ -331,7 +308,6 @@ export default function PagamentosPage() {
                 <th className="px-4 py-3">Valor</th>
                 <th className="px-4 py-3">Estado</th>
                 <th className="px-4 py-3">Data</th>
-                <th className="px-4 py-3">SMS</th>
                 <th className="px-4 py-3">WhatsApp</th>
               </tr>
             </thead>
@@ -346,53 +322,37 @@ export default function PagamentosPage() {
                   <td className="px-4 py-4"><StatusBadge status={c.status} /></td>
                   <td className="px-4 py-4 text-xs text-muted whitespace-nowrap">{formatDateTime(c.createdAt)}</td>
                   <td className="px-4 py-4">
-                    {c.status === "pending" && (
-                      recovered[c.reference] === "sent" ? (
-                        <span className="text-xs font-semibold text-brand flex items-center gap-1">
-                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                          Enviado
-                        </span>
-                      ) : recovered[c.reference] === "error" ? (
-                        <div className="space-y-1">
-                          <button type="button" onClick={() => sendRecovery(c.reference)} disabled={recovering[c.reference]}
-                            className="text-xs font-semibold text-red-400 hover:text-red-300 transition">
-                            Erro — Tentar de novo
-                          </button>
-                          {recoverError[c.reference] && (
-                            <p className="text-[10px] text-red-400/70 max-w-[200px] break-words">{recoverError[c.reference]}</p>
-                          )}
-                        </div>
-                      ) : (
-                        <button type="button" onClick={() => sendRecovery(c.reference)} disabled={recovering[c.reference]}
-                          className="rounded-lg border border-yellow-500/30 bg-yellow-500/[0.07] px-3 py-1.5 text-xs font-bold text-yellow-400 transition hover:bg-yellow-500/[0.14] disabled:opacity-50">
-                          {recovering[c.reference] ? "A enviar…" : "Recuperar SMS"}
-                        </button>
-                      )
-                    )}
-                  </td>
-                  <td className="px-4 py-4">
                     <div className="flex flex-wrap gap-1">
                       {c.status === "paid" && waBtn(c.reference, "confirmation", "Confirmação", "border-emerald-500/30 bg-emerald-500/[0.07] text-emerald-400 hover:bg-emerald-500/[0.14]")}
                       {c.status === "pending" && c.entity !== "express" && waBtn(c.reference, "reminder", "Lembrete", "border-blue-500/30 bg-blue-500/[0.07] text-blue-400 hover:bg-blue-500/[0.14]")}
-                      {c.status === "pending" && c.entity === "express" && waBtn(c.reference, "abandoned", "Recuperar", "border-emerald-500/30 bg-emerald-500/[0.07] text-emerald-400 hover:bg-emerald-500/[0.14]")}
-                      {c.status === "failed" && c.entity === "express" && waBtn(c.reference, "abandoned", "Recuperar", "border-emerald-500/30 bg-emerald-500/[0.07] text-emerald-400 hover:bg-emerald-500/[0.14]")}
+                      {(c.status === "pending" || c.status === "failed") && (
+                        <button type="button" onClick={() => setFollowupRef(c.reference)}
+                          title="Escrever e enviar um follow-up pela Central"
+                          className="rounded-lg border border-brand/30 bg-brand/[0.08] px-2 py-1 text-[10px] font-bold whitespace-nowrap text-brand transition hover:bg-brand/[0.16]">
+                          Follow-up
+                        </button>
+                      )}
                       <a href={waMeUrl(c)} target="_blank" rel="noopener noreferrer"
-                        title="Abrir o teu WhatsApp com a mensagem pronta — tu carregas enviar (entrega garantida)"
+                        title="Abre o teu próprio WhatsApp com a mensagem pronta. Não passa pela Central."
                         className="rounded-lg border border-[#25D366]/40 bg-[#25D366]/[0.1] px-2 py-1 text-[10px] font-bold text-[#25D366] whitespace-nowrap transition hover:bg-[#25D366]/[0.2]">
-                        ✍️ Manual
+                        O meu WhatsApp
                       </a>
                     </div>
                   </td>
                 </tr>
               ))}
               {result.data.length === 0 && (
-                <tr><td colSpan={9} className="px-4 py-8 text-center text-muted italic">Nenhum checkout encontrado.</td></tr>
+                <tr><td colSpan={8} className="px-4 py-8 text-center text-muted italic">Nenhum checkout encontrado.</td></tr>
               )}
             </tbody>
           </table>
         </div>
         <Pagination page={result.page} totalPages={result.totalPages} onChange={setPage} />
       </div>
+
+      {followupRef ? (
+        <FollowupDialog reference={followupRef} onClose={() => setFollowupRef(null)} onSent={() => setQueueKey(k => k + 1)} />
+      ) : null}
     </div>
   );
 }

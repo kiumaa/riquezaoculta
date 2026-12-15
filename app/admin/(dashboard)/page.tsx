@@ -6,6 +6,7 @@ import type { Route } from "next";
 import { formatPriceKz } from "@/lib/format";
 import { LeadRecord } from "@/lib/types";
 import { ActivityChart } from "../components/ActivityChart";
+import { CentralCard } from "@/components/admin/followup/central-status";
 
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -122,6 +123,8 @@ export default function AdminPage() {
           </div>
         ))}
       </div>
+
+      <CentralCard />
 
       {/* Activity chart */}
       {analytics?.dailyStats && analytics.dailyStats.length > 0 && (

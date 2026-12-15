@@ -62,7 +62,8 @@ const LABELS: Record<CommunicationType, string> = {
   recovery: "Recuperação (SMS)",
   recovery_10m: "Recuperação — 10 min",
   recovery_2h: "Recuperação — 2 h",
-  access_code: "Código de acesso (recuperar)"
+  access_code: "Código de acesso (recuperar)",
+  followup: "Follow-up manual (WhatsApp)"
 };
 
 async function record(

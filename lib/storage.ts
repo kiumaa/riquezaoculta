@@ -999,6 +999,81 @@ export async function getCommunicationLogs(filter: { reference?: string; phone?:
   }
 }
 
+/**
+ * Compra por pagar (`pending` ou `failed`) mais recente deste número, criada desde `since`.
+ * Aceita o número com e sem o 244. Em erro devolve null (o admin mostra "sem compra por pagar").
+ */
+export async function findLatestOpenCheckoutByPhone(phone: string, since: Date): Promise<CheckoutRecord | null> {
+  const variants = phoneVariants(normalizePhone(phone));
+  try {
+    if (db) {
+      const rows = await db
+        .select()
+        .from(checkouts)
+        .where(and(inArray(checkouts.status, ["pending", "failed"]), inArray(checkouts.phone, variants), gte(checkouts.createdAt, since)))
+        .orderBy(desc(checkouts.createdAt))
+        .limit(1);
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        reference: row.reference,
+        name: row.name,
+        phone: row.phone,
+        entity: row.entity,
+        paymentReference: row.paymentReference,
+        amount: row.amount,
+        status: row.status,
+        providerPayload: row.providerPayload,
+        affiliateToken: row.affiliateToken ?? null,
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString()
+      };
+    }
+    const data = await readFallback();
+    const found = data.checkouts
+      .filter(c => (c.status === "pending" || c.status === "failed") && variants.includes(normalizePhone(c.phone)) && new Date(c.createdAt).getTime() >= since.getTime())
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return found[0] ?? null;
+  } catch (err) {
+    logError("Checkout", "Falha ao procurar compra por pagar do número", err);
+    return null;
+  }
+}
+
+/** Registos de comunicação desde `since` (opcionalmente de um tipo), do mais recente para o mais antigo. Em erro devolve []. */
+export async function listCommunicationLogsSince(q: { since: Date; type?: CommunicationLog["type"]; limit?: number }): Promise<CommunicationLog[]> {
+  const limit = q.limit ?? 500;
+  try {
+    if (db) {
+      const cond = q.type
+        ? and(gte(communicationLogs.createdAt, q.since), eq(communicationLogs.type, q.type))
+        : gte(communicationLogs.createdAt, q.since);
+      const rows = await db.select().from(communicationLogs).where(cond).orderBy(desc(communicationLogs.createdAt)).limit(limit);
+      return rows.map(r => ({
+        id: r.id,
+        reference: r.reference,
+        leadId: r.leadId,
+        phone: r.phone,
+        type: r.type as CommunicationLog["type"],
+        channel: r.channel as CommunicationLog["channel"],
+        status: r.status as CommunicationLog["status"],
+        trigger: r.trigger as CommunicationLog["trigger"],
+        messageText: r.messageText,
+        failureReason: r.failureReason,
+        createdAt: r.createdAt.toISOString()
+      }));
+    }
+    const data = await readFallback();
+    return (data.communicationLogs ?? [])
+      .filter(l => new Date(l.createdAt).getTime() >= q.since.getTime() && (!q.type || l.type === q.type))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, limit);
+  } catch (err) {
+    logError("CommLog", "Falha ao listar logs de comunicação recentes", err);
+    return [];
+  }
+}
+
 export async function getSettings(): Promise<Settings> {
   let result: Settings;
 
